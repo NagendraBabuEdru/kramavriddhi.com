@@ -68,7 +68,7 @@ Work strictly in this order. Do not start a phase before the one above is ✅.
 | Q2 | Owner: "ask the expert reviewer what next and do it; add an Instagram/YouTube Shorts UX expert" (24 Nov 2026) | **Reviewer roadmap** (do first: de/snow Intermediate, Telugu 8b, then rh). **Intermediate** for Data Engineering (de.i.07–12), Snowflake (snow.i.07–12), Red Hat (rh.i.07–12): 162 cards, all approved (de 47+7 fixed, snow 48+6, rh 37+17, round 2 approved all; rh round 2 fixed 1 more). **Phase 8b done:** Telugu for every Intermediate and Advanced card (614 + 162) → all 1,433 cards in Telugu. 9 reviewer memes m52–m60. **New UX expert** guide `learn/_review/UX_EXPERT.md` (+ local screenshot helpers `dev_state.html`, `dev_frame.html` for headless Edge): 15 changes, 14 built (result scrolls into view + live region, game breaks only from reached cards, sticky Start in picker, open on the lesson not the dashboard, icon-only Learn more on phones, tighter Reels cards + 2-column short answers, ✓/✗ marks + labels, bug-line tap hint, Daily goal done card, intro extras in "More", 360px top bar, Telugu font mix, big Got it, unit progress bar, loading placeholder); UX round 2 approved | ✅ live (24 Nov 2026) |
 | 8b | Telugu for Intermediate | The 309 Intermediate cards in Telugu, same method | ⬜ |
 | 9 | User-submitted tasks | Submit form, review queue, credit on the card | ⬜ (needs a decision on how: see section 7; 8b can run any time before or after) |
-| 10 | Advanced levels | All tracks | 🟡 Python, SQL, Git, Linux (A1+A2, 190 cards) and Docker, Kubernetes, Ansible, DevOps (A3, 118 cards) live 24 Nov 2026, all reviewed + Telugu; aws/gcp Advanced live (Q1); next A4 az/pbi/de/snow/rh |
+| 10 | Advanced levels | All tracks | 🟡 Python, SQL, Git, Linux (A1+A2, 190 cards) and Docker, Kubernetes, Ansible, DevOps (A3, 118 cards) live 24 Nov 2026; Azure and Power BI (A4a, 107 cards) live 28 Nov 2026; all reviewed + Telugu; aws/gcp Advanced live (Q1); next A4b de/snow/rh |
 | 11 | Challenges and achievement posts | Timed challenge (10 questions, time limit, up to 3 tries, shuffled) after a completed level; achievement card (skill brand look, time, tries, score, Gold/Silver/Bronze badge, check code, caption); share to LinkedIn / WhatsApp / image. Can start with completed **Basic** levels before Phase 10. Mockup approved by owner 15 Nov 2026 | ⬜ |
 | 12 | Achievements feed | Shared Instagram-style feed of everyone's achievement posts, Applaud + Insightful reactions only, "Try this challenge" button. Needs accounts, a database and moderation (decision D5) | ⬜ (after D5) |
 
@@ -89,7 +89,7 @@ Matches the levels of `/courses/azure-data-engineering/`.
 |---|---|---|
 | Basic | 1 cloud basics and the Azure hierarchy · 2 storage accounts and tiers · 3 Data Lake Gen2 · 4 Data Factory pipelines · 5 Azure SQL basics · 6 Power BI basics | ✅ complete: every unit 6 cards + 2 checkpoints |
 | Intermediate | 7 Databricks and Spark · 8 medallion and Delta Lake · 9 Synapse · 10 Event Hubs and Stream Analytics · 11 Key Vault and security · 12 Parquet and partitioning | ✅ complete (Phase 5) |
-| Advanced | 13 Microsoft Fabric · 14 governance and Unity Catalog · 15 CI/CD for data · 16 Bicep (infrastructure as code) · 17 cost optimisation · 18 monitoring | 🟡 16 live (2 cards); rest ⬜ |
+| Advanced | 13 Microsoft Fabric · 14 governance and Unity Catalog · 15 CI/CD for data · 16 Bicep (infrastructure as code) · 17 cost optimisation · 18 monitoring | ✅ live 28 Nov 2026 |
 
 ### 4.3 Git (`git`) · brand look: git-scm.com
 | Level | Units in order | Status |
@@ -118,7 +118,7 @@ Added 15 Nov 2026 at the owner's request.
 |---|---|---|
 | Basic | 1 what Power BI is · 2 getting data · 3 Power Query basics · 4 visuals and charts · 5 filters and slicers · 6 publish and share | ✅ complete: every unit 6 cards + 2 checkpoints |
 | Intermediate | 7 data modelling and relationships · 8 DAX basics: measures and columns · 9 CALCULATE and filter context · 10 time intelligence · 11 row-level security · 12 refresh and gateways | ✅ complete (Phase 5) |
-| Advanced | 13 performance tuning · 14 composite models and aggregations · 15 deployment pipelines and Git · 16 Power BI in Microsoft Fabric · 17 paginated reports · 18 governance and sensitivity labels | ⬜ |
+| Advanced | 13 performance tuning · 14 composite models and aggregations · 15 deployment pipelines and Git · 16 Power BI in Microsoft Fabric · 17 paginated reports · 18 governance and sensitivity labels | ✅ live 28 Nov 2026 |
 
 ### 4.6 Docker (`dk`) · brand look: docs.docker.com
 | Level | Units in order | Status |
@@ -203,6 +203,7 @@ All 8 built and live (S5–S9). Not built yet (also UX r2-4: `defer` for memes/a
 
 | Date | Change |
 |---|---|
+| 28 Nov 2026 | Phase 10 A4a (owner: "Azure/Power BI Advanced next"): Azure Data Engineering Advanced (az.a.13–18: Fabric, Unity Catalog, CI/CD, Bicep, cost, monitoring; 53 new) + Power BI Advanced (pbi.a.13–18; 54) = 107 cards. Writers had no web access, so the expert reviewer checked every fact and URL on today's pages: az 31+22 fixed, pbi 38+16; rounds 2–3 approved all. Found: **Purview data governance (Data Map) is retiring** (no new accounts, maintenance until 12 Nov 2027; no older Learn card mentioned it); Fabric Git/deployment pipelines for semantic models and paginated reports still preview (left out); Performance analyzer URL moved. Telugu for all (1,849 cards); memes m85–m90 |
 | 24 Nov 2026 | Phase 10 A3 (owner: "Docker/K8s Advanced next"): Advanced for Docker (dk.a.08–09), Kubernetes (k8s.a.07–10: Ingress, Helm, RBAC, AKS), Ansible (ans.a.09–12: roles, Vault, Galaxy, idempotency), DevOps (ops.a.07–09: blue-green/canary + feature flags, IaC/Terraform, SRE) = 118 cards, YAML parsed; expert reviewer: dk/ops 34+11 fixed (+1 feature-flag card), k8s 29+7, ans 25+11; round 2 fixed 3 more, all approved. Notes: ingress-nginx is retired (examples use Traefik/Contour, Gateway API recommended); action tags `actions/checkout@v6`, `hashicorp/setup-terraform@v4` (re-check in weekly fact checks); docs.ansible.com links now redirect to /projects/ansible/. Telugu for all (1,742 cards); memes m73–m84 |
 | 24 Nov 2026 | Phase 10 A1+A2 (owner: "Advanced levels next"): Advanced for Python (py.a.21–28, 73 cards), SQL (sql.a.09–12, 35), Git (git.a.09–13, 45), Linux (lx.a.10–13, 38) = 190 cards, every program/query/shell answer run; expert reviewer: py 57+16 fixed, sql 23+11 (+1 surrogate-key card), git/lx 77+6 (+1 log --graph card), rounds 2–3 approved all; Telugu for all (1,624 cards, all Telugu); 12 memes m61–m72; Star Builder swipe game (sql/pbi/de); WRITER.md Advanced syllabus |
 | 23 Nov 2026 | **S7 + S9 done:** all 8 reviewer ideas are live (glossary, cloud compare, 5 arcade games, clean-up badge). Analytics `cleanup_done` |
