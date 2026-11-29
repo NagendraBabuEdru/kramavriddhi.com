@@ -1,0 +1,49 @@
+/* ===== Buddy Chiku: perch, speech bubble, Where to? sheet (UX expert design b1); Pocket CLI drill ===== */
+#buddy-slot { display: inline-flex; align-items: flex-end; }
+.buddybtn { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: flex-end; justify-content: center; overflow: visible; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+.buddybtn .buddy { --bd-size: 40px; margin-bottom: -6px; pointer-events: none; }
+.buddybtn:focus-visible { outline: 2px solid var(--color-focus, #2b6cb0); outline-offset: 2px; }
+.buddybtn.inert { opacity: .55; pointer-events: none; }
+.reels-mode .buddybtn .buddy svg { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / .9)); }
+.bbubble { position: fixed; right: 16px; z-index: 60; max-width: min(300px, calc(100vw - 32px)); padding: 12px 40px 12px 14px; border-radius: 16px; background: var(--color-paper, #fff); color: var(--color-ink, #1F2933); border: 1px solid var(--color-rule, #ddd); box-shadow: 0 8px 28px rgb(0 0 0 / .18); font: 500 1rem/1.4 var(--font-body, system-ui); }
+.bbubble::before { content: ""; position: absolute; top: -7px; right: 22px; width: 12px; height: 12px; background: inherit; border-left: 1px solid var(--color-rule, #ddd); border-top: 1px solid var(--color-rule, #ddd); transform: rotate(45deg); }
+.bbubble[hidden] { display: none; }
+.bbubble .bbtext { margin: 0; }
+.bbubble .bbact:empty { display: none; }
+.bbubble .bbgo { margin-top: 8px; min-height: 40px; border-radius: 10px; }
+.bbubble .bbx { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; background: none; font-size: 1rem; color: var(--color-muted, #52606D); cursor: pointer; border-radius: 8px; }
+.lang-te .bbubble { line-height: 1.6; }
+@media (prefers-reduced-motion: no-preference) { .bbubble:not([hidden]) { animation: bbin 220ms cubic-bezier(.34,1.56,.64,1); transform-origin: 90% 0; } }
+@keyframes bbin { from { opacity: 0; transform: scale(.85) translateY(-6px); } to { opacity: 1; transform: none; } }
+.bsheet { position: fixed; inset: 0; z-index: 70; }
+.bsheet[hidden] { display: none; }
+.bsback { position: absolute; inset: 0; background: rgb(0 0 0 / .4); }
+.bspanel { position: absolute; left: 50%; bottom: 0; width: min(560px, 100%); transform: translateX(-50%); max-height: 85vh; overflow: auto; background: var(--color-paper, #fff); color: var(--color-ink, #1F2933); border-radius: 20px 20px 0 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgb(0 0 0 / .2); }
+@media (prefers-reduced-motion: no-preference) { .bsheet:not([hidden]) .bspanel { animation: bsup 260ms cubic-bezier(.2,.8,.2,1); } .bsheet:not([hidden]) .bsback { animation: bsfade 200ms ease-out; } }
+@keyframes bsup { from { transform: translate(-50%, 100%); } to { transform: translate(-50%, 0); } }
+@keyframes bsfade { from { opacity: 0; } }
+.bsgrab { display: block; width: 40px; height: 4px; margin: 4px auto 10px; border-radius: 2px; background: var(--color-rule, #ccc); }
+.bspanel h2 { margin: 0 0 8px; font: 800 1.15rem var(--font-display); }
+.bslist { list-style: none; margin: 0; padding: 0; }
+.bsitem { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--color-rule, #eee); background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.bsitem:hover, .bsitem:focus-visible { background: var(--color-paper-2, #f3f3f3); }
+.bsic { width: 28px; text-align: center; font-size: 1.25rem; flex: none; }
+.bstx { flex: 1; min-width: 0; }
+.bstx strong { display: block; font: 700 1rem var(--font-display); }
+.bstx span { display: block; font-size: .85rem; color: var(--color-muted, #52606D); }
+.bssw { flex: none; width: 40px; height: 24px; border-radius: 12px; background: var(--color-rule, #ccc); position: relative; }
+.bssw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 160ms; }
+.bsitem[aria-checked="true"] .bssw { background: oklch(55% 0.14 150); }
+.bsitem[aria-checked="true"] .bssw::after { transform: translateX(16px); }
+.bsclose { width: 100%; margin-top: 12px; min-height: 48px; justify-content: center; border-radius: 12px; }
+.bs-open { overflow: hidden; }
+.pfbuddy { margin: var(--space-md, 16px) 0; }
+.pfbuddy .bseg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pfbuddy .bseg button { min-height: 44px; }
+.pfbuddy .bseg button[aria-pressed="true"] { background: var(--color-ink, #1F2933); color: var(--color-paper, #fff); }
+.drillcard .drillcmd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.drillcard .dgap { display: inline-block; min-width: 3ch; border-bottom: 2px solid currentColor; color: oklch(80% 0.14 85); }
+.drillcard mark { background: oklch(80% 0.14 85); color: #111; border-radius: 3px; padding: 0 2px; }
+.drillcard .drilltask { margin: 8px 0; text-align: left; }
+.drillcard .drilltask summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.drillcard .gbflash { text-align: left; }

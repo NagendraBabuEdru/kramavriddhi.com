@@ -91,7 +91,7 @@ function kvLearnMain() {
     var r = st.review[id] || { step: 0 };
     K.track('review_answer', { ok: ok ? 1 : 0, step: r.step + 1 });
     if (!ok) { st.review[id] = { due: today + GAPS[0], step: 0 }; return '<p class="revnote">' + tr('🔁 It will come back tomorrow. Read the explanation once more.') + '</p>'; }
-    if (r.step + 1 >= GAPS.length) { delete st.review[id]; st.mastered++; return '<p class="revnote">' + tr('🏅 Mastered! You got it right 3 reviews in a row, so it will not come back.') + '</p>'; }
+    if (r.step + 1 >= GAPS.length) { delete st.review[id]; st.mastered++; budSay('mastered:' + id, tr('Mastered! That card will not come back.'), { prio: 3, anim: 'happy' }); return '<p class="revnote">' + tr('🏅 Mastered! You got it right 3 reviews in a row, so it will not come back.') + '</p>'; }
     st.review[id] = { due: today + GAPS[r.step + 1], step: r.step + 1 };
     return '<p class="revnote">' + tr('🔁 Well remembered. Next review in {n} days.', { n: GAPS[r.step + 1] }) + '</p>';
   }
@@ -175,7 +175,9 @@ function kvLearnMain() {
   var FILE = { python: 'main.py', yaml: 'site.yml', ini: 'inventory.ini', sql: 'query.sql', shell: 'terminal', docker: 'Dockerfile', k8s: 'deployment.yaml', ci: '.github/workflows/ci.yml', compose: 'compose.yaml' };
   function codeBlock(lines, asButtons, lang) {
     var file = lang && lang !== 'python' && FILE[lang];
-    return '<div class="editor dcode">' + (file || asButtons ? '<div class="ed-bar">' + (file ? '<span class="file">' + FILE[lang] + '</span>' : '<span></span>') + (asButtons ? '<span class="taphint">👆 ' + tr('Tap the line with the bug') + '</span>' : '') + '</div>' : '') + (asButtons
+    var copy = asButtons ? '' : '<button type="button" class="cpbtn" data-copy="' + K.esc(lines.join('\n')) + '" aria-label="' + K.esc(tr('Copy this code')) + '">' + tr('⧉ Copy') + '</button>';
+    if (copy && !file) copy = copy.replace('class="cpbtn"', 'class="cpbtn float"');
+    return '<div class="editor dcode' + (copy && !file ? ' hascp' : '') + '">' + (file || asButtons ? '<div class="ed-bar">' + (file ? '<span class="file">' + FILE[lang] + '</span>' : '<span></span>') + (asButtons ? '<span class="taphint">👆 ' + tr('Tap the line with the bug') + '</span>' : '') + (file ? copy : '') + '</div>' : (copy || '')) + (asButtons
       ? '<ol class="bug-lines">' + lines.map(function (l, n) {
           return '<li><button type="button" class="bugline" data-line="' + n + '"><span class="num" aria-hidden="true">' + (n + 1) + '</span><span class="src">' + hlLine(l, lang) + '</span></button></li>';
         }).join('') + '</ol>'
@@ -191,6 +193,7 @@ function kvLearnMain() {
      1. Skill picker
      ===================================================================== */
   function renderPicker() {
+    if (window.KVBuddy) window.KVBuddy.setInert(true);
     var chosen = st.tracks.slice();
     pill.hidden = true;
     feed.innerHTML = '<section class="dcard picker" aria-label="Pick your skills"><div class="dinner post profile">' +
@@ -259,6 +262,8 @@ function kvLearnMain() {
     restoreAll();
     document.documentElement.classList.add('snap-feed'); applyReels();
     updatePill(); renderEnd(); refreshStats();
+    if (BUD) BUD.setInert(false);
+    buddyOnFeed();
     if (shared) setTimeout(function () { var e = feed.querySelector('.sharedhead'); if (e) e.scrollIntoView({ block: 'start' }); }, 60);
     else if (scroll || Object.keys(st.done).length) setTimeout(function () {
       var f = feed.querySelector('.dcard.reviewhead, .dcard.cleanhead, .dcard.unithead, .dcard[data-j]');
@@ -389,6 +394,7 @@ function kvLearnMain() {
   }
 
   function speedStart(sec, k) {
+    if (BUD) BUD.setInert(true);
     var g = gbs[k], play = sec.querySelector('.gbplay');
     g.qs = K.shuffle(mcPool()).slice(0, 3); g.i = 0; g.right = 0; g.combo = 0; g.best = 0; g.wrong = []; g.t0 = Date.now(); g.limit = 30000; g.over = false;
     var st0 = sec.querySelector('[data-gbstart]'); if (st0) st0.hidden = true;
@@ -428,6 +434,7 @@ function kvLearnMain() {
 
   function speedEnd(sec, k, timeout) {
     var g = gbs[k]; if (g.over) return;
+    if (BUD) { BUD.setInert(false); if (g.right >= Math.ceil(g.qs.length * 0.7)) setTimeout(function () { BUD.mood('happy'); }, 600); }
     g.over = true; clearInterval(g.timer); g.timer = null;
     for (var i = g.i; i < g.qs.length; i++) if (g.wrong.indexOf(g.qs[i]) < 0 && timeout) g.wrong.push(g.qs[i]);
     var secs = Math.round(Math.min(g.limit, Date.now() - g.t0) / 1000), n = g.qs.length;
@@ -801,6 +808,10 @@ function kvLearnMain() {
     updatePill(); refreshStats(); renderEnd();
     if (goalNow) goalCard(j);
     if (!wasDone && unitDone(u) && feedModes[j] !== 'review' && levelJustDone(u)) chalFeedCard(j, u);
+    if (BUD && c.t !== 'learn' && feedModes[j] !== 'review' && feedModes[j] !== 'play') BUD.answered(ok);
+    if (goalNow) budSay('goal_done', streakNow() > 1 ? tr('Goal done! 🔥 {n} days in a row. You can stop here or keep going.', { n: streakNow() }) : tr('Goal done! 🔥 You can stop here or keep going.'), { prio: 1, own: true, anim: 'celebrate' });
+    if (goalNow && dueReviews().filter(function (x) { return !answeredToday(x.id); }).length) budSay('reviews_left', tr('Nice! You still have {n} reviews today, if you like.', { n: dueReviews().filter(function (x) { return !answeredToday(x.id); }).length }), { prio: 3, action: { label: tr('Go to reviews'), run: navReviews } });
+    buddyBadges();
   }
   function goalCard(j) {
     var sec = document.getElementById('c-' + j); if (!sec || document.getElementById('c-goal')) return;
@@ -917,6 +928,13 @@ function kvLearnMain() {
 
   /* ---------- clicks */
   feed.addEventListener('click', function (e) {
+    var cp = e.target.closest('[data-copy]'); if (cp && !e.target.closest('.chalpage')) { copyCode(cp); return; }
+    if (e.target.closest('[data-bopen]')) { if (BUD) BUD.open(); return; }
+    if (e.target.closest('[data-drill]')) { drillStart(e.target.closest('.dcard').previousElementSibling); return; }
+    var dsec = e.target.closest('.drillcard'); if (dsec) { drillClick(e, dsec); return; }
+    var bm = e.target.closest('[data-bmode]');
+    if (bm) { st.buddy = st.buddy || {}; st.buddy.mode = bm.getAttribute('data-bmode'); save(); K.track('buddy_setting', { mode: st.buddy.mode, calm: st.buddy.calm ? 1 : 0 }); renderProfile(); return; }
+    if (e.target.closest('[data-bcalm]')) { st.buddy = st.buddy || {}; st.buddy.calm = !st.buddy.calm; save(); K.track('buddy_setting', { mode: st.buddy.mode || 'on', calm: st.buddy.calm ? 1 : 0 }); renderProfile(); if (BUD) BUD.place(); return; }
     if (chalClick(e)) return;
     if (e.target.closest('[data-profile]')) { e.preventDefault(); openProfile(); return; }
     if (e.target.closest('[data-back]')) { e.preventDefault(); history.replaceState(null, '', location.pathname); renderFeed(true); return; }
@@ -1180,6 +1198,7 @@ function kvLearnMain() {
      ===================================================================== */
   function arcadePool() { return (window.KV_ARCADE || []).filter(function (a) { return a.skills.some(function (s) { return st.tracks.indexOf(s) >= 0; }); }); }
   function arcStart(sec, k) {
+    if (BUD && gbs[k].game.type !== 'chain') BUD.setInert(true);
     if (gbs[k].game.type === 'tapset') return tapStart(sec, k);
     if (gbs[k].game.type === 'chain') return chainStart(sec, k);
     var g = gbs[k], G = g.game, play = sec.querySelector('.arcplay');
@@ -1227,6 +1246,7 @@ function kvLearnMain() {
   }
   function arcEnd(sec, k) {
     var g = gbs[k], G = g.game, n = g.qs.length; g.over = true;
+    if (BUD) BUD.setInert(false);
     var stars = g.right === n ? 3 : g.right >= n - 2 ? 2 : g.right ? 1 : 0;
     if (!g.counted) { g.counted = true; gstat('arcade').p++; st.cr += g.right; bumpDay(); save(); updatePill(); refreshStats(); renderEnd(); }
     K.track('game_break', { kind: 'arcade', action: 'done', game: G.id, right: g.right });
@@ -1265,6 +1285,7 @@ function kvLearnMain() {
   }
   function tapEnd(sec, k, timeout) {
     var g = gbs[k], G = g.game; if (g.over) return;
+    if (BUD) BUD.setInert(false);
     g.over = true; clearInterval(g.timer); g.timer = null;
     var play = sec.querySelector('.arcplay'), right = 0, n = g.tiles.length;
     play.querySelectorAll('[data-tap]').forEach(function (b) {
@@ -1376,6 +1397,7 @@ function kvLearnMain() {
         : '<h2>' + tr('{n} more to reach today’s goal', { n: GOAL - n }) + '</h2><p>' + tr('Finish {n} cards a day to grow your streak.', { n: GOAL }) + (s ? ' (🔥 ' + s + ')' : '') + '</p>') +
       (more ? '<button type="button" class="btn go" data-more>' + tr('Load the next units ↓') + '</button>'
             : '<p class="alldone">' + tr('🎉 You have finished every ready unit in your skills. New units arrive in every update, or <a href="?pick=1" data-pick>add another skill</a>.') + '</p>') +
+      '<div class="mbar endnav">' + (BUD ? '<button type="button" class="btn ghost" data-bopen>' + tr('Where next? 🦜') + '</button>' : '') + (drillOpen() ? '<button type="button" class="btn ghost" data-drill>' + tr('⚡ Pocket CLI drill') + '</button>' : '') + '</div>' +
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
       (reviewsOn(today + 1) ? '<p class="revline">🔁 ' + tr(reviewsOn(today + 1) > 1 ? '{n} cards to review tomorrow.' : '1 card to review tomorrow.', { n: reviewsOn(today + 1) }) + '</p>' : '') +
       savedList() + revealedList() +
@@ -1393,11 +1415,13 @@ function kvLearnMain() {
 
   /* ---------- top bar: today's goal as story segments */
   function updatePill() {
+    var bnode = document.getElementById('buddy'); if (bnode) bnode.remove();
     var n = todayCount(), segs = '';
     for (var i = 0; i < GOAL; i++) segs += '<i class="' + (i < n ? 'ok' : '') + '"></i>';
     pill.innerHTML = '<span class="ibrand">kramavriddhi.learn</span><span class="iright"><span class="istreak" role="status" aria-label="' + Math.min(n, GOAL) + ' of ' + GOAL + ' cards done today, streak ' + streakNow() + ' days">' + Math.min(n, GOAL) + '/' + GOAL + ' · 🔥 ' + streakNow() + '</span><span class="icr" title="' + K.esc(tr('Credits')) + '">🪙 ' + st.cr + '</span>' +
       '<button type="button" class="ibtn" data-reels aria-pressed="' + !!st.reels + '" aria-label="' + tr(st.reels ? 'Exit reels' : 'Reels mode') + '">' + (st.reels ? '✕' : ICON.reels) + '</button>' +
-      '<a class="ibtn" href="?profile=1" data-profile aria-label="' + tr('My profile') + '">' + ICON.user + '</a></span><span class="isegs" aria-hidden="true">' + segs + '</span>';
+      (budOn() ? buddySlot() : '<a class="ibtn" href="?profile=1" data-profile aria-label="' + tr('My profile') + '">' + ICON.user + '</a>') + '</span><span class="isegs" aria-hidden="true">' + segs + '</span>';
+    if (BUD) BUD.place();
   }
   pill.addEventListener('click', function (e) {
     if (e.target.closest('[data-reels]')) { setReels(!st.reels); return; }
@@ -1497,6 +1521,7 @@ function kvLearnMain() {
     K.track('profile_open', {});
   }
   function renderProfile() {
+    if (window.KVBuddy) window.KVBuddy.setInert(true);
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); });
     document.documentElement.classList.remove('snap-feed', 'reels-mode');
     pill.hidden = true;
@@ -1529,9 +1554,30 @@ function kvLearnMain() {
       revealedList() + savedList() +
       '<div class="introbtns"><a class="btn go" href="' + location.pathname + '" data-back>' + tr('Back to my feed') + ' ↓</a><a class="btn ghost" href="?pick=1" data-pick>' + tr('Change skills') + '</a></div>' +
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
+      buddySettings() +
       '<p class="memerow">😂 ' + tr('Memes in my feed') + ' <button type="button" class="btn ghost" data-memetoggle aria-pressed="' + !st.memesOff + '">' + tr(st.memesOff ? 'Off' : 'On') + '</button></p>' +
       langSwitch() + '<p class="nhelp">' + tr('Your profile is saved only on this phone. A public profile with login is planned for later.') + '</p>' +
       '</div></section>';
+  }
+
+  /* ---------- copy a code block (UX feature f1): plain text, never the highlighted HTML */
+  function copyCode(btn) {
+    var text = btn.getAttribute('data-copy'), lab = btn.textContent;
+    function done(ok) {
+      btn.textContent = ok ? tr('Copied ✓') : lab; btn.classList.toggle('ok', ok);
+      var ed = btn.closest('.editor'), note = ed.nextElementSibling && ed.nextElementSibling.classList.contains('cpnote') ? ed.nextElementSibling : null;
+      var ph = /<[^>]+>|YOUR_|PASSWORD|SECRET|TOKEN|KEY=/.test(text), msg = !ok ? tr('Could not copy. Press and hold the code to select it.')
+        : ph ? tr('Change the <placeholders> to your own test values before running.') : !st.copyTip ? tr('Practise only in your own test account. Never paste passwords, keys or tokens into code you share or into a chat.') : '';
+      if (ok && !ph) { st.copyTip = 1; save(); }
+      if (msg) { if (!note) { ed.insertAdjacentHTML('afterend', '<p class="nhelp cpnote" role="status"></p>'); note = ed.nextElementSibling; } note.textContent = msg; }
+      if (ok) setTimeout(function () { btn.textContent = lab; btn.classList.remove('ok'); }, 1500);
+      K.track('code_copy', { ok: ok ? 1 : 0 });
+    }
+    function legacy() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (x) {} ta.remove(); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, legacy); else legacy();
   }
 
   /* =====================================================================
@@ -1591,6 +1637,7 @@ function kvLearnMain() {
       '<p class="uh-sub">' + tr('Test yourself: 10 questions, 3 minutes. Up to 3 tries.') + '</p>' +
       '<div class="goalbtns"><a class="btn go" href="?challenge=' + key + '" data-chopen="' + key + '" data-from="feed">' + tr('Take the challenge') + '</a>' +
       '<button type="button" class="btn ghost" data-next>' + tr('Later ↓') + '</button></div></div></section>');
+    budSay('challenge_unlocked:' + key, tr('Your {skill} {level} challenge is ready 🏅', { skill: chSkill(u.track), level: LEVEL[u.level] }), { prio: 1, own: true, anim: 'celebrate', action: { label: tr('Open'), run: function () { goChallenge(key, 'feed'); } } });
   }
   function chChip(t, lv) {
     if (!levelUnits(t, lv).length || !chOpen(t, lv)) return '';
@@ -1619,7 +1666,7 @@ function kvLearnMain() {
   function chShell(t, inner) {
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); });
     document.documentElement.classList.remove('snap-feed', 'reels-mode');
-    pill.hidden = true;
+    pill.hidden = true; if (window.KVBuddy) window.KVBuddy.setInert(true);
     feed.innerHTML = '<section class="dcard chalpage t-' + tkey(t.topic) + '" aria-label="' + K.esc(chLabel(t, CH ? CH.lv : '')) + '"><div class="dinner post" id="chbody">' + inner + '</div><p class="chsr" aria-live="polite" id="chsr"></p></section>';
     window.scrollTo(0, 0);
     var h2 = feed.querySelector('.chalpage h2'); if (h2) { h2.setAttribute('tabindex', '-1'); h2.focus({ preventScroll: true }); }
@@ -1743,6 +1790,7 @@ function kvLearnMain() {
     save();
     K.track('challenge_done', { track: CH.t.id, level: CH.lv, score: res.s, seconds: Math.round(res.ms / 1000), badge: medalOf(res.s), try: res.t, timeout: how === 'timeout' ? 1 : 0, quit: how === 'quit' || fromSaved ? 1 : 0 });
     chResult(res, newBest, false, false, gain);
+    if (newBest && res.s >= 5) { buddyBadges(); budSay('medal:' + CH.key + ':' + medalOf(res.s), tr('New badge: {badge}! 🏅', { badge: tr(MEDAL[medalOf(res.s)].name) + ' · ' + chSkill(CH.t) + ' ' + LEVEL[CH.lv] }), { prio: 1, own: true, anim: 'celebrate' }); }
   }
   function chResult(res, newBest, isBest, practice, gain) {
     var e = chEntry(CH.key), m = MEDAL[medalOf(res.s)], triesLeft = Math.max(0, CH_TRIES - e.tries), b = e.best;
@@ -1911,6 +1959,182 @@ function kvLearnMain() {
   }
   feed.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'ch-name') { e.preventDefault(); var b = document.querySelector('[data-chname]'); if (b) b.click(); } });
 
+  /* ---------- Pocket CLI drill (UX feature f2): fill the gap in commands the learner already built.
+     No new facts: the blank is one word of a finished cmd card, the wrong choices are that card's reviewed extra words. */
+  var DRILL = null;
+  function drillPool() { return chosenCards(function (c) { return c.t === 'cmd' && isDone(c) && c.extra && c.extra.length; }); }
+  function drillOpen() { return drillPool().length >= 5; }
+  function drillQuestion(c) {
+    var flagExtra = c.extra.some(function (w) { return w.charAt(0) === '-'; });
+    var idx = c.parts.map(function (p, i) { return i; }).filter(function (i) { return i > 0 && (c.parts[i].charAt(0) === '-') === flagExtra; });
+    if (!idx.length) idx = c.parts.map(function (p, i) { return i; }).filter(function (i) { return i > 0; });
+    var at = K.shuffle(idx)[0], ans = c.parts[at];
+    var isFlag = function (w) { return w.charAt(0) === '-'; };
+    var wrong = c.extra.filter(function (w) { return c.parts.indexOf(w) < 0 && w !== ans; })
+      .sort(function (x, y) { return (isFlag(y) === isFlag(ans)) - (isFlag(x) === isFlag(ans)); }).slice(0, 2);
+    return { c: c, at: at, a: ans, opts: K.shuffle([ans].concat(wrong)) };
+  }
+  function drillStart(after) {
+    st.drill = st.drill || {};
+    var pool = drillPool().sort(function (a, b) { return (st.drill[a.id] || 0) - (st.drill[b.id] || 0); }), per = {}, pick = [];
+    K.shuffle(pool.slice(0, 12)).concat(pool.slice(12)).forEach(function (c) { if (pick.length < 5 && (per[c.unit.id] || 0) < 2) { pick.push(c); per[c.unit.id] = (per[c.unit.id] || 0) + 1; } });
+    DRILL = { qs: pick.map(drillQuestion), i: 0, right: 0 };
+    var old = document.getElementById('c-drill'); if (old) old.remove();
+    var html = '<section class="dcard drillcard" id="c-drill" aria-label="' + K.esc(tr('⚡ Pocket CLI drill')) + '"><div class="dinner post" id="drillin"></div></section>';
+    if (after) after.insertAdjacentHTML('afterend', html); else feed.insertAdjacentHTML('afterbegin', html);
+    drillRender();
+    K.track('cli_drill', { action: 'start' });
+    var sec = document.getElementById('c-drill'); scrollToCard(sec);
+  }
+  function drillRender() {
+    var q = DRILL.qs[DRILL.i], el = document.getElementById('drillin'); if (!el) return;
+    var cmd = q.c.parts.map(function (p, i) { return i === q.at ? '<span class="dgap" aria-label="' + K.esc(tr('blank')) + '">____</span>' : K.esc(p); }).join(' ');
+    el.innerHTML = '<p class="kicker">' + tr('⚡ Pocket CLI drill') + '</p><p class="uh-sub">' + tr('Fill the gap in commands you already built.') + '</p>' +
+      '<p class="gbmeta"><span>' + tr('Command {i} of 5', { i: DRILL.i + 1 }) + '</span><span>' + K.esc(q.c.unit.track.name + ' · ' + q.c.unit.title) + '</span></p>' +
+      '<div class="editor dcode"><pre class="snippet drillcmd">$ ' + cmd + '</pre></div>' +
+      '<details class="drilltask"><summary>' + tr('Show the task') + '</summary><p>' + K.rich(q.c.q) + '</p></details>' +
+      '<div class="choices drillopts">' + q.opts.map(function (o, n) { return '<button type="button" class="choice" data-dopt="' + K.esc(o) + '"><span class="key" aria-hidden="true">' + 'ABC'.charAt(n) + '</span><pre>' + K.esc(o) + '</pre></button>'; }).join('') + '</div>' +
+      '<p class="gbflash" role="status" aria-live="polite"></p><div class="mbar drillnext" hidden><button type="button" class="btn primary" data-dnext>' + tr('Next ↓') + '</button></div>';
+  }
+  function drillClick(e, sec) {
+    if (!DRILL) return;
+    var b = e.target.closest('[data-dopt]');
+    if (b && !b.disabled) {
+      var q = DRILL.qs[DRILL.i], pick = b.getAttribute('data-dopt'), ok = pick === q.a;
+      sec.querySelectorAll('[data-dopt]').forEach(function (x) {
+        x.disabled = true; var o = x.getAttribute('data-dopt');
+        if (o === q.a) { x.classList.add('right'); x.setAttribute('aria-label', tr('Correct answer') + ': ' + o); }
+        else if (o === pick) { x.classList.add('wrong'); x.setAttribute('aria-label', tr('Your answer, wrong') + ': ' + o); }
+      });
+      if (ok) DRILL.right++; else st.drill[q.c.id] = 0;
+      if (ok) st.drill[q.c.id] = today;
+      sec.querySelector('.drillcmd').innerHTML = '$ ' + q.c.parts.map(function (p, i) { return i === q.at ? '<mark>' + K.esc(p) + '</mark>' : K.esc(p); }).join(' ');
+      sec.querySelector('.gbflash').innerHTML = (ok ? tr('✓ Right!') : tr('✗ It was:') + ' <code>' + K.esc(q.a) + '</code>') + '<br><span class="small">' + K.rich(q.c.why) + '</span>';
+      sec.querySelector('.drillnext').hidden = false; sec.querySelector('[data-dnext]').focus({ preventScroll: true });
+      return;
+    }
+    if (e.target.closest('[data-dnext]')) {
+      DRILL.i++;
+      if (DRILL.i < DRILL.qs.length) return drillRender();
+      var first = st.drillDay !== today;
+      if (first) { st.drillDay = today; bumpDay(); }
+      st.cr += DRILL.right; save(); updatePill(); refreshStats(); renderEnd();
+      K.track('cli_drill', { action: 'done', right: DRILL.right });
+      document.getElementById('drillin').innerHTML = '<p class="kicker">' + tr('⚡ Pocket CLI drill') + '</p><h2 class="uh-title">' + tr('{n} of 5 right · +{n} 🪙', { n: DRILL.right }) + '</h2>' +
+        (first ? '<p class="revnote">' + tr('Done ✓ · it counts for today') + '</p>' : '') +
+        '<div class="mbar"><button type="button" class="btn ghost" data-dagain>' + tr('Drill again') + '</button><button type="button" class="btn primary" data-next>' + tr('Back to learning ↓') + '</button></div>';
+      if (window.KVBuddy && DRILL.right >= 4) window.KVBuddy.mood('happy');
+      return;
+    }
+    if (e.target.closest('[data-dagain]')) { drillStart(sec.previousElementSibling); return; }
+    if (e.target.closest('[data-next]')) { var nx = sec.nextElementSibling; if (nx) scrollToCard(nx); }
+  }
+  function nearestCard() {
+    var cur = null, best = 1e9;
+    feed.querySelectorAll('.dcard').forEach(function (d) { var t = Math.abs(d.getBoundingClientRect().top - 60); if (t < best) { best = t; cur = d; } });
+    return cur;
+  }
+
+  /* ---------- Buddy Chiku glue: app.js knows the content, buddy.js only shows the bird, bubbles and the menu */
+  var BUD = window.KVBuddy;
+  function budOn() { return !!BUD && (st.buddy || {}).mode !== 'off'; }
+  function budSay(key, text, o) { if (BUD) BUD.say(key, text, o); }
+  function readyChallenge() {
+    var best = null, bestDay = -1;
+    st.tracks.forEach(function (id) {
+      ['b', 'i', 'a'].forEach(function (lv) {
+        var t = TR[id]; if (!chOpen(t, lv) || levelLeft(t, lv)) return;
+        var e = st.chal[chKey(t, lv)] || { tries: 0 };
+        if (e.tries >= CH_TRIES || (e.best && e.best.s >= 9)) return;
+        var d = levelUnits(t, lv).reduce(function (m, u) { return u.cards.reduce(function (mm, c) { return Math.max(mm, (st.done[c.id] && st.done[c.id].d) || 0); }, m); }, 0);
+        if (d > bestDay) { bestDay = d; best = { t: t, lv: lv, e: e }; }
+      });
+    });
+    return best;
+  }
+  function goChallenge(key, from) {
+    history.replaceState(null, '', location.pathname + '?challenge=' + key);
+    var p = chParse(key); if (p) K.track('challenge_open', { track: p.t.id, level: p.lv, from: from || 'buddy' });
+    renderChallenge();
+  }
+  function toFeed(then) {
+    if (feed.querySelector('.dcard[data-j], .dcard.unithead') && !/[?&](profile=1|challenge=)/.test(location.search)) return then && then();
+    history.replaceState(null, '', location.pathname); renderFeed(true);
+    if (then) setTimeout(then, 80);
+  }
+  function nextOpenCard() {
+    var near = nearestCard(), after = false, found = null;
+    feed.querySelectorAll('.dcard').forEach(function (d) {
+      if (d === near) after = true;
+      if (!found && after && d.hasAttribute('data-j') && !d.classList.contains('answered')) {
+        var j = +d.getAttribute('data-j'); if (feedModes[j] !== 'review' && feedModes[j] !== 'play') found = d;
+      }
+    });
+    return found || feed.querySelector('.dcard[data-j]:not(.answered)');
+  }
+  function navContinue() {
+    toFeed(function () {
+      var c = nextOpenCard();
+      if (!c && qi < queue.length) { var m = feed.querySelector('[data-more]'); if (m) m.click(); c = nextOpenCard(); }
+      if (c) scrollToCard(c);
+    });
+  }
+  function navReviews() { toFeed(function () { var r = feed.querySelector('.dcard.reviewhead'); if (r) scrollToCard(r); }); }
+  function buddyItems() {
+    var inFeed = !/[?&](profile=1|challenge=|pick=1)/.test(location.search), out = [], due = dueReviews().filter(function (c) { return !answeredToday(c.id); }).length;
+    if (inFeed) {
+      var c = nextOpenCard(), cc = c && feedCards[+c.getAttribute('data-j')];
+      out.push({ icon: '▶', label: tr('Continue my lesson'), sub: cc ? cc.unit.track.name + ' · ' + cc.unit.title : '', run: navContinue });
+    } else out.push({ icon: '←', label: tr('Back to my feed'), run: function () { toFeed(); } });
+    if (due) out.push({ icon: '🔁', label: tr('Reviews due'), sub: tr('{n} left today', { n: due }), run: navReviews });
+    var rc = readyChallenge();
+    if (rc) out.push({ icon: '🏅', label: tr('Challenge ready'), sub: rc.e.best ? tr('{skill} {level} · best {s}/10', { skill: rc.t.name, level: LEVEL[rc.lv], s: rc.e.best.s }) : rc.t.name + ' ' + LEVEL[rc.lv], run: function () { goChallenge(chKey(rc.t, rc.lv)); } });
+    if (inFeed && drillOpen()) out.push({ icon: '⚡', label: tr('Pocket CLI drill'), sub: tr('5 quick commands · 1 min'), run: function () { drillStart(nearestCard()); } });
+    if (inFeed && feed.querySelector('.dcard.cleanhead')) out.push({ icon: '🧹', label: tr('Cloud clean-up check'), run: function () { scrollToCard(feed.querySelector('.dcard.cleanhead')); } });
+    if (!/[?&]profile=1/.test(location.search)) {
+      var x = totals(), earned = BADGES.filter(function (b) { return b[3](x); }).length;
+      out.push({ icon: '👤', label: tr('My profile and badges'), sub: tr('{earned}/{total} badges', { earned: earned, total: BADGES.length }), run: openProfile });
+    }
+    out.push({ icon: '🧭', label: tr('Change skills'), run: function () { history.replaceState(null, '', location.pathname + '?pick=1'); renderPicker(); window.scrollTo(0, 0); } });
+    if (inFeed) out.push({ icon: '🎬', label: tr('Reels mode'), sw: !!st.reels, keepOpen: true, run: function (btn) { setReels(!st.reels); btn.setAttribute('aria-checked', !!st.reels); } });
+    out.push({ icon: 'అ', label: tr('Language'), sub: LANG === 'te' ? 'తెలుగు → English' : 'English → తెలుగు', run: function () { st.lang = LANG === 'te' ? 'en' : 'te'; save(); K.track('lang_switch', { lang: st.lang }); location.href = location.pathname + '?lang=' + st.lang; } });
+    return out;
+  }
+  if (BUD) BUD.init({ st: st, save: save, tr: tr, esc: K.esc, track: K.track, today: today, items: buddyItems });
+  function buddySlot() { return budOn() ? '<span id="buddy-slot"></span>' : ''; }
+  function buddyOnFeed() {
+    if (!budOn()) return;
+    var last = BUD.lastVisit();
+    if (last && today - last >= 2) budSay('welcome_back', tr('Welcome back! Let us start with one card.'), { prio: 2, anim: 'happy', action: { label: tr('Continue'), run: navContinue } });
+    var due = dueReviews().filter(function (c) { return !answeredToday(c.id); }).length;
+    if (due) budSay('reviews_due', tr(due > 1 ? '{n} cards to review today. Reviews help you remember.' : '1 card to review today. Reviews help you remember.', { n: due }), { prio: 2, action: { label: tr('Go to reviews'), run: navReviews } });
+    if (feed.querySelector('.dcard.cleanhead')) budSay('cleanup', tr('Quick check: did you delete your practice cloud items? It saves money.'), { prio: 2, anim: 'think', action: { label: tr('Check'), run: function () { scrollToCard(feed.querySelector('.dcard.cleanhead')); } } });
+    var rc = readyChallenge(), b = st.buddy || {};
+    if (rc && !rc.e.tries && (!b.chRem || (today - b.chRem.d >= 3 && b.chRem.n < 2))) {
+      var key = chKey(rc.t, rc.lv);
+      budSay('challenge_reminder', tr('Your {skill} {level} challenge is waiting. 10 questions, 3 minutes.', { skill: rc.t.name, level: LEVEL[rc.lv] }), { prio: 3, action: { label: tr('Open'), run: function () { goChallenge(key); } } });
+      b.chRem = { d: today, n: ((b.chRem || {}).n || 0) + 1 }; save();
+    }
+    if (!(st.buddy || {}).firstTipDone && Object.keys(st.done).length) { st.buddy.firstTipDone = 1; save(); budSay('tip_tap_me', tr('Tap me any time to jump to reviews, challenges or your profile.'), { prio: 3, tip: true, once: true }); }
+  }
+  function buddyBadges() {
+    if (!BUD) return;
+    var x = totals(), now = BADGES.filter(function (b) { return b[3](x); }).map(function (b) { return b[1]; }), b = st.buddy || (st.buddy = {});
+    if (!b.badges) { b.badges = now; save(); return; }
+    var fresh = now.filter(function (n) { return b.badges.indexOf(n) < 0; });
+    if (fresh.length) {
+      b.badges = now; save();
+      budSay('badge:' + fresh[0], tr('New badge: {badge}! 🏅', { badge: tr(fresh[0]) }), { prio: 1, own: true, anim: 'celebrate', action: { label: tr('See my badges'), run: openProfile } });
+    }
+  }
+  function buddySettings() {
+    var m = (st.buddy || {}).mode || 'on';
+    return '<div class="pfbuddy" id="pf-buddy"><h2 class="pfh">🦜 ' + tr('Chiku, your guide') + '</h2><div class="bseg" role="group" aria-label="' + K.esc(tr('Chiku, your guide')) + '">' +
+      [['on', 'Talk and move'], ['quiet', 'Quiet'], ['off', 'Hide Chiku']].map(function (o) { return '<button type="button" class="btn ghost" data-bmode="' + o[0] + '" aria-pressed="' + (m === o[0]) + '">' + tr(o[1]) + '</button>'; }).join('') +
+      '</div><p class="memerow">' + tr('Calm motion') + ' <button type="button" class="btn ghost" data-bcalm aria-pressed="' + !!(st.buddy || {}).calm + '">' + tr((st.buddy || {}).calm ? 'On' : 'Off') + '</button></p>' +
+      '<p class="nhelp">' + tr('Chiku shows short tips, at most a few a day. Quiet keeps Chiku without messages. Saved only on this phone.') + '</p></div>';
+  }
+
   window.addEventListener('hashchange', function () { if (/card=/.test(location.hash) && st.tracks.length) renderFeed(); });
 
   if (!st.tracks.length || /[?&]pick=1/.test(location.search)) renderPicker();
@@ -1923,7 +2147,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=23';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=25';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();
