@@ -339,8 +339,9 @@ function kvLearnMain() {
       var ap = arcadePool(); g.game = ap[Math.floor(Math.random() * ap.length)];
       var gx = LANG === 'te' && g.game.te ? g.game.te : g.game;
       body = '<h2 class="dq">' + g.game.icon + ' ' + K.esc(gx.name) + '</h2><p class="gbsub">' + K.esc(gx.intro) + '</p>' +
-        '<p class="gbsub">' + (g.game.type === 'chain' ? tr('Solve the case · +3 🪙, minus 1 for each wrong guess') : g.game.type === 'tapset' ? tr('{s} seconds · +1 🪙 for every 2 right tiles', { s: g.game.secs }) : tr('{n} rounds · {s} seconds each · +1 🪙 for every right answer', { n: g.game.rounds, s: g.game.secs })) + '</p>' +
-        '<button type="button" class="btn go" data-arcstart>' + tr('Start') + ' ' + g.game.icon + '</button><div class="arcplay" hidden></div>';
+        '<p class="gbsub">' + (g.game.type === 'plumb' ? tr('1 level · no timer · up to +3 🪙') : g.game.type === 'chain' ? tr('Solve the case · +3 🪙, minus 1 for each wrong guess') : g.game.type === 'tapset' ? tr('{s} seconds · +1 🪙 for every 2 right tiles', { s: g.game.secs }) : tr('{n} rounds · {s} seconds each · +1 🪙 for every right answer', { n: g.game.rounds, s: g.game.secs })) + '</p>' +
+        '<button type="button" class="btn go" data-arcstart>' + (g.game.type === 'plumb' ? tr('Start level {n} 🔧', { n: ppNextLevel(g.game) + 1 }) : tr('Start') + ' ' + g.game.icon) + '</button>' +
+        (g.game.type === 'plumb' && ppStore(g.game).s.length ? ppChips(g.game, -1) : '') + '<div class="arcplay" hidden></div>';
     } else if (kind === 'puzzle') {
       var ps = puzzlePool(); g.card = ps[Math.floor(Math.random() * ps.length)];
       body = '<p class="gbsub">' + tr('A quick puzzle from {s}. Solve it below, or skip.', { s: K.esc(g.card.unit.track.name) }) + '</p>';
@@ -378,8 +379,10 @@ function kvLearnMain() {
         var ap2 = sec.querySelector('.arcplay'); ap2.innerHTML = ''; ap2.hidden = true;
         var as2 = sec.querySelector('[data-arcstart]'); if (as2) as2.hidden = false;
       }
+      if (g.pp && !g.pp.solved) { ppStop(g); g.pp = null; sec.classList.remove('ppplaying'); var ap3 = sec.querySelector('.arcplay'); ap3.innerHTML = ''; ap3.hidden = true; var as3 = sec.querySelector('[data-arcstart]'); if (as3) as3.hidden = false; }
       gbScrollPast(sec, k); return;
     }
+    if (g.kind === 'arcade' && ppClick(e, sec, k)) return;
     if (e.target.closest('[data-arcstart]') || e.target.closest('[data-arcagain]')) { arcStart(sec, k); return; }
     if (e.target.closest('[data-arcnext]')) { if (g.next) g.next(); return; }
     var tp = e.target.closest('[data-tap]'); if (tp && !tp.disabled) { tp.setAttribute('aria-pressed', tp.getAttribute('aria-pressed') !== 'true'); return; }
@@ -1196,8 +1199,172 @@ function kvLearnMain() {
   /* =====================================================================
      Arcade (S6): swipe games inside game breaks
      ===================================================================== */
+  /* ---------- Arcade type 'plumb': Pipe Plumber (reviewer idea; UX expert design pp_ux_design, Nov 2026).
+     Put data blocks into the pipe in order, open the valve; the first wrong joint leaks with a lesson. No timer. */
+  function ppStore(G) { st.plumb = st.plumb || {}; return st.plumb[G.id] || (st.plumb[G.id] = { s: [] }); }
+  function ppNextLevel(G) {
+    var s = ppStore(G).s, i;
+    for (i = 0; i < G.levels.length; i++) if (!s[i]) return i;
+    var low = 0; for (i = 1; i < G.levels.length; i++) if ((s[i] || 0) < (s[low] || 0)) low = i;
+    return low;
+  }
+  function ppL(G, i) {
+    var L = G.levels[i], t = LANG === 'te' && L.te ? L.te : {};
+    return {
+      title: t.title || L.title, goal: t.goal || L.goal, done: t.done || L.done, mode: L.mode,
+      steps: L.steps.map(function (s, n) { var x = (t.steps || [])[n] || {}; return { g: s.g, t: x.t || s.t, tip: x.tip || s.tip }; }),
+      decoys: (L.decoys || []).map(function (s, n) { var x = (t.decoys || [])[n] || {}; return { g: s.g, t: x.t || s.t, leak: x.leak || s.leak }; })
+    };
+  }
+  function ppChips(G, cur) {
+    var s = ppStore(G).s;
+    return '<div class="ppchips" role="group" aria-label="' + K.esc(tr('Level')) + '">' + G.levels.map(function (_, i) {
+      var open = i === 0 || s[i - 1] || s[i];
+      return '<button type="button" class="ppchip' + (i === cur ? ' cur' : '') + '" data-pplevel="' + i + '"' + (open ? '' : ' disabled aria-label="' + K.esc(tr('Level {n}, locked. Finish level {p} first.', { n: i + 1, p: i })) + '"') + '>' +
+        (open ? '' : '🔒 ') + tr('Level {n}', { n: i + 1 }) + (s[i] ? ' ' + '★'.repeat(s[i]) : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  function ppStart(sec, k, i) {
+    var g = gbs[k], G = g.game;
+    ppStop(g);
+    g.lv = i; g.over = false;
+    g.pp = { L: ppL(G, i), placed: [], locked: 0, tries: 0, leaks: 0, busy: false, timers: [], leak: null, thought: false };
+    g.pp.blocks = g.pp.L.steps.map(function (b, n) { return { id: 's' + n, b: b }; }).concat(g.pp.L.decoys.map(function (b, n) { return { id: 'd' + n, b: b }; }));
+    g.pp.order = K.shuffle(g.pp.blocks.map(function (x) { return x.id; }));
+    var st0 = sec.querySelector('[data-arcstart]'); if (st0) st0.hidden = true;
+    var ch = sec.querySelector('.ppchips'); if (ch) ch.remove();
+    sec.classList.add('ppplaying');
+    var ap = sec.querySelector('.arcplay'); ap.hidden = false;
+    ap.innerHTML = '<div class="ppbody"></div><p class="ppmsg" role="status" aria-live="polite"></p>';
+    ppRender(sec, k);
+    var tt = sec.querySelector('.pptitle'); if (tt) tt.scrollIntoView({ block: 'start' });
+    var f = sec.querySelector('[data-ppb]'); if (f) f.focus({ preventScroll: true });
+    K.track('game_break', { kind: 'arcade', action: 'play', game: G.id, level: i + 1 });
+  }
+  function ppStop(g) { if (g.pp) { g.pp.timers.forEach(clearTimeout); g.pp.timers = []; g.pp.busy = false; } }
+  function ppBlock(g, id) { return g.pp.blocks.filter(function (x) { return x.id === id; })[0]; }
+  function ppRender(sec, k) {
+    var g = gbs[k], G = g.game, p = g.pp, L = p.L, n = L.steps.length, i = g.lv, full = true, best = ppStore(G).s[i] || 0;
+    for (var j = 0; j < n; j++) if (!p.placed[j]) full = false;
+    var tray = p.order.filter(function (id) { return p.placed.indexOf(id) < 0; });
+    var nd = L.decoys.length;
+    var any = p.placed.some(Boolean) || p.tries;
+    sec.querySelector('.ppbody').innerHTML =
+      '<p class="gbmeta"><span>' + tr('Level {n} of {m}', { n: i + 1, m: G.levels.length }) + '</span><span>' + (best ? tr('Your best: {s} ★', { s: best }) : '') + '</span></p>' +
+      '<h3 class="pptitle">' + K.esc(L.title) + '</h3><p class="ppgoal">🎯 ' + K.esc(L.goal) + '</p>' +
+      (any ? '' : '<p class="mhint">' + tr('Tap a block to add it to the pipe. Tap a joint to take it back.') + '</p>') + '<p class="mhint">' + (nd ? ' ' + tr(nd > 1 ? '{n} blocks do not belong.' : '1 block does not belong.', { n: nd }) : '') + '</p>' +
+      '<p class="ppcap">' + tr('🚰 Data in') + '</p>' +
+      '<ol class="mpipe pppipe' + (L.mode === 'stream' && p.solved ? ' streaming' : '') + '" aria-label="' + K.esc(tr('Pipe, from data in (top) to goal (bottom)')) + '">' + L.steps.map(function (_, j) {
+        var id = p.placed[j], x = id && ppBlock(g, id), ok = j < p.locked, note = p.leak && p.leak.n === j, bad = note && !p.leak.gone;
+        var lab = !x ? tr('Joint {n} of {m}, empty', { n: j + 1, m: n }) : ok ? tr('Joint {n}: {t}. Correct, locked.', { n: j + 1, t: x.b.t }) : bad ? tr('Joint {n}: {t}. Leak here.', { n: j + 1, t: x.b.t }) : tr('Joint {n}: {t}. Press to take it back.', { n: j + 1, t: x.b.t });
+        return '<li><button type="button" class="mslot' + (x ? ' filled' : ' empty') + (ok ? ' ok' : '') + (bad ? ' bad' : '') + '" data-ppj="' + j + '" aria-label="' + K.esc(lab) + '"' + (ok || p.busy ? ' aria-disabled="true"' : '') + '>' +
+          '<span class="mno">' + (ok ? '✓' : bad ? '💧' : j + 1) + '</span>' + (x ? '<span class="glyph">' + K.esc(x.b.g) + '</span><span class="bname">' + K.esc(x.b.t) + '</span>' : '') + '</button>' +
+          (note ? '<p class="ppleak" role="note">' + K.esc(p.leak.text) + '</p>' : '') + '</li>';
+      }).join('') + '</ol>' +
+      '<p class="ppcap goal">' + tr('🎯 Goal') + '</p>' +
+      (p.solved ? '' : '<div class="mtray pptray" role="group" aria-label="' + K.esc(tr('Data blocks')) + '">' + tray.map(function (id) {
+        var x = ppBlock(g, id);
+        return '<button type="button" class="mblock" data-ppb="' + id + '" aria-label="' + K.esc(tr('{g}, {t}. Add to the pipe.', { g: x.b.g, t: x.b.t })) + '"' + (p.busy ? ' disabled' : '') + '><span class="glyph">' + K.esc(x.b.g) + '</span><span class="bname">' + K.esc(x.b.t) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="mbar ppbar"><button type="button" class="btn go ppvalve" data-ppvalve' + (full && !p.busy ? '' : ' disabled') + '>' + (full ? tr(p.leaks ? '🔧 Fix and try again' : '🚰 Open the valve') : tr('Fill all {n} joints first', { n: n })) + '</button>' +
+      (p.leaks >= 3 ? '<button type="button" class="btn ghost" data-ppshow>' + tr('Show me the right pipe') + '</button>' : '') + '</div>') +
+      (p.result || '');
+    var msg = sec.querySelector('.ppmsg'); if (msg) { if (msg.textContent !== (p.msg || '')) msg.textContent = p.msg || ''; msg.classList.toggle('chsr', !!p.leak); }
+  }
+  function ppAt(g, fn, ms) { g.pp.timers.push(setTimeout(fn, ms)); }
+  function ppValve(sec, k, shown) {
+    var g = gbs[k], p = g.pp, n = p.L.steps.length, w = -1;
+    if (p.busy) return;
+    if (!shown) p.tries++;
+    for (var j = 0; j < n; j++) if (p.placed[j] !== 's' + j) { w = j; break; }
+    p.busy = true; p.leak = null; p.msg = tr('Valve open. Data is flowing…'); ppRender(sec, k);
+    var pipe = sec.querySelector('.pppipe'); pipe.classList.add('flowing'); pipe.setAttribute('tabindex', '-1'); pipe.focus({ preventScroll: true });
+    var last = w < 0 ? n - 1 : w, step = reduce ? 140 : 320;
+    for (var m = p.locked; m <= last; m++) (function (m) {
+      ppAt(g, function () { var s = sec.querySelectorAll('.pppipe .mslot')[m]; if (s) s.classList.add(m === w ? 'leaking' : 'lit'); }, (m - p.locked) * step);
+    })(m);
+    ppAt(g, function () {
+      p.busy = false;
+      if (w < 0) return ppDone(sec, k, shown);
+      var id = p.placed[w], x = ppBlock(g, id), si = id.charAt(0) === 's' ? +id.slice(1) : -1;
+      var txt = tr('💧 Leak at joint {n}!', { n: w + 1 }) + ' ' + (si < 0 ? tr('{t} does not belong in this pipe.', { t: x.b.t }) + ' ' + x.b.leak
+        : tr(si > w ? '{t} came too early.' : '{t} came too late.', { t: x.b.t }) + ' ' + tr('Hint:') + ' ' + x.b.tip);
+      p.leaks++;
+      p.locked = w;
+      p.leak = { n: w, text: txt };
+      for (var j = w + 1; j < n; j++) p.placed[j] = null;
+      p.leakBlock = id;
+      p.msg = txt;
+      ppRender(sec, k);
+      var lj = sec.querySelectorAll('.pppipe .mslot')[w]; if (lj) lj.focus({ preventScroll: true });
+      p.placed[w] = null;                /* the leaking block goes back to the tray after the learner has seen it */
+      ppAt(g, function () { p.leak = { n: w, text: txt, gone: true }; ppRender(sec, k); var f = sec.querySelector('[data-ppb]'); if (f) f.focus({ preventScroll: true }); }, reduce ? 600 : 1500);
+      if (window.KVBuddy && p.leaks >= 2 && !p.thought) { p.thought = true; window.KVBuddy.mood('think'); }
+    }, (last - p.locked + 1) * step + 150);
+  }
+  function ppDone(sec, k, shown) {
+    var g = gbs[k], G = g.game, p = g.pp, i = g.lv, L = p.L, store = ppStore(G);
+    var stars = shown ? 1 : p.tries <= 1 ? 3 : p.tries === 2 ? 2 : 1, prev = store.s[i] || 0, coins = shown ? 0 : Math.max(0, stars - prev);
+    store.s[i] = Math.max(prev, stars);
+    if (!g.counted) { g.counted = true; gstat('arcade').p++; bumpDay(); }
+    if (coins) st.cr += coins;
+    p.solved = true; p.locked = L.steps.length;
+    save(); updatePill(); refreshStats(); renderEnd();
+    K.track('game_break', { kind: 'arcade', action: 'done', game: G.id, level: i + 1, stars: stars, tries: p.tries, shown: shown ? 1 : 0 });
+    var allDone = G.levels.every(function (_, j) { return store.s[j]; }), total = store.s.reduce(function (a, b) { return a + (b || 0); }, 0), lastLv = i === G.levels.length - 1;
+    if (window.KVBuddy) window.KVBuddy.mood(stars === 3 || (lastLv && allDone) ? 'celebrate' : 'happy');
+    var gx = LANG === 'te' && G.te ? G.te : G;
+    p.msg = tr('✓ Data reached the goal!');
+    p.result = '<div class="ppresult"><p>' + K.stars(stars).replace('class="stars"', 'class="stars big"') + '<span class="chsr">' + tr('{s} stars', { s: stars }) + '</span></p>' +
+      (coins ? '<p class="revnote"><span class="earn">+' + coins + ' 🪙</span></p>' : '') +
+      '<div class="pplesson"><strong>' + tr('📘 Lesson') + '</strong><p>' + K.rich(L.done) + '</p></div>' +
+      '<details class="ppwhy"' + (p.tries > 1 || shown ? ' open' : '') + '><summary>' + tr('Why this order') + '</summary><ol>' + L.steps.map(function (s) { return '<li><strong>' + K.esc(s.t) + '</strong>: ' + K.rich(s.tip) + '</li>'; }).join('') + '</ol>' +
+      (L.decoys.length ? '<p class="small">' + tr('Did not belong:') + '</p><ul class="ppdecoys">' + L.decoys.map(function (d) { return '<li><s>' + K.esc(d.t) + '</s>: ' + K.rich(d.leak) + '</li>'; }).join('') + '</ul>' : '') + '</details>' +
+      (lastLv && allDone ? '<p class="pptitle">' + tr('🏆 Master Plumber · {x} of {m} ★', { x: total, m: G.levels.length * 3 }) + '</p><p>' + K.rich(gx.outro || '') + '</p>' : '') +
+      '<p class="revnote">' + tr('🎮 Game break done · it counts for today') + '</p>' +
+      '<div class="mbar">' + (i + 1 < G.levels.length ? '<button type="button" class="btn primary" data-ppnext>' + tr('Next level ▶') + '</button>' : '<button type="button" class="btn ghost" data-ppagain>' + tr('Play again') + '</button>') +
+      '<button type="button" class="btn ' + (i + 1 < G.levels.length ? 'ghost' : 'primary') + '" data-gbnext>' + tr('Back to learning ↓') + '</button></div></div>';
+    ppRender(sec, k);
+    var rs = sec.querySelector('.ppresult'); if (rs) rs.scrollIntoView({ block: 'start' });
+    var nb = sec.querySelector('[data-ppnext], [data-ppagain]'); if (nb) nb.focus({ preventScroll: true });
+  }
+  function ppClick(e, sec, k) {
+    var g = gbs[k]; if (!g || !g.game || g.game.type !== 'plumb') return false;
+    var lvb = e.target.closest('[data-pplevel]'); if (lvb && !lvb.disabled) { ppStart(sec, k, +lvb.getAttribute('data-pplevel')); return true; }
+    if (!g.pp) return false;
+    var p = g.pp, n = p.L.steps.length;
+    if (e.target.closest('[data-ppnext]')) { ppStart(sec, k, g.lv + 1); return true; }
+    if (e.target.closest('[data-ppagain]')) { ppStart(sec, k, g.lv); return true; }
+    if (p.busy || p.solved) return !!e.target.closest('.arcplay') && !e.target.closest('[data-gbnext]');
+    var b = e.target.closest('[data-ppb]');
+    if (b) {
+      var id = b.getAttribute('data-ppb'), x = ppBlock(g, id);
+      for (var j = p.locked; j < n; j++) if (!p.placed[j]) break;
+      if (j >= n) return true;
+      p.placed[j] = id;
+      var left = 0; for (var m = 0; m < n; m++) if (!p.placed[m]) left++;
+      p.msg = left ? tr('{t} added to joint {n}. {left} joints left.', { t: x.b.t, n: j + 1, left: left }) : tr('{t} added to joint {n}. The pipe is full. Open the valve!', { t: x.b.t, n: j + 1 });
+      ppRender(sec, k);
+      var f = left ? sec.querySelector('[data-ppb]') : sec.querySelector('[data-ppvalve]'); if (f) f.focus({ preventScroll: true });
+      return true;
+    }
+    var jb = e.target.closest('[data-ppj]');
+    if (jb) {
+      var jn = +jb.getAttribute('data-ppj'), pid = p.placed[jn];
+      if (jn < p.locked || !pid) return true;
+      p.placed[jn] = null; p.msg = tr('{t} is back in the tray.', { t: ppBlock(g, pid).b.t });
+      ppRender(sec, k);
+      var rb = sec.querySelector('[data-ppb="' + pid + '"]'); if (rb) rb.focus({ preventScroll: true });
+      return true;
+    }
+    if (e.target.closest('[data-ppvalve]')) { ppValve(sec, k, false); return true; }
+    if (e.target.closest('[data-ppshow]')) { for (var q = 0; q < n; q++) p.placed[q] = 's' + q; ppValve(sec, k, true); return true; }
+    return false;
+  }
+
   function arcadePool() { return (window.KV_ARCADE || []).filter(function (a) { return a.skills.some(function (s) { return st.tracks.indexOf(s) >= 0; }); }); }
   function arcStart(sec, k) {
+    if (gbs[k].game.type === 'plumb') return ppStart(sec, k, ppNextLevel(gbs[k].game));
     if (BUD && gbs[k].game.type !== 'chain') BUD.setInert(true);
     if (gbs[k].game.type === 'tapset') return tapStart(sec, k);
     if (gbs[k].game.type === 'chain') return chainStart(sec, k);
@@ -2147,7 +2314,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=25';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=26';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();
