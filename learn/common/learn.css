@@ -1006,3 +1006,54 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .intromore summary::after { content: "▾"; font-size: 1.1rem; transition: transform var(--dur-micro) var(--ease-out); }
 .intromore[open] summary::after { transform: rotate(180deg); }
 .lang-te .dtype { text-transform: none; letter-spacing: 0; }
+
+/* ===== Phase 11: level challenge + self-check badge ===== */
+.pflv .chchip { grid-column: 1 / -1; justify-self: end; margin-top: -2px; }
+.chchip { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 999px; font: 700 .78rem var(--font-display); white-space: nowrap; }
+.chchip.on { background: var(--tc, var(--color-accent)); color: var(--tc-ink, #fff); text-decoration: none; min-height: 44px; }
+.chchip.lock { color: var(--color-muted); background: var(--color-paper-2); }
+.chalcard .post, .chalpage .post { text-align: center; }
+.chalcard .post { padding: var(--space-lg) var(--space-md); }
+.chalcard .goalfire { margin: 0; font: 800 3.5rem/1 var(--font-display); }
+.chalcard .goalbtns { display: grid; gap: 8px; margin-top: var(--space-md); }
+.chalcard .goalbtns .btn, .chgo .btn { justify-content: center; border-radius: 12px; min-height: 48px; }
+.chalpage .phead { text-align: left; }
+.chalpage .gbq, .chalpage .choices, .chalpage .editor, .chalpage .gbwrong, .chalpage .chreview { text-align: left; }
+.chalpage .gbq { font-size: 1.05rem; line-height: 1.45; outline: none; }
+.chalrules { text-align: left; margin: var(--space-md) auto; padding-left: 1.2em; max-width: 30em; line-height: 1.6; }
+.chtries, .chbest { font-weight: 600; }
+.chgo { display: grid; gap: 8px; margin-top: var(--space-md); }
+.chtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.chquit { min-height: 44px; padding: 6px 12px; }
+.chtag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--color-paper-2); font: 700 .8rem var(--font-display); }
+.chtag.ok { background: oklch(92% 0.06 150); color: oklch(32% 0.09 150); }
+.chalpage .gbbar.warn i { background: oklch(70% 0.15 75); }
+.chalpage .gbbar.danger i { background: oklch(55% 0.19 28); }
+.chalpage .gbmeta { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.chnextbar { justify-content: flex-end; }
+.chquitbox { margin-top: var(--space-md); padding: var(--space-md); border-radius: 12px; background: var(--color-paper-2); text-align: left; }
+.chmedal { margin: var(--space-sm) 0 0; font: 800 4rem/1 var(--font-display); }
+@media (prefers-reduced-motion: no-preference) { .chmedal.pop { animation: goalin 300ms var(--ease-out); } }
+.chres { margin-top: 4px; }
+.chstats strong { font-size: 1.25rem; }
+.chshare { margin-top: var(--space-md); }
+.chalimg { display: block; width: 100%; max-width: 360px; margin: 8px auto; border-radius: 12px; box-shadow: 0 4px 18px rgb(0 0 0 / .18); }
+.chsharebtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: var(--space-sm) 0; }
+.chsharebtns .btn.go { grid-column: 1 / -1; }
+.chsharebtns > * { justify-content: center; min-height: 44px; display: inline-flex; align-items: center; border-radius: 12px; }
+.chsharebtns .share-btn.li { background: #0A66C2; color: #fff; }
+.chname { display: grid; gap: 8px; text-align: left; }
+.chname input { min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--color-rule); font: inherit; }
+.chbar { display: block; height: 8px; border-radius: 4px; background: var(--color-rule); overflow: hidden; margin: var(--space-md) 0; }
+.chbar i { display: block; height: 100%; background: var(--tc, var(--color-accent)); }
+.chsr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lang-te .chalpage, .lang-te .chalcard { line-height: 1.6; }
+/* UX round 2 for the challenge */
+.chalpage.chpaused .choices { opacity: .45; pointer-events: none; }
+.chalpage .snippet { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chagain { text-align: left; }
+.chagain ul { margin: 4px 0; padding-left: 1.2em; line-height: 1.7; }
+.chtip { text-align: left; }
+.chcode { text-align: left; margin-top: 8px; }
+.chcode summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.chalpage .chgo, .chalpage .introbtns.chgo { display: grid; grid-template-columns: 1fr; }

@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>dev challenge state</title>
+<!-- LOCAL TESTING ONLY (not published: _ folder). Marks Python Basic + Intermediate as done so the challenge opens.
+  /learn/_review/dev_chal.html            -> English, no challenge tried yet, name "Asha Rani"
+  /learn/_review/dev_chal.html#te         -> same in Telugu
+  /learn/_review/dev_chal.html#best       -> also a saved Silver best for Python Basic (to see the badge image)
+  Then open /learn/daily/?challenge=py-b (or ?challenge=py-b&view=best, ?profile=1, ?challenge=py-a for the locked screen). -->
+<script src="/learn/common/learn.js"></script>
+<script src="/learn/daily/tracks.js?dev=1"></script>
+<pre id="o"></pre>
+<script>
+var h = location.hash, done = {};
+window.KV_TRACKS.tracks.forEach(function (t) { if (t.id !== 'py') return; t.units.forEach(function (u) { if (u.level !== 'a') u.cards.forEach(function (c) { done[c.id] = { ok: true, d: 1 }; }); }); });
+var st = { tracks: ['py'], done: done, likes: {}, saved: {}, streak: { n: 2, last: 0 }, best: 2, days: {}, lang: /te/.test(h) ? 'te' : 'en', gb: {}, memesOff: true, cr: 20, name: 'Asha Rani', chal: {} };
+if (/best/.test(h)) st.chal['py-b'] = { tries: 1, seen: 1, best: { s: 8, ms: 134000, d: 20786, t: 1 }, last: { s: 8, ms: 134000, d: 20786, t: 1, wrong: [] } };
+localStorage.setItem('kv-learn-feed', JSON.stringify(st));
+document.getElementById('o').textContent = 'set: Python Basic + Intermediate done, lang ' + st.lang + (st.chal['py-b'] ? ', Silver best for py-b' : '');
+</script>

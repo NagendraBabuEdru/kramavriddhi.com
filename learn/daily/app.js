@@ -239,7 +239,7 @@ function kvLearnMain() {
 
   function renderFeed(scroll) {
     pill.hidden = false;
-    if (/[?&]profile=1/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+    if (/[?&](profile=1|challenge=)/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
     feedCards = []; feedModes = []; reviewNote = {}; tries = {};
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); }); gbs = []; sinceBreak = 0; sinceMeme = 0;
     queue = buildQueue(); qi = 0;
@@ -800,6 +800,7 @@ function kvLearnMain() {
     save();
     updatePill(); refreshStats(); renderEnd();
     if (goalNow) goalCard(j);
+    if (!wasDone && unitDone(u) && feedModes[j] !== 'review' && levelJustDone(u)) chalFeedCard(j, u);
   }
   function goalCard(j) {
     var sec = document.getElementById('c-' + j); if (!sec || document.getElementById('c-goal')) return;
@@ -916,6 +917,7 @@ function kvLearnMain() {
 
   /* ---------- clicks */
   feed.addEventListener('click', function (e) {
+    if (chalClick(e)) return;
     if (e.target.closest('[data-profile]')) { e.preventDefault(); openProfile(); return; }
     if (e.target.closest('[data-back]')) { e.preventDefault(); history.replaceState(null, '', location.pathname); renderFeed(true); return; }
     if (e.target.closest('[data-reels]')) { setReels(!st.reels); return; }
@@ -1486,7 +1488,7 @@ function kvLearnMain() {
     return '<li class="t-' + tkey(t.topic) + '"><span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span><div class="pfsk"><strong>' + K.esc(t.name) + '</strong>' +
       ['b', 'i', 'a'].map(function (lv) {
         var us = t.units.filter(function (u) { return u.level === lv && live(u); }), dn = us.filter(unitDone).length, pct = us.length ? Math.round(dn / us.length * 100) : 0;
-        return '<span class="pflv"><em>' + LEVEL[lv] + '</em><span class="bar" role="img" aria-label="' + dn + ' / ' + us.length + '"><i style="width:' + pct + '%"></i></span><b>' + (us.length ? dn + '/' + us.length : '–') + '</b></span>';
+        return '<span class="pflv"><em>' + LEVEL[lv] + '</em><span class="bar" role="img" aria-label="' + dn + ' / ' + us.length + '"><i style="width:' + pct + '%"></i></span><b>' + (us.length ? dn + '/' + us.length : '–') + '</b>' + chChip(t, lv) + '</span>';
       }).join('') + '</div></li>';
   }
   function openProfile() {
@@ -1515,6 +1517,7 @@ function kvLearnMain() {
         '<p><strong>' + tr('Use:') + '</strong> ' + tr('💡 50/50 removes 2 wrong answers (1 🪙) · 🔓 Show solution (3 🪙). Opened solutions are saved below and come back for review.') + '</p></div>' +
       '<h2 class="pfh">' + tr('My learning days') + '</h2>' + calendarHtml() +
       '<h2 class="pfh">' + tr('My skills') + '</h2>' + (mine.length ? '<ul class="pfskills">' + mine.map(skillRing).join('') + '</ul>' : '<p>' + tr('No skills yet.') + '</p>') +
+      chProfileSection() +
       '<h2 class="pfh">' + tr('Badges') + ' <span class="muted">' + earned + '/' + BADGES.length + '</span></h2><ul class="pfbadges">' + BADGES.map(function (b) {
         var on = b[3](x);
         return '<li class="' + (on ? 'on' : 'off') + '"><span class="bic" aria-hidden="true">' + b[0] + '</span><strong>' + tr(b[1]) + '</strong><span>' + (on ? tr('Earned') : tr(b[2])) + '</span></li>';
@@ -1531,10 +1534,388 @@ function kvLearnMain() {
       '</div></section>';
   }
 
+  /* =====================================================================
+     Phase 11: level challenge + self-check badge (UX expert design, Nov 2026)
+     10 questions from a finished level, 3 minutes in total (paused during
+     feedback), up to 3 tries, best try kept. Badge by score only. Badge image
+     drawn on this phone with canvas. A self-check badge, never a certificate.
+     ===================================================================== */
+  var CH_N = 10, CH_MS = 180000, CH_TRIES = 3, CH = null;
+  st.chal = st.chal || {};
+  var MEDAL = {
+    g: { e: '🥇', name: 'Gold badge', short: 'Gold', c: '#D4A017', ring: '#8A6A00' },
+    s: { e: '🥈', name: 'Silver badge', short: 'Silver', c: '#A8B0B8', ring: '#5F6B76' },
+    b: { e: '🥉', name: 'Bronze badge', short: 'Bronze', c: '#B87333', ring: '#7A4A1E' },
+    n: { e: '🌱', name: 'Not yet', short: 'Not yet' }
+  };
+  function chKey(t, lv) { return t.id + '-' + lv; }
+  function chEntry(key) { return st.chal[key] || (st.chal[key] = { tries: 0 }); }
+  function chParse(key) { var m = /^([a-z0-9]+)-([bia])$/.exec(key || ''); return m && TR[m[1]] ? { t: TR[m[1]], lv: m[2] } : null; }
+  function levelUnits(t, lv) { return t.units.filter(function (u) { return u.level === lv && live(u); }); }
+  function levelLeft(t, lv) { return levelUnits(t, lv).filter(function (u) { return !unitDone(u); }).length; }
+  function gradable(c) { return (c.t === 'choice' || c.t === 'output' || c.t === 'check') && c.a && c.w && c.w.length >= 2; }
+  function chPoolSize(t, lv) { var n = 0; levelUnits(t, lv).forEach(function (u) { n += u.cards.filter(gradable).length; }); return n; }
+  function chOpen(t, lv) { return levelUnits(t, lv).length > 0 && chPoolSize(t, lv) >= CH_N; }
+  /* shuffle each unit, then take one card from each unit in turn so no unit takes over */
+  function chPick(t, lv) {
+    var lists = K.shuffle(levelUnits(t, lv).map(function (u) { return K.shuffle(u.cards.filter(gradable)); })), out = [], more = true;
+    while (more && out.length < CH_N) { more = false; lists.forEach(function (l) { if (l.length && out.length < CH_N) { out.push(l.shift()); more = true; } }); }
+    return K.shuffle(out);
+  }
+  function medalOf(s) { return s >= 9 ? 'g' : s >= 7 ? 's' : s >= 5 ? 'b' : 'n'; }
+  function mmss(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
+  function better(a, b) { return !b || a.s > b.s || (a.s === b.s && a.ms < b.ms); }
+  function chDate(d) {
+    var dt = new Date(d * DAY_MS);
+    return LANG === 'te' ? dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1) + '/' + dt.getUTCFullYear()
+      : dt.getUTCDate() + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
+  }
+  function fnv(s, h) { h = h === undefined ? 0x811c9dc5 : h; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+  function chCode(key, r, name) {
+    var s = [name || '', key, r.s, r.ms, r.d, r.t].join('|'), a = fnv(s), b = fnv('kv-learn|' + s + '|' + a), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    function enc(n, len) { var o = ''; for (var i = 0; i < len; i++) { o += A.charAt(n & 31); n >>>= 5; } return o; }
+    return 'KV-' + enc(a, 4) + '-' + enc(b, 3);
+  }
+  function chSkill(t) { return t.name; }
+  function chLabel(t, lv) { return tr('{skill} {level} challenge', { skill: chSkill(t), level: LEVEL[lv] }); }
+
+  /* ---------- entry points */
+  function levelJustDone(u) { return levelLeft(u.track, u.level) === 0 && chOpen(u.track, u.level); }
+  function chalFeedCard(j, u) {
+    var key = chKey(u.track, u.level), e = chEntry(key);
+    if (e.seen) return;
+    e.seen = 1; save();
+    var after = document.getElementById('c-goal') || document.getElementById('c-' + j); if (!after) return;
+    after.insertAdjacentHTML('afterend', '<section class="dcard chalcard t-' + tkey(u.track.topic) + '" id="c-chal-' + key + '" aria-label="' + K.esc(chLabel(u.track, u.level)) + '"><div class="dinner post">' +
+      '<p class="goalfire" aria-hidden="true">🏅</p><h2 class="uh-title">' + tr('You finished {skill} {level}!', { skill: chSkill(u.track), level: LEVEL[u.level] }) + '</h2>' +
+      '<p class="uh-sub">' + tr('Test yourself: 10 questions, 3 minutes. Up to 3 tries.') + '</p>' +
+      '<div class="goalbtns"><a class="btn go" href="?challenge=' + key + '" data-chopen="' + key + '" data-from="feed">' + tr('Take the challenge') + '</a>' +
+      '<button type="button" class="btn ghost" data-next>' + tr('Later ↓') + '</button></div></div></section>');
+  }
+  function chChip(t, lv) {
+    if (!levelUnits(t, lv).length || !chOpen(t, lv)) return '';
+    var key = chKey(t, lv), left = levelLeft(t, lv), e = st.chal[key];
+    if (left) return '<span class="chchip lock" role="img" aria-label="' + K.esc(tr('Challenge locked. Finish {n} more units of {level} to unlock.', { n: left, level: LEVEL[lv] })) + '">' + tr('🔒 {n} left', { n: left }) + '</span>';
+    if (e && e.best) return '<a class="chchip on" href="?challenge=' + key + '&view=best" data-chopen="' + key + '" data-view="best" data-from="profile" aria-label="' + K.esc(tr(MEDAL[medalOf(e.best.s)].short) + ' ' + e.best.s + '/10, ' + tr('Open badge')) + '">' + MEDAL[medalOf(e.best.s)].e + ' ' + e.best.s + '/10</a>';
+    return '<a class="chchip on" href="?challenge=' + key + '" data-chopen="' + key + '" data-from="profile">' + tr('🏅 Challenge') + '</a>';
+  }
+  function chProfileSection() {
+    var items = [];
+    Object.keys(st.chal).forEach(function (key) { var p = chParse(key), e = st.chal[key]; if (p && e.best && e.best.s >= 5) items.push({ key: key, p: p, b: e.best }); });
+    items.sort(function (a, b) { return b.b.d - a.b.d; });
+    return '<h2 class="pfh">🏅 ' + tr('My challenge badges') + ' (' + items.length + ')</h2>' + (items.length ? '<ul class="savedlist pfchal">' + items.map(function (x) {
+      var m = MEDAL[medalOf(x.b.s)];
+      return '<li class="t-' + tkey(x.p.t.topic) + '"><a href="?challenge=' + x.key + '&view=best" data-chopen="' + x.key + '" data-view="best" data-from="profile"><span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(x.p.t.topic)] || TOPIC.devops).ab) + '</span><span>' +
+        K.esc(tr('{skill} · {level}: {badge} {s}/10 · {time} · {date}', { skill: chSkill(x.p.t), level: LEVEL[x.p.lv], badge: m.e + ' ' + tr(m.short), s: x.b.s, time: mmss(x.b.ms), date: chDate(x.b.d) })) +
+        '<br><strong>' + tr('Open badge') + ' →</strong></span></a></li>';
+    }).join('') + '</ul>' : '<p class="muted">' + tr('Finish all units of a level to unlock its challenge.') + '</p>');
+  }
+  function chAny(min) { return Object.keys(st.chal).some(function (k) { return st.chal[k].best && st.chal[k].best.s >= min; }); }
+  BADGES.push(['🏅', 'First challenge badge', 'Get any challenge badge', function () { return chAny(5); }]);
+  BADGES.push(['🥇', 'Gold challenge', 'Get a Gold challenge badge', function () { return chAny(9); }]);
+
+  /* ---------- the challenge page (?challenge=py-b) */
+  function chStopTimer() { if (CH && CH.timer) { clearInterval(CH.timer); CH.timer = null; } }
+  function chShell(t, inner) {
+    gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); });
+    document.documentElement.classList.remove('snap-feed', 'reels-mode');
+    pill.hidden = true;
+    feed.innerHTML = '<section class="dcard chalpage t-' + tkey(t.topic) + '" aria-label="' + K.esc(chLabel(t, CH ? CH.lv : '')) + '"><div class="dinner post" id="chbody">' + inner + '</div><p class="chsr" aria-live="polite" id="chsr"></p></section>';
+    window.scrollTo(0, 0);
+    var h2 = feed.querySelector('.chalpage h2'); if (h2) { h2.setAttribute('tabindex', '-1'); h2.focus({ preventScroll: true }); }
+  }
+  function chHead(t, lv) {
+    return '<header class="phead"><span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span><span class="pwho"><strong>' + K.esc(chSkill(t)) + '</strong><span>' + LEVEL[lv] + '</span></span></header>';
+  }
+  function renderChallenge() {
+    chStopTimer();
+    var q = /[?&]challenge=([a-z0-9]+-[bia])/.exec(location.search), p = q && chParse(q[1]);
+    if (!p || !chOpen(p.t, p.lv)) { history.replaceState(null, '', location.pathname); return renderFeed(); }
+    var key = q[1], e = chEntry(key);
+    CH = { key: key, t: p.t, lv: p.lv };
+    if (e.run) return chFinish(true);                          /* a try was left open (reload / closed tab): score it fairly */
+    var left = levelLeft(p.t, p.lv);
+    if (left) {
+      var us = levelUnits(p.t, p.lv), pct = Math.round((us.length - left) / us.length * 100);
+      return chShell(p.t, chHead(p.t, p.lv) + '<p class="chmedal" aria-hidden="true">🔒</p><h2 class="uh-title">' + tr('Challenge locked') + '</h2>' +
+        '<p class="uh-sub">' + tr('Finish all units of {skill} {level} first. {n} units left.', { skill: chSkill(p.t), level: LEVEL[p.lv], n: left }) + '</p>' +
+        '<span class="bar chbar" role="img" aria-label="' + (us.length - left) + ' / ' + us.length + '"><i style="width:' + pct + '%"></i></span>' +
+        '<div class="introbtns"><a class="btn go" href="' + location.pathname + '" data-back>' + tr('Back to my feed') + '</a></div>');
+    }
+    if (/[?&]view=best/.test(location.search) && e.best) return chResult(e.best, false, true);
+    chIntro();
+  }
+  function chIntro() {
+    var e = chEntry(CH.key), triesLeft = Math.max(0, CH_TRIES - e.tries), b = e.best;
+    chShell(CH.t, chHead(CH.t, CH.lv) + '<h2 class="uh-title">' + K.esc(chLabel(CH.t, CH.lv)) + '</h2>' +
+      '<ul class="chalrules">' + ['10 questions from this level', '3 minutes to answer (the clock stops while you read each answer)', 'You see right or wrong after each answer', 'Up to 3 tries. Your best try is kept.'].map(function (r) { return '<li>' + tr(r) + '</li>'; }).join('') + '</ul>' +
+      '<p class="chtries">' + (triesLeft ? tr('Tries left: {n} of 3', { n: triesLeft }) : tr('You used all 3 tries. Your best try is kept.')) + '</p>' +
+      (b ? '<p class="chbest">' + tr('Your best so far: {badge} {s}/10 in {time}', { badge: MEDAL[medalOf(b.s)].e + ' ' + tr(MEDAL[medalOf(b.s)].short), s: b.s, time: mmss(b.ms) }) + (b.s >= 5 ? ' · <a href="?challenge=' + CH.key + '&view=best" data-chopen="' + CH.key + '" data-view="best" data-from="intro">' + tr('Open badge') + '</a>' : '') + '</p>' : '') +
+      '<p class="nhelp">' + tr('This is a self-check badge from Kramavriddhi Learn, not an official certificate.') + '</p>' +
+      '<div class="introbtns chgo">' + (triesLeft ? '<button type="button" class="btn go" data-chstart>' + tr('Start') + '</button>' : '<button type="button" class="btn go" data-chstart="practice">' + tr('Practice round (no badge)') + '</button>') +
+      '<a class="btn ghost" href="' + location.pathname + '" data-back>' + tr('Not now') + '</a></div>');
+  }
+  function chStart(practice) {
+    var e = chEntry(CH.key);
+    CH.qs = chPick(CH.t, CH.lv); CH.i = 0; CH.right = 0; CH.ms = 0; CH.t0 = 0; CH.wrong = []; CH.over = false; CH.answered = 0;
+    CH.practice = !!practice; CH.tryNo = e.tries + 1; CH.said = {};
+    K.track('challenge_start', { track: CH.t.id, level: CH.lv, try: practice ? 0 : CH.tryNo });
+    chQuestion();
+    if (!practice) CH.timer = setInterval(chTick, 200);
+  }
+  function chElapsed() { return CH.ms + (CH.t0 ? Date.now() - CH.t0 : 0); }
+  function chTick() {
+    if (!CH || CH.over) return;
+    var left = Math.max(0, CH_MS - chElapsed()), bar = document.querySelector('.chalpage .gbbar'), tl = document.querySelector('.chalpage .gbtime');
+    if (bar) { bar.firstChild.style.width = (left / CH_MS * 100) + '%'; bar.className = 'gbbar' + (left <= 10000 ? ' danger' : left <= 30000 ? ' warn' : ''); }
+    if (tl) tl.textContent = mmss(left);
+    [60, 30, 10].forEach(function (s) { if (left <= s * 1000 && left > (s - 1) * 1000 && !CH.said[s]) { CH.said[s] = 1; var sr = document.getElementById('chsr'); if (sr) sr.textContent = tr('{n} seconds left', { n: s }); } });
+    if (!left && CH.t0) {
+      CH.ms = CH_MS; CH.t0 = 0; CH.over = true; chStopTimer();
+      var fl = document.querySelector('.chalpage .gbflash'); if (fl) fl.textContent = tr('⏰ Time up!');
+      document.querySelectorAll('.chalpage .choice').forEach(function (b) { b.disabled = true; });
+      setTimeout(function () { chFinish(false, 'timeout'); }, 1000);
+    }
+  }
+  function chQuestion() {
+    var c = CH.qs[CH.i], codeQ = c.t === 'output' || (c.t === 'check' && c.code && !c.q);
+    var html = '<div class="chtop"><button type="button" class="btn ghost chquit" data-chquit>' + tr('✕ Quit') + '</button>' + (CH.practice ? '<span class="chtag">' + tr('Practice') + '</span>' : '') + '</div>' +
+      (CH.practice ? '' : '<div class="gbbar" aria-hidden="true"><i style="width:' + ((CH_MS - CH.ms) / CH_MS * 100) + '%"></i></div>') +
+      '<p class="gbmeta"><span>' + tr('Question {n} of {m}', { n: CH.i + 1, m: CH.qs.length }) + '</span><span class="gbtime">' + (CH.practice ? '' : mmss(CH_MS - CH.ms)) + '</span><span>' + tr('✓ {n}', { n: CH.right }) + '</span></p>' +
+      (codeQ ? '<h2 class="gbq chq" tabindex="-1">' + tr(c.lang === 'sql' ? 'What does it return?' : 'What does it print?') + '</h2>' + codeBlock(c.code.split('\n'), false, c.lang)
+        : '<h2 class="gbq chq" tabindex="-1">' + K.rich(c.q) + '</h2>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '')) +
+      choiceList(c) + '<p class="gbflash" role="status" aria-live="polite"></p>' +
+      '<div class="mbar chnextbar" hidden><button type="button" class="btn primary" data-chnext>' + tr('Next →') + '</button></div>' +
+      '<div class="chquitbox" hidden><p>' + tr(CH.practice ? 'Stop this practice round? It does not use any of your tries.' : 'Quit this try? It will count as 1 of your 3 tries, with the answers you gave so far.') + '</p>' +
+      '<div class="mbar"><button type="button" class="btn primary" data-chkeep>' + tr('Keep going') + '</button><button type="button" class="btn ghost" data-chquityes>' + tr('Quit') + '</button></div></div>';
+    if (document.getElementById('chbody')) document.getElementById('chbody').innerHTML = html; else chShell(CH.t, html);
+    CH.t0 = Date.now(); CH.wait = false;
+    var h = document.querySelector('.chalpage .chq'); if (h) h.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  function chSaveRun() {
+    if (CH.practice) return;
+    var e = chEntry(CH.key);
+    e.run = { ids: CH.qs.map(function (c) { return c.id; }), i: CH.i, right: CH.right, ms: Math.round(CH.ms), t: CH.tryNo, wrong: CH.wrong.map(function (c) { return c.id; }) };
+    save();
+  }
+  function chAnswer(opt) {
+    if (!CH || CH.over || CH.wait || CH.paused) return;
+    var c = CH.qs[CH.i], ok = opt === c.a, sec = document.querySelector('.chalpage');
+    if (CH.t0) { CH.ms += Date.now() - CH.t0; CH.t0 = 0; }              /* the clock pauses while feedback shows */
+    CH.wait = true; CH.answered++;
+    if (CH.answered === 1 && !CH.practice) { chEntry(CH.key).tries++; }  /* a try counts at its first answer */
+    markChoices(sec, c, opt);
+    if (ok) CH.right++; else CH.wrong.push(c);
+    sec.querySelector('.gbflash').textContent = ok ? tr('✓ Right!') : tr('✗ It was: {a}', { a: c.a.replace(/\n/g, ' / ') });
+    var meta = sec.querySelector('.gbmeta span:last-child'); if (meta) meta.textContent = tr('✓ {n}', { n: CH.right });
+    CH.i++;
+    chSaveRun();
+    sec.querySelector('.chnextbar').hidden = false;
+    var my = CH.i;
+    CH.auto = setTimeout(function () { if (CH && !CH.over && CH.i === my && CH.wait) chNext(); }, ok ? 700 : 1600);
+  }
+  function chNext() {
+    if (!CH || CH.over) return;
+    clearTimeout(CH.auto);
+    if (CH.i >= CH.qs.length) return chFinish(false);
+    chQuestion();
+  }
+  function chFinish(fromSaved, how) {
+    chStopTimer();
+    var e = chEntry(CH.key), res;
+    if (fromSaved) {
+      var r = e.run; res = { s: r.right, ms: r.ms, d: today, t: r.t, wrong: r.wrong.concat(r.ids.slice(r.i)), unfinished: true };
+    } else {
+      if (CH.t0) { CH.ms += Date.now() - CH.t0; CH.t0 = 0; }
+      CH.over = true;
+      res = { s: CH.right, ms: Math.min(CH_MS, Math.round(CH.ms)), d: today, t: CH.tryNo, wrong: CH.wrong.map(function (c) { return c.id; }).concat(CH.qs.slice(CH.i).map(function (c) { return c.id; })) };
+      if (CH.practice) { K.track('challenge_done', { track: CH.t.id, level: CH.lv, score: res.s, seconds: Math.round(res.ms / 1000), badge: 'practice', try: 0, timeout: 0, quit: how === 'quit' ? 1 : 0 }); return chResult(res, false, false, true); }
+    }
+    e.run = null;
+    var newBest = better(res, e.best), gain = 0;
+    e.last = res;
+    if (newBest) e.best = { s: res.s, ms: res.ms, d: res.d, t: res.t };
+    e.cr = e.cr || {};
+    if (res.s >= 5 && !e.cr.b) { e.cr.b = 1; gain += 5; }
+    if (res.s >= 9 && !e.cr.g) { e.cr.g = 1; gain += 5; }
+    if (gain) st.cr += gain;
+    save();
+    K.track('challenge_done', { track: CH.t.id, level: CH.lv, score: res.s, seconds: Math.round(res.ms / 1000), badge: medalOf(res.s), try: res.t, timeout: how === 'timeout' ? 1 : 0, quit: how === 'quit' || fromSaved ? 1 : 0 });
+    chResult(res, newBest, false, false, gain);
+  }
+  function chResult(res, newBest, isBest, practice, gain) {
+    var e = chEntry(CH.key), m = MEDAL[medalOf(res.s)], triesLeft = Math.max(0, CH_TRIES - e.tries), b = e.best;
+    var lines = { g: 'Excellent! You got {s} of 10 right.', s: 'Great work! Just a few to look at again.', b: 'Good start! Review the answers below and you can go higher.', n: 'Not yet. Look again at these units, then try again.' };
+    var wrong = (res.wrong || []).map(function (id) { return CARD[id]; }).filter(Boolean);
+    var units = []; wrong.forEach(function (c) { if (units.indexOf(c.unit) < 0) units.push(c.unit); });
+    var html = chHead(CH.t, CH.lv) +
+      (practice ? '<p class="kicker">' + tr('Practice') + '</p>' : '') +
+      (res.unfinished ? '<p class="uh-sub">' + tr('This try was not finished.') + '</p>' : '') +
+      '<p class="chmedal' + (reduce ? '' : ' pop') + '" aria-hidden="true">' + (practice ? '📝' : m.e) + '</p>' +
+      '<h2 class="uh-title chres">' + (practice ? tr('{n} of {m} right', { n: res.s, m: CH_N }) : tr(m.name)) + '</h2>' +
+      '<div class="pfstats chstats">' + [[res.s + '/10', tr('score')], [mmss(res.ms), tr('time')], [practice ? '–' : res.t + '/3', tr('try')]]
+        .map(function (v) { return '<div><strong>' + v[0] + '</strong><span>' + v[1] + '</span></div>'; }).join('') + '</div>' +
+      (practice ? '' : '<p class="uh-sub">' + tr(lines[medalOf(res.s)], { s: res.s }) + '</p>') +
+      (practice || isBest || medalOf(res.s) === 'n' ? '' : newBest ? '<p class="chtag ok">' + tr('New best! ✓') + '</p>' : '<p class="muted">' + tr('Your best stays: {badge} {s}/10', { badge: MEDAL[medalOf(b.s)].e + ' ' + tr(MEDAL[medalOf(b.s)].short), s: b.s }) + '</p>') +
+      (gain ? '<p class="revnote"><span class="earn">' + tr('+{n} 🪙 for your challenge badge', { n: gain }) + '</span></p>' : '') +
+      (isBest ? '' : '<details class="chreview"><summary>' + tr('Review your answers') + '</summary>' + (wrong.length ? '<ul class="gbwrong">' + wrong.map(function (c) {
+        return '<li>' + K.esc(c.q ? c.q.replace(/`|\*\*/g, '') : c.code.split('\n')[0]) + ' → <strong>' + K.esc(c.a.replace(/\n/g, ' / ')) + '</strong></li>';
+      }).join('') + '</ul>' : '<p>' + tr('All answers right. Well done!') + '</p>') + '</details>') +
+      (!practice && medalOf(res.s) === 'n' && units.length ? '<div class="chagain"><p class="small">' + tr('Look again at:') + '</p><ul>' + units.sort(function (a, b) { return a.n - b.n; }).slice(0, 3).map(function (u) {
+        var first = wrong.filter(function (c) { return c.unit === u; })[0];
+        return '<li><a href="' + location.pathname + '#card=' + first.id + '">' + K.esc(tr('Unit {n}', { n: u.n }) + ': ' + u.title) + '</a></li>';
+      }).join('') + '</ul>' + (units.length > 3 ? '<p class="small muted">' + tr('+{n} more', { n: units.length - 3 }) + '</p>' : '') + '</div>' : '') +
+      (!practice && b && b.s >= 5 ? '<div class="chshare" id="chshare">' + chShareBox() + '</div>' : '') +
+      '<div class="introbtns chgo">' + (triesLeft ? '<button type="button" class="btn ghost" data-chagain>' + tr('Try again ({n} left)', { n: triesLeft }) + '</button>' : (practice || e.tries >= CH_TRIES ? '<button type="button" class="btn ghost" data-chstart="practice">' + tr('Practice round (no badge)') + '</button>' : '')) +
+      '<a class="btn go" href="' + location.pathname + '" data-back>' + tr('Back to my feed') + '</a></div>';
+    chShell(CH.t, html);
+    if (!practice && b && b.s >= 5) setTimeout(chMakeImage, 0);
+  }
+
+  /* ---------- badge image (canvas, 1080 x 1350) and sharing */
+  function chShareBox() {
+    var need = !(st.name || '').trim();
+    return '<h3 class="pfh">' + tr('Share your badge') + '</h3>' +
+      (need ? '<div class="chname"><label for="ch-name">' + tr('Your name for the badge') + '</label><input id="ch-name" type="text" maxlength="40" autocomplete="name" placeholder="' + K.esc(tr('Type your name')) + '">' +
+        '<button type="button" class="btn go" data-chname>' + tr('Make my badge') + '</button></div>' : '<p class="muted chmaking">' + tr('Making your badge…') + '</p>');
+  }
+  function chColors(t) {
+    var el = document.createElement('span'); el.className = 't-' + tkey(t.topic); el.hidden = true; document.body.appendChild(el);
+    var cs = getComputedStyle(el), o = { tc: cs.getPropertyValue('--tc').trim() || '#1F2933', tc2: cs.getPropertyValue('--tc2').trim() || '#FFD43B', ink: cs.getPropertyValue('--tc-ink').trim() || '#fff' };
+    el.remove(); return o;
+  }
+  function chDark(hex) {   /* make a brand colour dark enough for text on white */
+    var m = /^#?([0-9a-f]{6})$/i.exec(hex); if (!m) return '#1F2933';
+    var n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    function lum(r, g, b) { return [r, g, b].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (s, v, i) { return s + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+    while (1.05 / (lum(r, g, b) + 0.05) < 4.5 && r + g + b > 0) { r = Math.floor(r * 0.85); g = Math.floor(g * 0.85); b = Math.floor(b * 0.85); }
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function fitText(ctx, text, maxW, px, minPx, weight, family) {
+    for (; px > minPx; px -= 2) { ctx.font = weight + ' ' + px + 'px ' + family; if (ctx.measureText(text).width <= maxW) return text; }
+    ctx.font = weight + ' ' + minPx + 'px ' + family;
+    if (ctx.measureText(text).width <= maxW) return text;
+    while (text.length > 1 && ctx.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+    return text + '…';
+  }
+  function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function chMakeImage() {
+    var box = document.getElementById('chshare'), e = chEntry(CH.key), b = e.best;
+    if (!box || !b || !(st.name || '').trim()) return;
+    var name = st.name.trim();
+    if (b.name !== name || !b.code) { b.name = name; b.code = chCode(CH.key, b, name); save(); }
+    var te = LANG === 'te', fam = te ? '"Noto Sans Telugu", "Nirmala UI", "Gautami", system-ui, sans-serif' : 'system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+    var ready = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]) : Promise.resolve();
+    ready.catch(function () {}).then(function () {
+      var col = chColors(CH.t), m = MEDAL[medalOf(b.s)], cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+      var ctx = cv.getContext('2d'), k = te ? 0.92 : 1;
+      ctx.fillStyle = col.tc; ctx.fillRect(0, 0, 1080, 1350);
+      ctx.fillStyle = col.tc2; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(0, 1050); ctx.lineTo(1080, 700); ctx.lineTo(1080, 900); ctx.lineTo(0, 1250); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = col.ink; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.font = '800 34px system-ui, "Segoe UI", Roboto, Arial, sans-serif'; ctx.fillText('KRAMAVRIDDHI LEARN', 70, 130);
+      ctx.fillStyle = col.tc2; ctx.beginPath(); ctx.arc(955, 130, 55, 0, 7); ctx.fill();
+      ctx.fillStyle = col.tc; ctx.textAlign = 'center'; ctx.font = '800 44px system-ui, sans-serif'; ctx.fillText((TOPIC[tkey(CH.t.topic)] || TOPIC.devops).ab, 955, 132);
+      ctx.fillStyle = '#fff'; rrect(ctx, 60, 220, 960, 950, 36); ctx.fill();
+      /* medal: drawn shapes, not emoji (emoji fonts differ by phone) */
+      ctx.fillStyle = m.ring; ctx.beginPath(); ctx.arc(540, 360, 98, 0, 7); ctx.fill();
+      ctx.fillStyle = m.c; ctx.beginPath(); ctx.arc(540, 360, 84, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath();
+      for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 22 : 52; ctx.lineTo(540 + rr * Math.cos(a), 360 + rr * Math.sin(a)); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#1F2933';
+      ctx.fillText(fitText(ctx, tr(m.name), 880, Math.round(72 * k), 40, '800', fam), 540, 520);
+      ctx.fillText(fitText(ctx, name, 860, Math.round(64 * k), 40, '700', fam), 540, 605);
+      ctx.fillStyle = chDark(col.tc);
+      ctx.fillText(fitText(ctx, chSkill(CH.t) + ' · ' + LEVEL[CH.lv], 880, Math.round(44 * k), 28, '600', fam), 540, 680);
+      [[b.s + '/10', tr('score')], [mmss(b.ms), tr('time')], [b.t + '/3', tr('tries')]].forEach(function (v, n) {
+        var x = 220 + n * 320;
+        ctx.fillStyle = '#F3F4F6'; rrect(ctx, x - 140, 730, 280, 140, 20); ctx.fill();
+        ctx.fillStyle = '#1F2933'; ctx.font = '800 56px system-ui, sans-serif'; ctx.fillText(v[0], x, 785);
+        ctx.fillStyle = '#52606D'; ctx.fillText(fitText(ctx, v[1], 250, Math.round(28 * k), 20, '500', fam), x, 840);
+      });
+      ctx.fillStyle = '#52606D'; ctx.font = '500 32px ' + fam; ctx.fillText(chDate(b.d), 540, 915);
+      ctx.fillStyle = '#1F2933'; ctx.fillText(fitText(ctx, tr('Check code: {code}', { code: b.code }), 880, 30, 22, '600', te ? fam : 'ui-monospace, Consolas, monospace'), 540, 970);
+      /* the honest line, up to 2 lines */
+      ctx.fillStyle = '#52606D'; ctx.font = '500 ' + Math.round(27 * k) + 'px ' + fam;
+      var words = tr('Self-check badge from Kramavriddhi Learn. Not an official certificate.').split(' '), ln = '', out = [];
+      words.forEach(function (w) { var tt = ln ? ln + ' ' + w : w; if (ctx.measureText(tt).width > 860 && ln) { out.push(ln); ln = w; } else ln = tt; }); out.push(ln);
+      out.slice(0, 2).forEach(function (l, n) { ctx.fillText(l, 540, 1060 + n * Math.round(40 * (te ? 1.15 : 1))); });
+      ctx.fillStyle = col.ink; ctx.font = '800 40px system-ui, sans-serif'; ctx.fillText('kramavriddhi.com/learn', 540, 1260);
+      cv.toBlob(function (blob) { if (blob) chShowImage(blob, b, m); }, 'image/png');
+    });
+  }
+  function chShowImage(blob, b, m) {
+    var box = document.getElementById('chshare'); if (!box) return;
+    if (CH.url) URL_.revokeObjectURL(CH.url);
+    var url = CH.url = URL_.createObjectURL(blob), fname = 'kramavriddhi-' + CH.t.id + '-' + CH.lv + '-badge.png';
+    var file = null; try { file = new File([blob], fname, { type: 'image/png' }); } catch (x) {}
+    CH.file = file;
+    var canFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+    var cap = tr('I got the {badge} ({s}/10) in the {skill} {level} challenge on Kramavriddhi Learn, a free app to learn tech skills with short cards and games. It is a self-check badge, not a certificate. Try it:', { badge: tr(m.name), s: b.s, skill: chSkill(CH.t), level: LEVEL[CH.lv] });
+    CH.caption = cap;
+    var link = URL + (LANG === 'te' ? '?lang=te' : ''), ios = K.installState && K.installState() === 'ios';
+    var alt = tr('{badge} for {name}: {skill} {level} challenge, {s} of 10 in {time}, {date}. Check code {code}. Self-check badge from Kramavriddhi Learn, not an official certificate.', { badge: tr(m.name), name: b.name, skill: chSkill(CH.t), level: LEVEL[CH.lv], s: b.s, time: mmss(b.ms), date: chDate(b.d), code: b.code });
+    box.innerHTML = '<h3 class="pfh">' + tr('Share your badge') + '</h3><img class="chalimg" src="' + url + '" alt="' + K.esc(alt) + '">' +
+      '<div class="chsharebtns">' + (canFiles ? '<button type="button" class="btn go" data-chnative>' + tr('Share image') + '</button>' : '') +
+      '<a class="share-btn wa" href="' + K.wa(cap + ' ' + link) + '" target="_blank" rel="noopener" data-chshare="wa">' + tr('WhatsApp') + '</a>' +
+      '<a class="share-btn li" href="https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://kramavriddhi.com/learn/daily/') + '" target="_blank" rel="noopener" data-chshare="linkedin">' + tr('LinkedIn') + '</a>' +
+      '<a class="btn ghost" href="' + url + '" download="' + fname + '" data-chshare="download">' + tr('Download image') + '</a></div>' +
+      '<p class="small muted chtip">' + tr(ios ? 'Long-press the image to save it.' : 'LinkedIn: download the image first, then add it to your post.') + '</p>' +
+      '<details class="chcode"><summary>' + tr('What is the check code?') + '</summary><p class="small">' + tr('The check code is made by the Kramavriddhi Learn app on this phone from your result. There is no server, so nobody can check it online.') + '</p></details>';
+  }
+  var URL_ = window.URL || window.webkitURL;
+
+  /* ---------- clicks on the challenge page and on challenge links */
+  function chalClick(e) {
+    var op = e.target.closest('[data-chopen]');
+    if (op) {
+      e.preventDefault();
+      var key = op.getAttribute('data-chopen'), view = op.getAttribute('data-view');
+      history.replaceState(null, '', location.pathname + '?challenge=' + key + (view ? '&view=' + view : ''));
+      var p = chParse(key); if (p) K.track('challenge_open', { track: p.t.id, level: p.lv, from: op.getAttribute('data-from') || 'link' });
+      renderChallenge(); return true;
+    }
+    if (!e.target.closest('.chalpage')) return false;
+    if (e.target.closest('[data-back]')) { chStopTimer(); if (CH) { clearTimeout(CH.auto); CH = null; } return false; }
+    var stb = e.target.closest('[data-chstart]'); if (stb) { chStart(stb.getAttribute('data-chstart') === 'practice'); return true; }
+    if (e.target.closest('[data-chagain]')) { history.replaceState(null, '', location.pathname + '?challenge=' + CH.key); chIntro(); return true; }
+    var ch = e.target.closest('.choice'); if (ch && !ch.disabled) { chAnswer(ch.getAttribute('data-opt')); return true; }
+    if (e.target.closest('[data-chnext]')) { chNext(); return true; }
+    if (e.target.closest('[data-chquit]')) {
+      if (!CH.answered) { chStopTimer(); CH = null; history.replaceState(null, '', location.pathname); renderFeed(true); return true; }
+      if (CH.t0) { CH.ms += Date.now() - CH.t0; CH.t0 = 0; }
+      clearTimeout(CH.auto); CH.paused = true; document.querySelector('.chalpage').classList.add('chpaused');
+      var qb = document.querySelector('.chquitbox'); qb.hidden = false; qb.querySelector('[data-chkeep]').focus(); return true;
+    }
+    if (e.target.closest('[data-chkeep]')) {
+      document.querySelector('.chquitbox').hidden = true; CH.paused = false; document.querySelector('.chalpage').classList.remove('chpaused');
+      if (CH.wait) chNext(); else { CH.t0 = Date.now(); var hq = document.querySelector('.chalpage .chq'); if (hq) hq.focus({ preventScroll: true }); }
+      return true;
+    }
+    if (e.target.closest('[data-chquityes]')) { chFinish(false, 'quit'); return true; }
+    if (e.target.closest('[data-chname]')) {
+      var inp = document.getElementById('ch-name'), v = (inp.value || '').trim();
+      if (!v) { inp.focus(); return true; }
+      st.name = v; save();
+      document.getElementById('chshare').innerHTML = chShareBox(); chMakeImage(); return true;
+    }
+    if (e.target.closest('[data-chnative]')) {
+      if (CH.file && navigator.share) navigator.share({ files: [CH.file], text: CH.caption + ' ' + URL }).catch(function () {});
+      K.track('challenge_share', { how: 'native', track: CH.t.id, level: CH.lv, badge: medalOf(chEntry(CH.key).best.s) });
+      return true;
+    }
+    var sh = e.target.closest('[data-chshare]');
+    if (sh) { K.track('challenge_share', { how: sh.getAttribute('data-chshare'), track: CH.t.id, level: CH.lv, badge: medalOf(chEntry(CH.key).best.s) }); return false; }
+    return !!e.target.closest('.chalpage .dinner');
+  }
+  feed.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'ch-name') { e.preventDefault(); var b = document.querySelector('[data-chname]'); if (b) b.click(); } });
+
   window.addEventListener('hashchange', function () { if (/card=/.test(location.hash) && st.tracks.length) renderFeed(); });
 
   if (!st.tracks.length || /[?&]pick=1/.test(location.search)) renderPicker();
   else if (/[?&]profile=1/.test(location.search)) renderProfile();
+  else if (/[?&]challenge=/.test(location.search)) renderChallenge();
   else renderFeed();
 }
 /* load Telugu text first when the learner picked Telugu (Phase 8) */
@@ -1542,7 +1923,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=21';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=23';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();
