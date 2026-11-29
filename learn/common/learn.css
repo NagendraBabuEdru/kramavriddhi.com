@@ -1316,3 +1316,9 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .ppbar { position: sticky; bottom: 0; z-index: 2; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: var(--cbg, var(--color-paper)); box-shadow: 0 -8px 12px -8px rgb(0 0 0 / .15); }
 .ppchip { min-height: 44px; font-size: .875rem; }
 @media (prefers-reduced-motion: reduce) { .mpipe.flowing > li + li::before { animation: none; } .mpipe.flowing .mslot { animation: none; } }
+
+/* Pipe Plumber UX round 3 polish */
+.ppbar { position: static; box-shadow: none; }
+.ppbar.full { position: sticky; box-shadow: 0 -8px 12px -8px rgb(0 0 0 / .15); }
+.pptitle, .ppresult { scroll-margin-top: 72px; }
+.pppipe .glyph, .pptray .mblock .glyph { font-size: 11px; letter-spacing: -0.03em; min-width: 40px; }

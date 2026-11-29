@@ -336,7 +336,9 @@ function kvLearnMain() {
       body = '<h2 class="dq">' + tr('3 quick questions, 30 seconds') + '</h2><p class="gbsub">' + tr('From your skills: {s}. Keep a combo going for bonus fire.', { s: K.esc(names) }) + '</p>' +
         '<button type="button" class="btn go" data-gbstart>' + tr('Start ⚡') + '</button><div class="gbplay" hidden></div>';
     } else if (kind === 'arcade') {
-      var ap = arcadePool(); g.game = ap[Math.floor(Math.random() * ap.length)];
+      var ap = arcadePool(), used = gbs.map(function (x) { return x.game && x.game.id; }), fresh = ap.filter(function (a) { return used.indexOf(a.id) < 0; });
+      if (fresh.length) ap = fresh;                 /* the same arcade game only once per loaded feed, when there are others */
+      g.game = ap[Math.floor(Math.random() * ap.length)];
       var gx = LANG === 'te' && g.game.te ? g.game.te : g.game;
       body = '<h2 class="dq">' + g.game.icon + ' ' + K.esc(gx.name) + '</h2><p class="gbsub">' + K.esc(gx.intro) + '</p>' +
         '<p class="gbsub">' + (g.game.type === 'plumb' ? tr('1 level · no timer · up to +3 🪙') : g.game.type === 'chain' ? tr('Solve the case · +3 🪙, minus 1 for each wrong guess') : g.game.type === 'tapset' ? tr('{s} seconds · +1 🪙 for every 2 right tiles', { s: g.game.secs }) : tr('{n} rounds · {s} seconds each · +1 🪙 for every right answer', { n: g.game.rounds, s: g.game.secs })) + '</p>' +
@@ -1266,7 +1268,7 @@ function kvLearnMain() {
         var x = ppBlock(g, id);
         return '<button type="button" class="mblock" data-ppb="' + id + '" aria-label="' + K.esc(tr('{g}, {t}. Add to the pipe.', { g: x.b.g, t: x.b.t })) + '"' + (p.busy ? ' disabled' : '') + '><span class="glyph">' + K.esc(x.b.g) + '</span><span class="bname">' + K.esc(x.b.t) + '</span></button>';
       }).join('') + '</div>' +
-      '<div class="mbar ppbar"><button type="button" class="btn go ppvalve" data-ppvalve' + (full && !p.busy ? '' : ' disabled') + '>' + (full ? tr(p.leaks ? '🔧 Fix and try again' : '🚰 Open the valve') : tr('Fill all {n} joints first', { n: n })) + '</button>' +
+      '<div class="mbar ppbar' + (full ? ' full' : '') + '"><button type="button" class="btn go ppvalve" data-ppvalve' + (full && !p.busy ? '' : ' disabled') + '>' + (full ? tr(p.leaks ? '🔧 Fix and try again' : '🚰 Open the valve') : tr('Fill all {n} joints first', { n: n })) + '</button>' +
       (p.leaks >= 3 ? '<button type="button" class="btn ghost" data-ppshow>' + tr('Show me the right pipe') + '</button>' : '') + '</div>') +
       (p.result || '');
     var msg = sec.querySelector('.ppmsg'); if (msg) { if (msg.textContent !== (p.msg || '')) msg.textContent = p.msg || ''; msg.classList.toggle('chsr', !!p.leak); }
@@ -1318,7 +1320,7 @@ function kvLearnMain() {
     p.result = '<div class="ppresult"><p>' + K.stars(stars).replace('class="stars"', 'class="stars big"') + '<span class="chsr">' + tr('{s} stars', { s: stars }) + '</span></p>' +
       (coins ? '<p class="revnote"><span class="earn">+' + coins + ' 🪙</span></p>' : '') +
       '<div class="pplesson"><strong>' + tr('📘 Lesson') + '</strong><p>' + K.rich(L.done) + '</p></div>' +
-      '<details class="ppwhy"' + (p.tries > 1 || shown ? ' open' : '') + '><summary>' + tr('Why this order') + '</summary><ol>' + L.steps.map(function (s) { return '<li><strong>' + K.esc(s.t) + '</strong>: ' + K.rich(s.tip) + '</li>'; }).join('') + '</ol>' +
+      '<details class="ppwhy"><summary>' + tr('Why this order') + '</summary><ol>' + L.steps.map(function (s) { return '<li><strong>' + K.esc(s.t) + '</strong>: ' + K.rich(s.tip) + '</li>'; }).join('') + '</ol>' +
       (L.decoys.length ? '<p class="small">' + tr('Did not belong:') + '</p><ul class="ppdecoys">' + L.decoys.map(function (d) { return '<li><s>' + K.esc(d.t) + '</s>: ' + K.rich(d.leak) + '</li>'; }).join('') + '</ul>' : '') + '</details>' +
       (lastLv && allDone ? '<p class="pptitle">' + tr('🏆 Master Plumber · {x} of {m} ★', { x: total, m: G.levels.length * 3 }) + '</p><p>' + K.rich(gx.outro || '') + '</p>' : '') +
       '<p class="revnote">' + tr('🎮 Game break done · it counts for today') + '</p>' +
