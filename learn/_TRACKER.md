@@ -191,8 +191,8 @@ All 8 built and live (S5–S9). Not built yet (also UX r2-4: `defer` for memes/a
 | N4 | Learning-science upgrades: mixed practice, confidence check, explain-it-back, role map | M | no, can start |
 | N5 | SEO and share pages: one public page per skill (English + Telugu) | M | no, can start |
 | N6 | New skill: Generative AI and LLM basics (then choose the next new skills) | L | yes: Which new skill first: AI basics (Generative AI), Data Structures for placement tests, Excel, Terraform, or Java? (Suggested order: AI, then Data Structures, then Excel.) |
-| N7 | Mini capstone project per skill (a portfolio piece for the resume) | L | yes: For cloud skills (AWS, Azure, Google Cloud, Snowflake), should projects ask students to open a free cloud account (it needs a debit/credit card and can cost money if they forget to delete things), or keep all projects on their own laptop only? |
-| N8 | Accessibility pass + Telugu 'Listen' button | M | yes: Is the phone's own computer voice okay for the Listen button, or do you want a real recorded Telugu voice later (much more work)? The accessibility fixes can start without this answer. |
+| N7 | Mini capstone project per skill (a portfolio piece for the resume) | L | owner 30 Nov 2026: LAPTOP ONLY (no cloud accounts). Was: For cloud skills (AWS, Azure, Google Cloud, Snowflake), should projects ask students to open a free cloud account (it needs a debit/credit card and can cost money if they forget to delete things), or keep all projects on their own laptop only? |
+| N8 | Accessibility pass + Telugu 'Listen' button | M | owner 30 Nov 2026: phone's own voice is fine. Was: Is the phone's own computer voice okay for the Listen button, or do you want a real recorded Telugu voice later (much more work)? The accessibility fixes can start without this answer. |
 
 ## 7. Open decisions (need the owner's answer)
 
