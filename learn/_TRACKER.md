@@ -181,6 +181,19 @@ Analytics events: `game_start`, `level_complete` (feed: per unit, with `unit_id`
 ## 6b. Reviewer ideas (23 Nov 2026)
 All 8 built and live (S5–S9). Not built yet (also UX r2-4: `defer` for memes/arcade/glossary + preload te.js): Pipe Plumber, Warehouse Wake-Up, Least Privilege Lockers, Star Builder, Command Builder, Terminal peek, Copy-query button.
 
+## 6c. Reviewer plan, 30 Nov 2026 ("what next")
+
+| Id | Step | Size | Owner decision? |
+|---|---|---|---|
+| N1 | Expert audit of the 821 older cards (facts, freshness, links, balance) | L | ✅ done 30 Nov 2026 |
+| N2 | Per-card answer analytics and a monthly 'hardest cards' fix list | S | no, can start |
+| N3 | Interview Prep mode per skill | M | no, can start |
+| N4 | Learning-science upgrades: mixed practice, confidence check, explain-it-back, role map | M | no, can start |
+| N5 | SEO and share pages: one public page per skill (English + Telugu) | M | no, can start |
+| N6 | New skill: Generative AI and LLM basics (then choose the next new skills) | L | yes: Which new skill first: AI basics (Generative AI), Data Structures for placement tests, Excel, Terraform, or Java? (Suggested order: AI, then Data Structures, then Excel.) |
+| N7 | Mini capstone project per skill (a portfolio piece for the resume) | L | yes: For cloud skills (AWS, Azure, Google Cloud, Snowflake), should projects ask students to open a free cloud account (it needs a debit/credit card and can cost money if they forget to delete things), or keep all projects on their own laptop only? |
+| N8 | Accessibility pass + Telugu 'Listen' button | M | yes: Is the phone's own computer voice okay for the Listen button, or do you want a real recorded Telugu voice later (much more work)? The accessibility fixes can start without this answer. |
+
 ## 7. Open decisions (need the owner's answer)
 
 | # | Question | Options | Recommendation |
@@ -203,6 +216,7 @@ All 8 built and live (S5–S9). Not built yet (also UX r2-4: `defer` for memes/a
 
 | Date | Change |
 |---|---|
+| 30 Nov 2026 | **N1 audit done** (reviewer plan 6c): 5 expert reviewers audited all 821 older Basic+Intermediate cards of py, az, pbi, git, lx, sql, dk, k8s, ans, ops (code run, docs checked): 104 fixed + round 2 (7 re-fixed) + ops.a.08.7 = 105 cards replaced by id (`learn/_src/replace_cards.js`), Telugu redone for all 105. Main finds: GitHub Actions versions (now checkout@v7, upload-artifact@v7, download-artifact@v8 everywhere), Stream Analytics → Power BI output retiring 31 Oct 2027, Power BI 'dataset' → 'semantic model', kubectl autoscale `--cpu=80%`, a Service without ports, git output cards missing `-q`, many made-up commands in wrong answers (rule now applied everywhere: wrong answers must be real things that do something else). Removed unused `src` from 180 aws/gcp cards (−14 KB). Card-type gaps noted per skill for later |
 | 29 Nov 2026 | **Pipe Plumber** arcade game (type `plumb`, reviewer idea; owner: "Pipe Plumber game"): 6 levels (batch ETL, ELT, watermark incremental, quality gate, Kafka streaming, CDC), written by a writer agent, reviewed (4 levels fixed, incl. level 4 order), UX expert design + round 2 (4 musts fixed: 1-column tray, one-screen fit with sticky valve, single status line, focus). No timer, stars by tries, coins only for new stars, Chiku reactions, EN + Telugu. Engine in app.js "Arcade type 'plumb'". UX round 3 approved (live test, EN + TE); polish: valve bar sticky only when full, Why this order closed, smaller 4-letter glyphs, the same arcade game only once per loaded feed while others remain |
 | 29 Nov 2026 | **Buddy Chiku + small features** (owner: "add a buddy parrot or peacock for navigation and notifications, with realistic animation"; parrot chosen: it talks, fits a corner). UX expert designed behaviour (scratchpad b1_ux_design.json); an illustrator agent drew an original ring-necked parrot SVG with named parts + CSS states (idle breathing/blink/head look, talk, happy hop, celebrate, think, sleep, peek; reduced-motion poses) in `learn/_src/parrot.svg.html` + `parrot.css`; engine `learn/_src/buddy_src.js` → `python learn/_src/buddy_build.py` → `learn/daily/buddy.js` (window.KVBuddy). Chiku sits in the top bar (replaces the profile icon; Hide Chiku brings it back), speaks at calm moments only (6/day, 2 tips, 45 s gap, auto-quiet), "Where to?" sheet (continue, reviews, challenge, drill, clean-up, profile, skills, Reels, language; dialog, Esc/back closes), settings on profile. Features: Copy button on code (safety note), Pocket CLI drill (from finished cmd cards), deferred scripts + te.js preload (version read from app.js by compose.py). UX round 2: 3 musts fixed (no bubbles without a visible bird, drill choices one column, bubbles only close on a real scroll) + 4 shoulds; EN + Telugu |
 | 29 Nov 2026 | **Phase 11 done** (owner: "Challenges and badges", call it a badge, not a certificate): UX expert designed the flow (scratchpad c1_ux_design.json) → built in app.js ("Phase 11: level challenge" block; state `st.chal['<track>-<level>']` = tries, best, last, run) + learn.css → content reviewer fixed 4 wording points (check-code text more modest, practice quit text, clock-pause rule, Gold line) → UX round 2 found 1 must (answers worked while the Quit box paused the clock) + 4 should, all fixed → round 3 found the code hanging indent shifted Python lines (removed; plain wrap), approved. 2 new profile badges (First challenge badge, Gold challenge). +5 🪙 first Bronze, +5 first Gold per level. Events challenge_open/start/done/share (no name or code) |
