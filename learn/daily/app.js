@@ -1726,6 +1726,7 @@ function kvLearnMain() {
       buddySettings() +
       '<p class="memerow">😂 ' + tr('Memes in my feed') + ' <button type="button" class="btn ghost" data-memetoggle aria-pressed="' + !st.memesOff + '">' + tr(st.memesOff ? 'Off' : 'On') + '</button></p>' +
       langSwitch() + '<p class="nhelp">' + tr('Your profile is saved only on this phone. A public profile with login is planned for later.') + '</p>' +
+      '<p class="nhelp">💬 ' + tr('Found a mistake or have an idea?') + ' <a href="/contact/">' + tr('Tell us') + '</a></p>' +
       '</div></section>';
   }
 

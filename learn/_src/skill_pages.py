@@ -80,7 +80,7 @@ for t in T["tracks"]:
             '      <h2>Try a few cards</h2>' + sample(t) + '\n'
             '      <h2>Full syllabus</h2>' + levels + '\n'
             '      <p><a class="btn go skgo" href="' + start + '">Start learning ' + esc(t["name"]) + ' ▶</a></p>\n'
-            '      <p class="nhelp">Kramavriddhi Learn is free and independent. Facts are checked against the official documentation. Badges are self-checks, not official certificates.</p>\n'
+            '      <p class="nhelp">Kramavriddhi Learn is free and independent. Facts are checked against the official documentation. Badges are self-checks, not official certificates. Found a mistake or have an idea? <a href="/contact/">Tell us</a>.</p>\n'
             '    </main>\n')
     jsonld = {"@context": "https://schema.org", "@type": "Course", "name": "Learn " + t["name"] + " step by step",
               "description": desc, "url": url, "inLanguage": "en", "isAccessibleForFree": True,
