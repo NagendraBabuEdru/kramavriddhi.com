@@ -1,5 +1,7 @@
 # Kramavriddhi Learn — Card writer brief
 
+> **Owner decision (30 Nov 2026): English first.** New cards are English only; no Telugu translation of new lesson cards. Telugu only for fun content (memes, games, Chiku).
+
 Read `REVIEWER.md` (same folder) section 2 for the product and section 3 for the quality bar: an expert reviewer checks every card you write against it.
 
 ## Output

@@ -1322,3 +1322,21 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .ppbar.full { position: sticky; box-shadow: 0 -8px 12px -8px rgb(0 0 0 / .15); }
 .pptitle, .ppresult { scroll-margin-top: 72px; }
 .pppipe .glyph, .pptray .mblock .glyph { font-size: 11px; letter-spacing: -0.03em; min-width: 40px; }
+
+/* ===== Public skill pages /learn/skills/ (30 Nov 2026) ===== */
+.skillpage h1 { margin: var(--space-sm, 8px) 0; font: 800 clamp(1.6rem, 6vw, 2.2rem)/1.15 var(--font-display); }
+.skillpage .lede { font-size: 1.1rem; line-height: 1.5; }
+.skillpage .skstats { color: var(--color-muted); }
+.skillpage .skgo { min-height: 52px; padding-inline: 22px; justify-content: center; border-radius: 12px; font-size: 1.05rem; }
+.skillpage h2 { margin-top: var(--space-lg, 24px); font: 800 1.3rem var(--font-display); }
+.skillpage .skhow { line-height: 1.7; padding-left: 1.2em; }
+.skcard { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-paper); }
+.skcard h3 { margin: 4px 0; font: 700 1.1rem var(--font-display); }
+.skcard .skopts { padding-left: 1.2em; line-height: 1.7; }
+.skcard details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.sklist { line-height: 1.7; padding-left: 2em; }
+.skhub { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.skhub a { display: block; height: 100%; padding: 14px 16px; border: 1px solid var(--color-rule); border-left: 6px solid var(--tc, var(--color-accent)); border-radius: 12px; background: var(--color-paper); color: var(--color-ink); text-decoration: none; }
+.skhub strong { display: block; font: 800 1.1rem var(--font-display); }
+.skhub span { display: block; margin: 4px 0; line-height: 1.45; }
+.skhub em { font-style: normal; color: var(--color-muted); font-size: .9rem; }

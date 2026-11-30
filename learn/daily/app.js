@@ -567,7 +567,7 @@ function kvLearnMain() {
       '<span class="pwho"><strong>' + K.esc(t.name) + '</strong><span>' + LEVEL[u.level] + ' · ' + tr('Unit {n} of {m}', { n: u.n, m: t.units.length }) + '</span></span></header>' +
       '<p class="kicker">' + tr('New unit') + '</p><h2 class="uh-title">' + K.esc(u.title) + '</h2>' +
       '<p class="uh-sub">' + tr('{n} cards', { n: u.cards.length }) + (dn ? ' · ' + tr('{n} done already', { n: dn }) : '') + ': ' + countTypes(u) + '</p>' +
-      (LANG === 'te' && !u.te ? '<p class="uh-sub enonly">' + tr('This unit is in English for now. Telugu is coming soon.') + '</p>' : '') +
+      (LANG === 'te' && !u.te ? '<p class="uh-sub enonly">' + tr('This unit is in English.') + '</p>' : '') +
       (checksOf(u).length && !dn ? '<div class="uh-test"><button type="button" class="btn ghost" data-testout="' + u.id + '">' + tr('I know this: take the checkpoint ↓') + '</button>' +
         '<span>' + tr('Get all {n} checkpoint questions right to skip this unit.', { n: checksOf(u).length }) + '</span></div>' : '') +
       '</div></section>';
@@ -2306,6 +2306,13 @@ function kvLearnMain() {
 
   window.addEventListener('hashchange', function () { if (/card=/.test(location.hash) && st.tracks.length) renderFeed(); });
 
+  /* public skill pages link here with ?skill=py: add that skill and open the feed */
+  var sk = /[?&]skill=([a-z0-9]+)/.exec(location.search);
+  if (sk && TR[sk[1]]) {
+    if (st.tracks.indexOf(sk[1]) < 0) { st.tracks.push(sk[1]); save(); }
+    K.track('skill_link', { track: sk[1] });
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
   if (!st.tracks.length || /[?&]pick=1/.test(location.search)) renderPicker();
   else if (/[?&]profile=1/.test(location.search)) renderProfile();
   else if (/[?&]challenge=/.test(location.search)) renderChallenge();
@@ -2316,7 +2323,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=27';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=28';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();
