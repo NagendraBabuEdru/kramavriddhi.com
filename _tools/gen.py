@@ -33,6 +33,8 @@ GUIDE_UPDATED = {
     # 2 Nov 2026 fact check
     **dict.fromkeys(["pm-kisan", "ap-annadata-sukhibhava", "ap-thalliki-vandanam",
                      "aicte-pragati-scholarship", "central-sector-scholarship"], "2026-11-02"),
+    # 30 Nov 2026 fact check
+    **dict.fromkeys(["ts-rajiv-yuva-vikasam"], "2026-11-30"),
 }
 MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
           "te": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"]}
@@ -2467,7 +2469,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         <h2>What is Rajiv Yuva Vikasam?</h2>
         <p>Rajiv Yuva Vikasam was announced by the Telangana government in 2025 to help unemployed youth from SC, ST, BC and minority communities set up self-employment units, with the government paying most of the cost.</p>
 
-        <div class="note"><strong>Current status (24 October 2026):</strong> About <strong>16 lakh</strong> applications were received. Sanction letters were announced for June 2025 but the rollout was stopped after complaints about ineligible names in the list, and in April 2026 the scheme had still <strong>not been implemented</strong>. In September 2026 the Deputy Chief Minister said the <strong>first phase</strong>, for units costing <strong>up to ₹1 lakh</strong>, will start on <strong>19 November 2026</strong>, with beneficiaries selected under the District Collector. <strong>No money has been paid yet</strong>, and the final list has not been published. <strong>Update, 22 November 2026:</strong> we found no news confirming that sanction letters or money began on 19 November. Larger units (₹1–4 lakh) have no date.</div>
+        <div class="note"><strong>Current status (24 October 2026):</strong> About <strong>16 lakh</strong> applications were received. Sanction letters were announced for June 2025 but the rollout was stopped after complaints about ineligible names in the list, and in April 2026 the scheme had still <strong>not been implemented</strong>. In September 2026 the Deputy Chief Minister said the <strong>first phase</strong>, for units costing <strong>up to ₹1 lakh</strong>, will start on <strong>19 November 2026</strong>, with beneficiaries selected under the District Collector. <strong>No money has been paid yet</strong>, and the final list has not been published. <strong>Update, 30 November 2026:</strong> we found no news confirming that sanction letters or money began on 19 November; a Telangana Today report on 23 November says the scheme is still not implemented. Larger units (₹1–4 lakh) have no date.</div>
 
         <h2>Support that was announced</h2>
         <div class="table-wrap">
@@ -2501,7 +2503,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         </div>
 ''',
     faqs=[
-        ("Has Rajiv Yuva Vikasam started?", "Not yet. About 16 lakh people applied. In September 2026 the Deputy Chief Minister said the first phase, for units up to ₹1 lakh, will start on 19 November 2026. We found no confirmation that payments began on 19 November (checked 22 November 2026)."),
+        ("Has Rajiv Yuva Vikasam started?", "Not yet. About 16 lakh people applied. In September 2026 the Deputy Chief Minister said the first phase, for units up to ₹1 lakh, will start on 19 November 2026. We found no confirmation that payments began on 19 November, and a 23 November news report says it is still not implemented (checked 30 November 2026)."),
         ("Will everyone who applied get Rajiv Yuva Vikasam?", "No. Applying does not mean you are selected. Beneficiaries are chosen after verification under the District Collector, and the first phase covers only units up to ₹1 lakh."),
         ("How much support was announced under Rajiv Yuva Vikasam?", "₹50,000 to ₹4 lakh per unit, with a subsidy of 100% for units up to ₹50,000, falling to 70% for units up to ₹4 lakh."),
         ("Who could apply for Rajiv Yuva Vikasam?", "Unemployed SC, ST, BC and minority youth in Telangana with family income below ₹1.5 lakh (rural) or ₹2 lakh (urban), aged 21 to 55."),
@@ -2512,6 +2514,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         ("The Hans India: First phase of Rajiv Yuva Vikasam to start on 19 November (15 Sep 2026)", "https://www.thehansindia.com/telangana/telangana-dy-cm-bhatti-vikramarka-emphasises-focus-on-sc-and-st-welfare-1122177"),
         ("Andhra Jyothy: ₹1 lakh aid from 19 November, Adilabad applications (22 Sep 2026)", "https://www.andhrajyothy.com/2026/telangana/adilabad/rajiv-yuva-vikasam-30022-applications-received-in-district-1560281.html"),
         ("Kamareddy district (telangana.gov.in): Rajiv Yuva Vikasam Scheme", "https://kamareddy.telangana.gov.in/scheme/rajiv-yuva-vikasam-scheme/"),
+        ("Telangana Today: Uncertainty grows over implementation of Rajiv Yuva Vikasam (23 Nov 2026)", "https://telanganatoday.com/uncertainty-grows-over-implementation-of-rajiv-yuva-vikasam-in-telangana"),
     ]))
 
 # ---- Collection: For youth
@@ -4848,11 +4851,11 @@ UPDATES = [
          link="/schemes/telangana/"),
     dict(kind="news", date="23 Nov 2026",
          title="Telangana: ₹5 lakh family life insurance launched on 19 November",
-         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (reported age 18 to 59), with the premium paid by the government. Reports say you need Aadhaar, ration card and mobile number, one application per ration card, and ration card e-KYC done at your ration shop. Reports differ on enrolment dates (door-to-door 20 to 30 November in one, month-long camps at gram panchayats and urban wards in another), so wait for the official notice from your Gram Panchayat or Tahsildar. Applying is free: never pay anyone. We have not found the official order, so details may change.",
+         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (reported age 18 to 59), with the premium paid by the government. Reports say you need Aadhaar, ration card and mobile number, one application per ration card, and ration card e-KYC done at your ration shop. Reports differ on enrolment dates (door-to-door 20 to 30 November in one, month-long camps at gram panchayats and urban wards in another; some say special camps run until 18 December), so wait for the official notice from your Gram Panchayat or Tahsildar. Applying is free: never pay anyone. We have not found the official order, so details may change.",
          link="/schemes/telangana/"),
-    dict(kind="news", date="22 Nov 2026",
+    dict(kind="news", date="30 Nov 2026",
          title="Rythu Bharosa Yasangi 2026-27: no release date yet",
-         text="As of 22 November the Telangana government has not announced when the ₹6,000 per acre Yasangi (Rabi) instalment will be paid. No announcement was made at the Chief Minister's farmers' meeting on 9 November.",
+         text="As of 30 November the Telangana government has not announced when the ₹6,000 per acre Yasangi (Rabi) instalment will be paid. No announcement was made at the Chief Minister's farmers' meeting on 9 November, and opposition leaders were still asking for the release on 27 November (news reports).",
          link="/schemes/ts-rythu-bharosa/"),
     dict(kind="news", date="30 Oct 2026",
          title="PM-KISAN 24th instalment paid on 30 October",
@@ -4862,9 +4865,9 @@ UPDATES = [
          title="Annadata Sukhibhava 2nd instalment paid on 30 October",
          text="News reports say ₹7,000 per family (₹5,000 state + ₹2,000 PM-KISAN) was credited to about 46.86 lakh farmer families. About 17,828 farmers did not get it because of technical problems; ask at your Rythu Seva Kendram.",
          link="/schemes/ap-annadata-sukhibhava/"),
-    dict(kind="expected", date="22 Nov 2026",
+    dict(kind="expected", date="30 Nov 2026",
          title="Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed",
-         text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara but is not officially confirmed as paid by 22 November.",
+         text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara but is not officially confirmed as paid by 30 November.",
          link="/schemes/ap-thalliki-vandanam/"),
     dict(kind="deadline", date="15 Oct 2026", until="2026-12-31",
          title="AP crop insurance for Rabi: enrol by 15 December (paddy 31 December)",
@@ -4878,9 +4881,9 @@ UPDATES = [
          title="Nethanna Sevalo 2nd phase: ₹25,000 for weavers, date awaited",
          text="36,632 handloom weavers applied for the 2nd phase and the list was to be finalised by 3 October. No payment date has been announced yet.",
          link="/schemes/ap-nethanna-sevalo/"),
-    dict(kind="deadline", date="8 Oct 2026", until="2026-11-30",
-         title="Deepam-2: book your free gas cylinder by 30 November",
-         text="AP families are in the August–November period. An unused free cylinder does not carry over to the next period.",
+    dict(kind="deadline", date="30 Nov 2026", until="2027-03-31",
+         title="Deepam-2: December–March free cylinder, book by 31 March",
+         text="The August–November period ended on 30 November; a cylinder not booked in it has lapsed. Under the scheme's periods, the December–March free cylinder can be booked from 1 December until 31 March. Book as usual with your gas agency; for problems call 1967.",
          link="/schemes/ap-deepam-2/"),
     dict(kind="news", date="1 Oct 2026",
          title="Telangana: senior citizens' pension still ₹2,016",
@@ -4894,9 +4897,9 @@ UPDATES = [
          title="Sukanya Samriddhi interest stays at 8.2% for Oct–Dec 2026",
          text="The rate is reviewed every quarter. The next announcement is expected at the end of December.",
          link="/schemes/sukanya-samriddhi-yojana/"),
-    dict(kind="expected", date="22 Nov 2026",
+    dict(kind="expected", date="30 Nov 2026",
          title="Rajiv Yuva Vikasam: 19 November start not confirmed",
-         text="The Deputy CM said units up to ₹1 lakh would be supported first, from 19 November 2026. We found no news that sanction letters or money began on that date, and the final beneficiary list is not out. Applying does not guarantee selection.",
+         text="The Deputy CM said units up to ₹1 lakh would be supported first, from 19 November 2026. We found no news that sanction letters or money began on that date; a 23 November news report says the scheme is still not implemented and about 16 lakh applicants are waiting. The final beneficiary list is not out. Applying does not guarantee selection.",
          link="/schemes/ts-rajiv-yuva-vikasam/"),
     dict(kind="news", date="1 Sep 2026",
          title="Kalyana Lakshmi and Shaadi Mubarak continue after High Court order",
@@ -4919,7 +4922,7 @@ UPDATES = [
          text="Final-year UG and PG students aged 18–25 can apply with an NOC from their college. Interns get at least ₹9,000 a month.",
          link="/schemes/pm-internship-scheme/"),
 ]
-UPDATES_CHECKED = "23 November 2026"  # change when you re-check the list
+UPDATES_CHECKED = "30 November 2026"  # change when you re-check the list
 KIND_LABEL = {"deadline": "Deadline", "expected": "Expected", "news": "News", "rate": "Rate"}
 
 def update_item(u):
@@ -4971,23 +4974,23 @@ TE_UPDATES = {
     "Telangana: one crore Indiramma sarees for women, distribution under way": ("తెలంగాణ: మహిళలకు కోటి ఇందిరమ్మ చీరలు, పంపిణీ జరుగుతోంది",
         "వార్తల ప్రకారం కోటి చీరల పంపిణీ 19 నవంబర్‌న మొదలైంది: ముందు గ్రామాల్లో (9 డిసెంబర్ వరకు అని వార్తలు), తర్వాత పట్టణాలు, నగరాల్లో రెండో దశ మార్చి 1–8న. మీ వార్డు లేదా గ్రామ పంపిణీ కేంద్రంలో తీసుకోండి; ఉచితం, ఎవరికీ డబ్బు ఇవ్వకండి. వివరాలు వార్తల నుంచి, అధికారిక ప్రకటన కాదు."),
     "Telangana: ₹5 lakh family life insurance launched on 19 November": ("తెలంగాణ: కుటుంబానికి ₹5 లక్షల జీవిత బీమా 19 నవంబర్‌న ప్రారంభం",
-        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59 అని వార్తలు) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలని, రేషన్ కార్డుకు ఒక్క దరఖాస్తే అని, రేషన్ షాపులో రేషన్ కార్డు ఈ-కేవైసీ పూర్తి చేయాలని వార్తలు చెబుతున్నాయి. నమోదు తేదీలపై వార్తల్లో తేడాలున్నాయి (ఒక వార్తలో 20–30 నవంబర్ ఇంటింటికీ, మరొకదానిలో గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు), కాబట్టి మీ గ్రామ పంచాయతీ లేదా తహశీల్దార్ నుంచి అధికారిక ప్రకటన కోసం చూడండి. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
+        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59 అని వార్తలు) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలని, రేషన్ కార్డుకు ఒక్క దరఖాస్తే అని, రేషన్ షాపులో రేషన్ కార్డు ఈ-కేవైసీ పూర్తి చేయాలని వార్తలు చెబుతున్నాయి. నమోదు తేదీలపై వార్తల్లో తేడాలున్నాయి (ఒక వార్తలో 20–30 నవంబర్ ఇంటింటికీ, మరొకదానిలో గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు; ప్రత్యేక శిబిరాలు 18 డిసెంబర్ వరకు అని కొన్ని వార్తలు), కాబట్టి మీ గ్రామ పంచాయతీ లేదా తహశీల్దార్ నుంచి అధికారిక ప్రకటన కోసం చూడండి. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
     "Rythu Bharosa Yasangi 2026-27: no release date yet": ("రైతు భరోసా యాసంగి 2026-27: విడుదల తేదీ ఇంకా లేదు",
-        "22 నవంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు."),
+        "30 నవంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు; 27 నవంబర్‌న కూడా ప్రతిపక్ష నాయకులు విడుదల కోసం అడుగుతున్నారు (వార్తలు)."),
     "AP crop insurance for Rabi: enrol by 15 December (paddy 31 December)": ("ఏపీ రబీ పంటల బీమా: 15 డిసెంబర్ లోపు చేరండి (వరికి 31 డిసెంబర్)",
         "పీఎం ఫసల్ బీమా యోజన కింద రబీ ఆహార, నూనెగింజల పంటలకు రైతు గరిష్ఠంగా 1.5% ప్రీమియం కడతారు. బ్యాంకు, CSC లేదా రైతు సేవా కేంద్రంలో చేరండి; అగ్రిస్టాక్ రైతు ఐడీ అవసరం."),
     "Annadata Sukhibhava 2nd instalment paid on 30 October": ("అన్నదాత సుఖీభవ రెండో విడత 30 అక్టోబర్‌న జమ",
         "ఒక్కో కుటుంబానికి ₹7,000 (రాష్ట్రం ₹5,000 + పీఎం కిసాన్ ₹2,000) సుమారు 46.86 లక్షల రైతు కుటుంబాల ఖాతాల్లో జమ అయిందని వార్తలు చెబుతున్నాయి. సాంకేతిక సమస్యల వల్ల సుమారు 17,828 మందికి రాలేదు; రైతు సేవా కేంద్రంలో అడగండి."),
     "Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed": ("తల్లికి వందనం రెండో విడత: కొత్త విద్యార్థులకు ₹13,000 ఆలస్యం",
-        "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నా, 22 నవంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
+        "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నా, 30 నవంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
     "PM-KISAN 24th instalment paid on 30 October": ("పీఎం కిసాన్ 24వ విడత 30 అక్టోబర్‌న జమ",
         "PIB ప్రకారం 9.34 కోట్ల రైతులకు ఒక్కొక్కరికి ₹2,000 చొప్పున సుమారు ₹18,690 కోట్లు జమ అయ్యాయి. రాలేదా? pmkisan.gov.in లో Know Your Status చూడండి (ఈకేవైసీ, ల్యాండ్ సీడింగ్, ఆధార్ బ్యాంకు లింక్). 25వ విడత తేదీ ఇంకా ప్రకటించలేదు."),
     "AP Auto Drivers Sevalo: ₹231 crore released, payment date awaited": ("ఏపీ ఆటో డ్రైవర్ల సేవలో: ₹231 కోట్లు విడుదల, చెల్లింపు తేదీ రాలేదు",
         "సొంత ఆటో, ట్యాక్సీ, మ్యాక్సీ క్యాబ్ డ్రైవర్లకు ఒక్కొక్కరికి ₹15,000 చొప్పున ₹231.13 కోట్లు విడుదల చేస్తూ 17 నవంబర్‌న ఉత్తర్వు (G.O.Rt.No.142) వచ్చింది. డబ్బు త్వరలో జమ అవుతుందని వార్తలు చెబుతున్నాయి, కానీ చెల్లింపు తేదీ ప్రకటించలేదు, జమ అయినట్లు నిర్ధారణ లేదు."),
     "Nethanna Sevalo 2nd phase: ₹25,000 for weavers, date awaited": ("నేతన్నల సేవలో రెండో విడత: నేతన్నలకు ₹25,000, తేదీ కోసం ఎదురుచూపు",
         "రెండో విడతకు 36,632 మంది చేనేత కార్మికులు దరఖాస్తు చేశారు, జాబితా 3 అక్టోబర్ నాటికి ఖరారు కావాలి. చెల్లింపు తేదీ ఇంకా ప్రకటించలేదు."),
-    "Deepam-2: book your free gas cylinder by 30 November": ("దీపం-2: 30 నవంబర్ లోపు ఉచిత గ్యాస్ సిలిండర్ బుక్ చేయండి",
-        "ఏపీ కుటుంబాలు ఆగస్టు–నవంబర్ కాలంలో ఉన్నాయి. వాడని ఉచిత సిలిండర్ తర్వాతి కాలానికి రాదు."),
+    "Deepam-2: December–March free cylinder, book by 31 March": ("దీపం-2: డిసెంబర్–మార్చి ఉచిత సిలిండర్, 31 మార్చి లోపు బుక్ చేయండి",
+        "ఆగస్టు–నవంబర్ కాలం 30 నవంబర్‌తో ముగిసింది; అందులో బుక్ చేయని సిలిండర్ పోయింది. పథకం కాలాల ప్రకారం డిసెంబర్–మార్చి ఉచిత సిలిండర్‌ను 1 డిసెంబర్ నుంచి 31 మార్చి వరకు బుక్ చేయవచ్చు. మీ గ్యాస్ ఏజెన్సీలో మామూలుగా బుక్ చేయండి; సమస్యలుంటే 1967కు ఫోన్ చేయండి."),
     "Telangana: senior citizens' pension still ₹2,016": ("తెలంగాణ: వృద్ధుల పింఛన్ ఇంకా ₹2,016",
         "హామీ ఇచ్చిన ₹4,000 పెంపు వృద్ధులకు అమలు కాలేదు, 2026 చేయూత నమోదులో వృద్ధులను చేర్చలేదు."),
     "Telangana plans crop insurance from Yasangi 2026-27": ("యాసంగి 2026-27 నుంచి తెలంగాణలో పంటల బీమా ప్రణాళిక",
@@ -4995,7 +4998,7 @@ TE_UPDATES = {
     "Sukanya Samriddhi interest stays at 8.2% for Oct–Dec 2026": ("అక్టోబర్–డిసెంబర్ 2026కు సుకన్య సమృద్ధి వడ్డీ 8.2%",
         "వడ్డీ రేటును ప్రతి త్రైమాసికం సమీక్షిస్తారు. తర్వాతి ప్రకటన డిసెంబర్ చివర్లో రావచ్చు."),
     "Rajiv Yuva Vikasam: 19 November start not confirmed": ("రాజీవ్ యువ వికాసం: 19 నవంబర్ ప్రారంభం నిర్ధారణ కాలేదు",
-        "₹1 లక్ష వరకు యూనిట్లకు ముందు, 19 నవంబర్ 2026 నుంచి సాయం ఇస్తామని ఉప ముఖ్యమంత్రి చెప్పారు. ఆ రోజున మంజూరు పత్రాలు లేదా డబ్బు మొదలైనట్లు వార్తలు కనపడలేదు, తుది లబ్ధిదారుల జాబితా రాలేదు. దరఖాస్తు చేసినంత మాత్రాన ఎంపిక కాదు."),
+        "₹1 లక్ష వరకు యూనిట్లకు ముందు, 19 నవంబర్ 2026 నుంచి సాయం ఇస్తామని ఉప ముఖ్యమంత్రి చెప్పారు. ఆ రోజున మంజూరు పత్రాలు లేదా డబ్బు మొదలైనట్లు వార్తలు కనపడలేదు; పథకం ఇంకా అమలు కాలేదని, సుమారు 16 లక్షల మంది ఎదురుచూస్తున్నారని 23 నవంబర్ వార్త చెబుతోంది. తుది లబ్ధిదారుల జాబితా రాలేదు. దరఖాస్తు చేసినంత మాత్రాన ఎంపిక కాదు."),
     "Kalyana Lakshmi and Shaadi Mubarak continue after High Court order": ("హైకోర్టు ఉత్తర్వు తర్వాత కళ్యాణ లక్ష్మి, షాదీ ముబారక్ కొనసాగుతున్నాయి",
         "పెళ్ళి సాయం పథకాలను నిలిపిన సింగిల్ జడ్జి ఉత్తర్వుపై డివిజన్ బెంచ్ స్టే ఇచ్చింది. తులం బంగారం హామీ ఇంకా అమలు కాలేదు."),
     "PM-KISAN continued until 2030-31": ("పీఎం కిసాన్ 2030-31 వరకు కొనసాగింపు",
@@ -5162,7 +5165,7 @@ ADE_LEVELS = [
          modules=[
              ("A1", "Real-time streaming", "Event Hubs and the Kafka endpoint; Structured Streaming, watermarks, checkpoints; Auto Loader; Fabric Real-Time Intelligence (Eventstream, Eventhouse, KQL)", "Live order stream to a real-time dashboard", 5),
              ("A2", "Declarative pipelines", "Lakeflow Declarative Pipelines (formerly Delta Live Tables); expectations; streaming tables and materialized views; Change Data Feed; dbt overview", "Rebuild silver and gold as a declarative pipeline", 4),
-             ("A3", "Governance and security", "Unity Catalog grants and lineage; Microsoft Purview scans and classification; private endpoints; managed identities; Key Vault; column masks and row filters", "Lock down the lakehouse with least privilege", 5),
+             ("A3", "Governance and security", "Unity Catalog grants and lineage; data catalog and governance in the Fabric OneLake catalog (Microsoft Purview data governance and Data Map are retiring: no new accounts, support ends 12 November 2027); private endpoints; managed identities; Key Vault; column masks and row filters", "Lock down the lakehouse with least privilege", 5),
              ("A4", "Performance tuning", "Partitioning, file sizes, the small-file problem; broadcast joins, skew, AQE; caching; Photon; Spark UI deep dive; Fabric capacity metrics", "Make a slow job 5x faster, measured", 4),
              ("A5", "CI/CD and DevOps for data", "Git branching for data teams; Azure DevOps and GitHub Actions; ADF publishing; Databricks Asset Bundles; Fabric deployment pipelines; pytest", "Automated dev to test to prod deployment", 5),
              ("A6", "Infrastructure as code", "Terraform and Bicep for ADLS, ADF, Databricks and Key Vault; environments and state; policy and tagging", "Deploy the whole platform from one repo", 3),
@@ -5174,7 +5177,7 @@ ADE_LEVELS = [
 ADE_PROJECTS = [
     ("Basic", "Retail sales batch pipeline: daily store CSVs and a currency API land in ADLS and load into an Azure SQL star schema", "ADLS Gen2, ADF, Azure SQL, Python"),
     ("Intermediate", "Retail lakehouse: incremental loads into bronze, silver and gold Delta tables, SCD 2 customers, Power BI Direct Lake report", "ADF or Fabric pipelines, Databricks or Fabric Spark, Delta Lake, Power BI"),
-    ("Advanced", "Real-time retail platform: live order stream, governed lakehouse, CI/CD with infrastructure as code, cost dashboard, product Q&amp;A embeddings", "Event Hubs, Structured Streaming or Fabric RTI, Unity Catalog, Purview, Terraform, Azure DevOps or GitHub Actions"),
+    ("Advanced", "Real-time retail platform: live order stream, governed lakehouse, CI/CD with infrastructure as code, cost dashboard, product Q&amp;A embeddings", "Event Hubs, Structured Streaming or Fabric RTI, Unity Catalog, OneLake catalog, Terraform, Azure DevOps or GitHub Actions"),
 ]
 
 def ade_level(lv):

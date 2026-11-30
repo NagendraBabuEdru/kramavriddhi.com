@@ -108,7 +108,7 @@
 <tr><th>#</th><th>Module and lessons</th><th>Hands-on lab</th><th>Videos</th></tr>
 <tr><td>A1</td><td><strong>Real-time streaming</strong><br><span class="muted">Event Hubs and the Kafka endpoint; Structured Streaming, watermarks, checkpoints; Auto Loader; Fabric Real-Time Intelligence (Eventstream, Eventhouse, KQL)</span></td><td>Live order stream to a real-time dashboard</td><td>5</td></tr>
 <tr><td>A2</td><td><strong>Declarative pipelines</strong><br><span class="muted">Lakeflow Declarative Pipelines (formerly Delta Live Tables); expectations; streaming tables and materialized views; Change Data Feed; dbt overview</span></td><td>Rebuild silver and gold as a declarative pipeline</td><td>4</td></tr>
-<tr><td>A3</td><td><strong>Governance and security</strong><br><span class="muted">Unity Catalog grants and lineage; Microsoft Purview scans and classification; private endpoints; managed identities; Key Vault; column masks and row filters</span></td><td>Lock down the lakehouse with least privilege</td><td>5</td></tr>
+<tr><td>A3</td><td><strong>Governance and security</strong><br><span class="muted">Unity Catalog grants and lineage; data catalog and governance in the Fabric OneLake catalog (Microsoft Purview data governance and Data Map are retiring: no new accounts, support ends 12 November 2027); private endpoints; managed identities; Key Vault; column masks and row filters</span></td><td>Lock down the lakehouse with least privilege</td><td>5</td></tr>
 <tr><td>A4</td><td><strong>Performance tuning</strong><br><span class="muted">Partitioning, file sizes, the small-file problem; broadcast joins, skew, AQE; caching; Photon; Spark UI deep dive; Fabric capacity metrics</span></td><td>Make a slow job 5x faster, measured</td><td>4</td></tr>
 <tr><td>A5</td><td><strong>CI/CD and DevOps for data</strong><br><span class="muted">Git branching for data teams; Azure DevOps and GitHub Actions; ADF publishing; Databricks Asset Bundles; Fabric deployment pipelines; pytest</span></td><td>Automated dev to test to prod deployment</td><td>5</td></tr>
 <tr><td>A6</td><td><strong>Infrastructure as code</strong><br><span class="muted">Terraform and Bicep for ADLS, ADF, Databricks and Key Vault; environments and state; policy and tagging</span></td><td>Deploy the whole platform from one repo</td><td>3</td></tr>
@@ -124,7 +124,7 @@
 <tr><th>Level</th><th>Project</th><th>Tools</th></tr>
 <tr><td>Basic</td><td>Retail sales batch pipeline: daily store CSVs and a currency API land in ADLS and load into an Azure SQL star schema</td><td>ADLS Gen2, ADF, Azure SQL, Python</td></tr>
 <tr><td>Intermediate</td><td>Retail lakehouse: incremental loads into bronze, silver and gold Delta tables, SCD 2 customers, Power BI Direct Lake report</td><td>ADF or Fabric pipelines, Databricks or Fabric Spark, Delta Lake, Power BI</td></tr>
-<tr><td>Advanced</td><td>Real-time retail platform: live order stream, governed lakehouse, CI/CD with infrastructure as code, cost dashboard, product Q&amp;A embeddings</td><td>Event Hubs, Structured Streaming or Fabric RTI, Unity Catalog, Purview, Terraform, Azure DevOps or GitHub Actions</td></tr>
+<tr><td>Advanced</td><td>Real-time retail platform: live order stream, governed lakehouse, CI/CD with infrastructure as code, cost dashboard, product Q&amp;A embeddings</td><td>Event Hubs, Structured Streaming or Fabric RTI, Unity Catalog, OneLake catalog, Terraform, Azure DevOps or GitHub Actions</td></tr>
         </table></div>
         <h2>Certifications this course prepares you for</h2>
         <ul>
