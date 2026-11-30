@@ -506,6 +506,7 @@ Status check 👉 link in bio
 Pinned comment: `Status: kramavriddhi.com/schemes/pm-kisan/ · We'll update when PIB confirms 🌾`
 
 **Reel 15 – Deepam-2, book by 30 Nov, English** (`short-15-deepam-en.mp4`)
+> ⚠️ Don't post: the 'book by 30 Nov' period has ended. Post Reel 23 instead.
 ```
 🔥 AP families: book your free gas cylinder by 30 November!
 
@@ -581,6 +582,7 @@ Full details 👉 link in bio
 Pinned comment: `Full guide: kramavriddhi.com/schemes/pm-vidyalaxmi/ 🎓`
 
 **Reel 19 – Rajiv Yuva Vikasam (Telangana) status, English** (`short-19-rajiv-yuva-vikasam-en.mp4`)
+> ⚠️ Don't post: the planned 19 Nov start was not confirmed. Ask for an update.
 ```
 🚀 Telangana: Rajiv Yuva Vikasam first phase planned from 19 November
 
@@ -638,6 +640,7 @@ Step-by-step 👉 link in bio
 Pinned comment: `Status check: kramavriddhi.com/schemes/pm-kisan/ · Did you get it? Comment 👇`
 
 **Reel 22 – Telangana Indiramma Kutumba Jeevitha Bima, reported, English** (`short-22-indiramma-bima-en.mp4`)
+> ⚠️ Don't post: the scheme launched on 19 Nov and enrolment details differ between reports. Ask for an update.
 ```
 🛡️ Telangana: free ₹5 lakh life insurance for families? Here's what we know
 
@@ -655,3 +658,22 @@ Latest updates 👉 link in bio
 #IndirammaBima #Telangana #TelanganaSchemes #LifeInsurance #Kramavriddhi
 ```
 Pinned comment: `Latest: kramavriddhi.com/updates/ · Applying is free, never pay anyone 🛡️`
+
+**Reel 23 – Deepam-2 December–March period, English** (`short-23-deepam-decmar-en.mp4`)
+```
+🔥 AP families: your next free gas cylinder is open! Book by 31 March
+
+✅ Deepam-2: 3 free cylinders a year, one each period
+📅 Dec–Mar period: book 1 Dec to 31 March 2027
+⚠️ Aug–Nov period ended 30 Nov: unbooked cylinders lapsed
+💰 Pay at delivery, full amount back in about 48 hours
+📞 Refund didn't come? Call 1967
+
+దీపం-2: డిసెంబర్–మార్చి ఉచిత సిలిండర్ 31 మార్చి లోపు బుక్ చేసుకోండి.
+Full details 👉 link in bio
+
+⚠️ Independent page, not the government. Apply only on official portals. We never ask for Aadhaar, OTP or money.
+
+#Deepam2 #FreeGasCylinder #APSchemes #AndhraPradesh #Kramavriddhi
+```
+Pinned comment: `Full guide: kramavriddhi.com/schemes/ap-deepam-2/ · Book by 31 Mar 🔥`

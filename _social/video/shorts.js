@@ -910,6 +910,42 @@ const SHORTS = {
       { start: 28, cls: 'end', html: endCardEn('Share with Telangana families! 🛡️', 'తెలంగాణ కుటుంబాలకు షేర్ చేయండి') },
     ],
   },
+  // ---------------------------------------------------------------- Short 23: Deepam-2 Dec-Mar period (made 30 Nov 2026)
+  23: {
+    file: 'short-23-deepam-decmar-en', lang: 'en', duration: 35, tag: '🔥 AP · book by 31 Mar', tagColor: '#d97706', music: { root: 60, seed: 2 },
+    scenes: [
+      { start: 0, dark: true, html: `
+        <div class="kicker" data-in="0" data-dur="0.4">AP families: your next free gas cylinder</div>
+        <div class="row">
+          <div class="datecard" data-in="0.3" data-fx="pop" data-pulse><div class="top">BOOK BY</div><div class="day">31</div><div class="mon">March 2027</div></div>
+        </div>
+        <div class="h1 mt" data-in="1.0">Deepam-2 is open again</div>
+        <div class="sub te" data-in="1.3">దీపం-2: డిసెంబర్–మార్చి ఉచిత సిలిండర్ ఇప్పుడు బుక్ చేసుకోవచ్చు</div>
+        <div class="pill" data-in="1.9" data-fx="pop">🔥 Dec – Mar period</div>` },
+      { start: 4.5, cls: 'compact', html: `
+        <div class="label" data-in="0.1">Important</div>
+        <div class="h2" data-in="0.2">The Aug–Nov period has ended</div>
+        <div class="warn" data-in="0.9" data-fx="pop">A cylinder not booked by 30 November has lapsed<div class="e te">ఆగస్టు–నవంబర్ సిలిండర్ బుక్ చేయకపోతే లేనట్టే</div></div>
+        <div class="para" data-in="2.2">Each period has its own free cylinder. An unused one does not carry over.</div>
+        <div class="sub te" data-in="2.6">వాడుకోని సిలిండర్ తర్వాతి విడతకు రాదు</div>` },
+      { start: 11.5, dark: true, cls: 'compact', html: `
+        <div class="label" data-in="0.1">3 free cylinders a year, one each period</div>
+        <div class="h2" data-in="0.2">Book within each period</div>
+        <div class="chips">
+          ${chip('👉', 'December – March → by 31 March', 'ఇప్పుడు ఈ విడత · open now', 0.8)}
+          ${chip('2️⃣', 'April – July → by 31 July', 'ఏప్రిల్–జూలై', 1.6)}
+          ${chip('3️⃣', 'August – November → by 30 November', 'ఆగస్టు–నవంబర్', 2.4)}
+        </div>` },
+      { start: 19, cls: 'compact', html: `
+        <div class="label" data-in="0.1">How it works</div>
+        <div class="h2" data-in="0.2">Book, pay, get it back</div>
+        ${point(1, 'Book with your gas agency as usual', 'Phone, app or SMS · మామూలుగా బుక్ చేయండి', 1.0)}
+        ${point(2, 'Pay at delivery', 'డెలివరీ సమయంలో డబ్బు కట్టండి', 2.4)}
+        ${point(3, 'Full amount back in about 48 hours', 'To your bank account · 48 గంటల్లో వాపసు', 3.8)}
+        <div class="warn" data-in="5.4" data-fx="pop">Refund didn't come? Call 1967<div class="e te">డబ్బు రాకపోతే 1967 కి ఫోన్ చేయండి</div></div>` },
+      { start: 28, cls: 'end', html: endCardEn('Share with AP families! 🔥', 'ఏపీ కుటుంబాలకు షేర్ చేయండి') },
+    ],
+  },
 };
 
 // Step 2 of the checker demo: fields fill in after each tap, then the button is pressed.
