@@ -12,6 +12,16 @@ function endCard(extraTe, extraEn) {
   <div class="share" data-in="1.7">${extraTe}<div class="sub en">${extraEn}</div></div>
   <div class="safe" data-in="2.5" data-fx="fade">⚠️ ${SAFE_TE}<div class="e en">${SAFE_EN}</div></div>`;
 }
+// End card for the Kramavriddhi Learn promos (no scheme/Aadhaar warning; badge disclaimer instead)
+function endCardLearn(extraEn) {
+  return `
+  <div class="biglogo" data-in="0" data-fx="pop">{LOGO}</div>
+  <div class="site" data-in="0.35">kramavriddhi.com</div>
+  <div class="link" data-in="0.8" data-fx="pop" data-pulse>Start free 👉 link in description</div>
+  <div class="sub" data-in="1.2">kramavriddhi.com/learn/skills</div>
+  <div class="share" data-in="1.7">${extraEn}</div>
+  <div class="safe" data-in="2.5" data-fx="fade">Free, no login, independent. Facts are checked against the official documentation. Badges are self-checks, not official certificates.</div>`;
+}
 // English-primary end card: English big, Telugu small
 function endCardEn(extraEn, extraTe) {
   return `
@@ -944,6 +954,74 @@ const SHORTS = {
         ${point(3, 'Full amount back in about 48 hours', 'To your bank account · 48 గంటల్లో వాపసు', 3.8)}
         <div class="warn" data-in="5.4" data-fx="pop">Refund didn't come? Call 1967<div class="e te">డబ్బు రాకపోతే 1967 కి ఫోన్ చేయండి</div></div>` },
       { start: 28, cls: 'end', html: endCardEn('Share with AP families! 🔥', 'ఏపీ కుటుంబాలకు షేర్ చేయండి') },
+    ],
+  },
+  // ================= Kramavriddhi Learn promos (made 30 Nov 2026), English only, for owner approval
+  // ---------------------------------------------------------------- Short 24: Learn tech skills free (overview)
+  24: {
+    file: 'short-24-learn-skills-en', lang: 'en', duration: 35, tag: '🎓 Free · no login', tagColor: '#7c3aed', music: { root: 62, seed: 3 },
+    scenes: [
+      { start: 0, dark: true, html: `
+        <div class="kicker" data-in="0" data-dur="0.4">Learn Python, SQL, Azure, Git and more</div>
+        <div class="mega gold" data-in="0.3" data-fx="pop" data-pulse style="font-size:260px">FREE</div>
+        <div class="h1" data-in="0.9">on your phone</div>
+        <div class="sub" data-in="1.2">Short cards like reels. No login, works offline.</div>
+        <div class="pill" data-in="1.9" data-fx="pop" style="background:#f5b83d;color:#14201e">🎓 Kramavriddhi Learn</div>` },
+      { start: 4.5, html: `
+        <div class="label" data-in="0.1">15 skills</div>
+        <div class="h2" data-in="0.2">Pick what you want to learn</div>
+        <div class="tagcloud"><span class="tg" data-in="0.7" data-fx="pop" data-dur="0.35">Python</span><span class="tg" data-in="0.9" data-fx="pop" data-dur="0.35">SQL</span><span class="tg" data-in="1.1" data-fx="pop" data-dur="0.35">Git</span><span class="tg" data-in="1.3" data-fx="pop" data-dur="0.35">Linux</span><span class="tg" data-in="1.5" data-fx="pop" data-dur="0.35">Docker</span><span class="tg" data-in="1.7" data-fx="pop" data-dur="0.35">Kubernetes</span><span class="tg" data-in="1.9" data-fx="pop" data-dur="0.35">Ansible</span><span class="tg" data-in="2.1" data-fx="pop" data-dur="0.35">DevOps & CI/CD</span><span class="tg" data-in="2.3" data-fx="pop" data-dur="0.35">AWS</span><span class="tg" data-in="2.5" data-fx="pop" data-dur="0.35">Google Cloud</span><span class="tg" data-in="2.7" data-fx="pop" data-dur="0.35">Azure Data Engineering</span><span class="tg" data-in="2.9" data-fx="pop" data-dur="0.35">Data Engineering</span><span class="tg" data-in="3.1" data-fx="pop" data-dur="0.35">Snowflake</span><span class="tg" data-in="3.3" data-fx="pop" data-dur="0.35">Power BI</span><span class="tg" data-in="3.5" data-fx="pop" data-dur="0.35">Red Hat</span></div>` },
+      { start: 12, dark: true, html: `
+        <div class="label" data-in="0.1">Step by step, in order</div>
+        <div class="h2" data-in="0.2">Basic → Intermediate → Advanced</div>
+        <div class="mega gold" data-in="0.7" data-fx="count" data-count="1941">1,941</div>
+        <div class="para" data-in="1.4" style="margin-top:0">short cards across all 15 skills</div>
+        <div class="sub" data-in="1.9">Each unit builds on the one before. Also available in Telugu.</div>` },
+      { start: 19.5, cls: 'compact', html: `
+        <div class="label" data-in="0.1">How it feels</div>
+        <div class="h2" data-in="0.2">Learn like you scroll reels</div>
+        ${point(1, 'Read a short card', 'One idea, one tiny example', 1.0)}
+        ${point(2, 'Answer it and see why', 'Quizzes, code puzzles, fix-the-bug', 2.5)}
+        ${point(3, 'Play a game break', 'Missed cards come back to review', 4.0)}` },
+      { start: 28, cls: 'end', html: endCardLearn('Send this to a friend who wants to learn tech! 💻') },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Short 25: Try a card (real Python card), games, Chiku, badge
+  25: {
+    file: 'short-25-learn-try-a-card-en', lang: 'en', duration: 35, tag: '🎓 Free · no login', tagColor: '#7c3aed', music: { root: 58, seed: 1 },
+    scenes: [
+      { start: 0, dark: true, cls: 'compact', html: `
+        <div class="label" data-in="0.1">Quick quiz 🧠 Python</div>
+        <div class="h1" data-in="0.2" style="font-size:78px">Which is a valid variable name?</div>
+        <div class="chips">
+          ${chip('A', '2total', '', 1.0)}
+          ${chip('B', 'total marks', '', 1.5)}
+          ${chip('C', 'total-marks', '', 2.0)}
+          ${chip('D', 'total_marks', '', 2.5)}
+        </div>
+        <div class="pill" data-in="3.2" data-fx="pop" style="background:#f5b83d;color:#14201e">Answer in your head…</div>` },
+      { start: 5, html: `
+        <div class="label" data-in="0.1">The answer</div>
+        <div class="good" data-in="0.3" data-fx="pop">✓ D: total_marks<div class="e">Names can use letters, digits and _, but cannot start with a digit or contain spaces. A - would mean minus.</div></div>
+        <div class="h2" data-in="2.0" style="margin-top:50px">That was one card from Kramavriddhi Learn</div>
+        <div class="sub" data-in="2.5">Read, answer, see why. Free, step by step.</div>` },
+      { start: 11, dark: true, cls: 'compact', html: `
+        <div class="label" data-in="0.1">It's not just quizzes</div>
+        <div class="h2" data-in="0.2">Make learning stick</div>
+        <div class="chips">
+          ${chip('🧩', 'Code puzzles and game breaks', '', 0.9)}
+          ${chip('🕹️', 'Arcade games like Pipe Plumber', '', 1.8)}
+          ${chip('🦜', 'Meet Chiku, your parrot study buddy', '', 2.7)}
+          ${chip('🔁', 'Missed cards come back for review', '', 3.6)}
+        </div>` },
+      { start: 19.5, cls: 'compact', html: `
+        <div class="label" data-in="0.1">Build the habit</div>
+        <div class="h2" data-in="0.2">Streaks and badges</div>
+        ${point('🔥', 'Daily goal: 6 cards builds a streak', 'A few minutes a day', 1.0)}
+        ${point('🏅', 'Finish a level, then a 10-question challenge', '3 tries, Gold, Silver or Bronze badge', 2.6)}
+        <div class="warn" data-in="4.4" data-fx="pop">A self-check badge, not an official certificate</div>` },
+      { start: 28, cls: 'end', html: endCardLearn('Try 5 cards today. It takes 3 minutes! ⏱️') },
     ],
   },
 };

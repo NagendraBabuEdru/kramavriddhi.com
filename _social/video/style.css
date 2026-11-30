@@ -153,3 +153,11 @@ body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: var(--ink); }
 .en-primary #scenes { font-family: 'Segoe UI', 'Nirmala UI', sans-serif; }
 .en-primary .sub.te, .en-primary .e.te { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; }
 .en-primary .end .link .te { display: block; font-size: 40px; font-weight: 600; margin-top: 4px; opacity: .9; }
+
+/* Kramavriddhi Learn promo Shorts */
+.tagcloud { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
+.tagcloud .tg { background: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 12px 26px; font-size: 42px; font-weight: 700;
+  box-shadow: 0 8px 22px rgba(11,79,74,.10); }
+.good { margin-top: 36px; border-radius: 28px; padding: 28px 36px; background: #e4f6ec; border: 4px solid #15803d;
+  font-size: 50px; font-weight: 700; line-height: 1.35; color: #0b4d27; }
+.good .e { font-size: 36px; font-weight: 600; margin-top: 8px; color: #25663c; }

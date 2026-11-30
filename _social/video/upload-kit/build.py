@@ -14,6 +14,7 @@ F = '`' * 3
 
 DEADLINE = {'10': '15 Dec', '23': '31 Mar'}
 CHECK = {'5'}  # date-sensitive: check the guide before posting
+APPROVAL = {'24', '25'}  # waiting for the owner's yes
 SKIP = {'1': 'closed 31 Oct', '2': 'outdated', '4': 'closed 31 Oct', '6': 'outdated',
         '7': 'closed 31 Oct', '8': 'closed 31 Oct', '14': 'paid 30 Oct',
         '15': 'period ended', '19': 'not confirmed', '22': 'launched, rules changed'}  # don't post
@@ -25,7 +26,8 @@ TOPIC = {
     '14': 'PM-KISAN 24th: 30 Oct reported', '15': 'Deepam-2 free cylinder', '16': 'Ayushman Bharat card', '17': 'Atal Pension Yojana',
     '18': 'PM Vidyalaxmi education loan', '19': 'Rajiv Yuva Vikasam (Telangana)', '20': 'Dr NTR Vaidya Seva (AP)',
     '21': 'PM-KISAN + Annadata paid: not received?', '22': 'Indiramma Bima (Telangana, reported)',
-    '23': 'Deepam-2 Dec–Mar free cylinder'}
+    '23': 'Deepam-2 Dec–Mar free cylinder',
+    '24': 'Kramavriddhi Learn: free tech skills', '25': 'Kramavriddhi Learn: try a card'}
 
 shorts = []
 for m in re.finditer(r'^## Short (\d+): (.*?) \(`(.*?)`\)\n(.*?)(?=^## |^# |\Z)', up, re.S | re.M):
@@ -39,7 +41,7 @@ for m in re.finditer(r'^## Short (\d+): (.*?) \(`(.*?)`\)\n(.*?)(?=^## |^# |\Z)'
     assert rm, n
     shorts.append(dict(
         n=int(n), file=file, topic=TOPIC[n], lang='te' if int(n) <= 6 else 'en',
-        deadline=DEADLINE.get(n, ''), check=n in CHECK, skip=SKIP.get(n, ''),
+        deadline=DEADLINE.get(n, ''), check=n in CHECK, skip=SKIP.get(n, ''), approval=n in APPROVAL,
         yt=dict(title=block('Title'), te_title=tt.group(1) if tt else '', desc=block('Description'),
                 playlists=pl.group(1).strip() if pl else '', pin=block('Pinned comment')),
         ig=dict(caption=rm.group(1).strip(), pin=rm.group(2).strip())))

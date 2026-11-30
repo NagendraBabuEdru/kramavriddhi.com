@@ -677,3 +677,42 @@ Full details 👉 link in bio
 #Deepam2 #FreeGasCylinder #APSchemes #AndhraPradesh #Kramavriddhi
 ```
 Pinned comment: `Full guide: kramavriddhi.com/schemes/ap-deepam-2/ · Book by 31 Mar 🔥`
+
+**Reel 24 – Kramavriddhi Learn, free tech skills (overview), English** (`short-24-learn-skills-en.mp4`)
+```
+🎓 Learn Python, SQL, Azure, Git and more. FREE, on your phone!
+
+✅ 15 skills, from Basic to Advanced
+🃏 1,941 short cards, like reels: read, answer, see why
+🧩 Quizzes, code puzzles and game breaks
+📲 No login, works offline after your first visit
+🌐 Also in Telugu
+
+Start free 👉 link in bio
+
+Free and independent. Badges are self-checks, not official certificates.
+
+#LearnPython #LearnSQL #Azure #FreeCourse #Kramavriddhi
+```
+Pinned comment: `Pick your skills: kramavriddhi.com/learn/skills · Which skill first? 👇`
+
+**Reel 25 – Kramavriddhi Learn, try a card (quiz, games, Chiku, badges), English** (`short-25-learn-try-a-card-en.mp4`)
+```
+🧠 Quick Python quiz: which is a valid variable name?
+A) 2total  B) total marks  C) total-marks  D) total_marks
+
+✅ The answer is D: total_marks. Names can't start with a digit or contain spaces.
+
+That was one card from Kramavriddhi Learn:
+🕹️ Arcade games like Pipe Plumber
+🦜 Chiku, your parrot study buddy
+🔥 6 cards a day builds a streak
+🏅 Finish a level for a self-check badge (not an official certificate)
+
+Try it free 👉 link in bio
+
+Free and independent.
+
+#LearnPython #PythonForBeginners #Coding #TechSkills #Kramavriddhi
+```
+Pinned comment: `Try 5 cards today (3 minutes): kramavriddhi.com/learn/skills · Did you get it right? 👇`
