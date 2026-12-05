@@ -248,7 +248,7 @@ function kvLearnMain() {
     queue = buildQueue(); qi = 0;
     var html = intro();
     var hm = /card=([\w.]+)/.exec(location.hash), shared = hm && CARD[hm[1]];
-    if (shared) html += '<section class="dcard sharedhead" aria-label="Shared card"><p class="kicker">' + tr(st.revealed[shared.id] || st.notes[shared.id] || st.saved[shared.id] ? 'Your card' : 'Shared with you') + ' · ' + K.esc(shared.unit.track.name) + ' · ' + K.esc(shared.unit.title) + '</p></section>' + cardHtml(shared);
+    if (shared) html += '<section class="dcard sharedhead" aria-label="Shared card"><p class="kicker">' + tr(st.revealed[shared.id] || st.notes[shared.id] || st.saved[shared.id] ? 'Your card' : 'Shared with you') + ' · ' + K.esc(shared.unit.track.name) + ' · ' + K.esc(shared.unit.title) + '</p><p class="small">' + tr('A friend shared this card. You can keep learning below, or pick other skills.') + '</p><a class="btn ghost shpick" href="?pick=1" data-pick>' + tr('Change skills') + '</a></section>' + cardHtml(shared);
     var due = dueReviews();
     if (due.length) {
       html += '<section class="dcard reviewhead" aria-label="Review time"><div class="dinner post">' +
@@ -262,6 +262,7 @@ function kvLearnMain() {
     restoreAll();
     document.documentElement.classList.add('snap-feed'); applyReels();
     updatePill(); renderEnd(); refreshStats();
+    if (!st.firstSeen && feed.querySelector('.dcard[data-j]')) { st.firstSeen = today; save(); K.track('first_card_seen', {}); }
     if (BUD) BUD.setInert(false);
     buddyOnFeed();
     if (shared) setTimeout(function () { var e = feed.querySelector('.sharedhead'); if (e) e.scrollIntoView({ block: 'start' }); }, 60);
@@ -467,8 +468,8 @@ function kvLearnMain() {
     var s = streakNow(), unitsDone = 0;
     st.tracks.forEach(function (id) { unitsDone += liveUnits(TR[id]).filter(unitDone).length; });
     return '<section class="dcard intro" id="c-intro" aria-label="Your learning"><div class="dinner post profile">' +
-      '<div class="prow"><span class="pav big">' + ICON.logo + '</span>' +
-      '<div class="dstats"><div><strong id="s-streak">' + (s ? '🔥' + s : '0') + '</strong><span>' + tr('streak') + '</span></div><div><strong id="s-today">' + Math.min(todayCount(), GOAL) + '/' + GOAL + '</strong><span>' + tr('today') + '</span></div><div><strong id="s-units">' + unitsDone + '</strong><span>' + tr('units done') + '</span></div></div></div>' +
+      '<div class="prow"><span class="pav big">' + ICON.logo + '</span>' + (!Object.keys(st.done).length ? '<p class="uh-sub">' + tr('Welcome! Your lessons start just below.') + '</p></div>' : '') +
+      (!Object.keys(st.done).length ? '' : '<div class="dstats"><div><strong id="s-streak">' + (s ? '🔥' + s : '0') + '</strong><span>' + tr('streak') + '</span></div><div><strong id="s-today">' + Math.min(todayCount(), GOAL) + '/' + GOAL + '</strong><span>' + tr('today') + '</span></div><div><strong id="s-units">' + unitsDone + '</strong><span>' + tr('units done') + '</span></div></div></div>') +
       '<h1>kramavriddhi.learn</h1>' +
       langSwitch() +
       '<p class="revline" id="s-review">' + reviewLine() + '</p>' +
@@ -799,6 +800,7 @@ function kvLearnMain() {
       if (nTries) st.done[c.id].tries = nTries;
       if (!ok && c.t !== 'learn') scheduleMiss(c.id);
     }
+    if (!st.firstAns) { st.firstAns = today; K.track('first_answer', { topic: c.topic }); if (K.enableOffline) K.enableOffline(); }
     var gain = ok && c.t !== 'learn' ? (c.t === 'check' ? 2 : 1) : 0, before = todayCount();
     bumpDay();
     var goalNow = before < GOAL && todayCount() >= GOAL;
@@ -941,6 +943,12 @@ function kvLearnMain() {
     if (e.target.closest('[data-drill]')) { drillStart(e.target.closest('.dcard').previousElementSibling); return; }
     var dsec = e.target.closest('.drillcard'); if (dsec) { drillClick(e, dsec); return; }
     if (e.target.closest('[data-brenameopen]')) { if (BUD) BUD.rename(); return; }
+    if (e.target.closest('[data-backup]')) { dataBackup(); return; }
+    if (e.target.closest('[data-deldata]')) { var dq = document.querySelector('.pfdelask:not(.pfresask)'); dq.hidden = false; e.target.closest('[data-deldata]').setAttribute('aria-expanded', 'true'); dq.querySelector('[data-delno]').focus(); return; }
+    if (e.target.closest('[data-delno]')) { document.querySelector('.pfdelask:not(.pfresask)').hidden = true; var db = document.querySelector('[data-deldata]'); db.setAttribute('aria-expanded', 'false'); db.focus(); return; }
+    if (e.target.closest('[data-resno]')) { pendingRestore = null; document.querySelector('.pfresask').hidden = true; document.querySelector('.pfdatamsg').textContent = ''; return; }
+    if (e.target.closest('[data-resyes]')) { applyRestore(); return; }
+    if (e.target.closest('[data-delyes]')) { dataDelete(); return; }
     var bm = e.target.closest('[data-bmode]');
     if (bm) { st.buddy = st.buddy || {}; st.buddy.mode = bm.getAttribute('data-bmode'); save(); K.track('buddy_setting', { mode: st.buddy.mode, calm: st.buddy.calm ? 1 : 0 }); renderProfile(); return; }
     if (e.target.closest('[data-bcalm]')) { st.buddy = st.buddy || {}; st.buddy.calm = !st.buddy.calm; save(); K.track('buddy_setting', { mode: st.buddy.mode || 'on', calm: st.buddy.calm ? 1 : 0 }); renderProfile(); if (BUD) BUD.place(); return; }
@@ -1623,8 +1631,8 @@ function kvLearnMain() {
     return '<div class="pnotebox" id="nb-' + j + '" hidden><label class="nlabel" for="nt-' + j + '">📝 ' + tr('My notes and doubts') + '</label>' +
       '<textarea id="nt-' + j + '" rows="3" maxlength="600" placeholder="' + K.esc(tr('Write what you learned, or your doubt…')) + '">' + K.esc(n ? n.t : '') + '</textarea>' +
       '<div class="nbtns"><button type="button" class="btn go" data-notesave>' + tr('Save note') + '</button>' +
-      '<a class="btn ghost" data-ask href="#" target="_blank" rel="noopener">💬 ' + tr('Ask a doubt') + '</a><span class="nmsg" role="status"></span></div>' +
-      '<p class="nhelp">' + tr('Notes are saved only on this phone. “Ask a doubt” opens WhatsApp so you can ask a friend, teacher or group. Public comments are coming later.') + '</p></div>';
+      '<a class="btn ghost" data-ask href="#" target="_blank" rel="noopener">💬 ' + tr('Ask a friend') + '</a><span class="nmsg" role="status"></span></div>' +
+      '<p class="nhelp">' + tr('Notes stay on this phone. “Ask a friend” opens WhatsApp. To report a mistake, use the Contact page.') + '</p></div>';
   }
   function saveNote(sec, c, quiet) {
     var ta = sec.querySelector('.pnotebox textarea'), v = ta.value.trim().slice(0, 600);
@@ -1732,6 +1740,15 @@ function kvLearnMain() {
       '<p class="memerow">😂 ' + tr('Memes in my feed') + ' <button type="button" class="btn ghost" data-memetoggle aria-pressed="' + !st.memesOff + '">' + tr(st.memesOff ? 'Off' : 'On') + '</button></p>' +
       langSwitch() + '<p class="nhelp">' + tr('Your profile is saved only on this phone. A public profile with login is planned for later.') + '</p>' +
       '<p class="nhelp">💬 ' + tr('Found a mistake or have an idea?') + ' <a href="/contact/">' + tr('Tell us') + '</a></p>' +
+      '<div class="pfdata" id="pf-data"><h2 class="pfh">🔒 ' + tr('My data') + '</h2><p class="nhelp">' + tr('Your progress, name and notes are saved only on this phone. Nobody else can see them.') + '</p>' +
+        '<div class="introbtns"><button type="button" class="btn ghost" data-backup>' + tr('Download a backup') + '</button>' +
+        '<label class="btn ghost pfrestore">' + tr('Restore a backup') + '<input type="file" class="vhide" accept="application/json,.json" data-restore></label></div>' +
+        '<p class="nhelp">' + tr('Use a backup to move your progress to a new phone.') + '</p>' +
+        '<div class="pfdelask pfresask" hidden><p><strong class="pfresq"></strong></p><div class="introbtns"><button type="button" class="btn ghost" data-resno>' + tr('Keep what I have') + '</button><button type="button" class="btn go" data-resyes>' + tr('Yes, restore') + '</button></div></div>' +
+        '<button type="button" class="btn ghost pfdel" data-deldata aria-expanded="false">' + tr('Delete my data') + '</button>' +
+        '<div class="pfdelask" hidden><p><strong>' + tr('Delete all your Learn progress, notes, badges and settings from this phone? This cannot be undone.') + '</strong></p><p class="small">' + tr('Tip: download a backup first.') + '</p>' +
+        '<div class="introbtns"><button type="button" class="btn ghost" data-delno>' + tr('Keep my data') + '</button><button type="button" class="btn go pfdelyes" data-delyes>' + tr('Yes, delete') + '</button></div></div>' +
+        '<p class="pfdatamsg" role="status"></p></div>' +
       '</div></section>';
   }
 
@@ -2640,8 +2657,61 @@ function kvLearnMain() {
     if (due && (s.sessions || s.mocks)) budSay('iv_due', tr('{n} interview questions to revisit. 5 minutes is enough.', { n: due }), { prio: 3, action: { label: tr('Practise'), run: function () { ivOpen(null, 'buddy'); } } });
   }
 
+  /* ---------- my data: backup, restore, delete (launch plan 2 Dec 2026) */
+  function dataBackup() {
+    var dump = { app: 'kramavriddhi-learn', saved: new Date().toISOString().slice(0, 10), data: {} };
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^kv-/.test(k)) dump.data[k] = localStorage.getItem(k); } } catch (e) {}
+    var blob = new Blob([JSON.stringify(dump)], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL_.createObjectURL(blob); a.download = 'kramavriddhi-learn-backup-' + dump.saved + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL_.revokeObjectURL(a.href); }, 2000);
+    var m = document.querySelector('.pfdatamsg'); if (m) m.textContent = tr('Backup downloaded. Keep the file safe.');
+    K.track('data_backup', {});
+  }
+  var pendingRestore = null;
+  function dataRestore(file) {
+    var m = document.querySelector('.pfdatamsg'), rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var d = JSON.parse(rd.result);
+        if (!d || d.app !== 'kramavriddhi-learn' || !d.data || !d.data['kv-learn-feed']) throw new Error('bad');
+        var feedState = JSON.parse(d.data['kv-learn-feed']); if (!feedState || typeof feedState !== 'object' || !feedState.done) throw new Error('bad');
+        pendingRestore = d;
+        var box = document.querySelector('.pfresask');
+        box.querySelector('.pfresq').textContent = tr('Replace the progress on this phone with the backup from {date}?', { date: String(d.saved || '').slice(0, 10) });
+        box.hidden = false; box.querySelector('[data-resno]').focus();
+        if (m) m.textContent = '';
+      } catch (e) { if (m) m.textContent = tr('That file is not a Kramavriddhi Learn backup.'); }
+    };
+    rd.readAsText(file);
+  }
+  function applyRestore() {
+    var d = pendingRestore, m = document.querySelector('.pfdatamsg'); if (!d) return;
+    Object.keys(d.data).forEach(function (k) { if (/^kv-/.test(k) && typeof d.data[k] === 'string') localStorage.setItem(k, d.data[k]); });
+    K.track('data_restore', {});
+    document.querySelectorAll('[data-resyes], [data-resno]').forEach(function (b) { b.disabled = true; });
+    if (m) m.textContent = tr('Backup restored. Reloading…');
+    setTimeout(function () { location.href = location.pathname; }, 600);
+  }
+  function dataDelete() {
+    try { var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^kv-/.test(k)) ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { sessionStorage.clear(); } catch (e) {}
+    document.querySelectorAll('[data-delyes], [data-delno]').forEach(function (b) { b.disabled = true; });
+    var m = document.querySelector('.pfdatamsg'); if (m) m.textContent = tr('All your data was deleted. Starting fresh…');
+    var done = function () { setTimeout(function () { location.href = location.pathname; }, 700); };
+    var jobs = [];
+    if (window.caches) jobs.push(caches.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return /^kv-learn-/.test(k); }).map(function (k) { return caches.delete(k); })); }));
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+    Promise.all(jobs).then(done, done);
+  }
+  feed.addEventListener('change', function (e) { var f = e.target.closest('[data-restore]'); if (f && f.files && f.files[0]) { dataRestore(f.files[0]); f.value = ''; } });
+
   window.addEventListener('hashchange', function () { if (/card=/.test(location.hash) && st.tracks.length) renderFeed(); });
 
+  /* a shared #card= link: add that card's skill so the card shows first, even for a brand-new visitor */
+  var shm = /card=([\w.]+)/.exec(location.hash), shc = shm && CARD[shm[1]];
+  if (shc && st.tracks.indexOf(shc.unit.track.id) < 0 && !/[?&](pick|profile|challenge|interview)=/.test(location.search)) {
+    st.tracks.push(shc.unit.track.id); save(); K.track('shared_open', { track: shc.unit.track.id, new_user: Object.keys(st.done).length ? 0 : 1 });
+  }
   /* public skill pages link here with ?skill=py: add that skill and open the feed */
   var sk = /[?&]skill=([a-z0-9]+)/.exec(location.search);
   if (sk && TR[sk[1]]) {
@@ -2660,7 +2730,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=29';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=30';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

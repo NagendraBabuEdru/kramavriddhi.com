@@ -2,14 +2,14 @@
    Pages: network first, cached copy when offline. Files with ?v= (CSS, JS, tracks): cache first, because a new version gets a new URL.
    On install it saves the Learn pages and every file they load, so the app works offline from the second open. */
 'use strict';
-var CACHE = 'kv-learn-1';
+var CACHE = 'kv-learn-2';
 var PAGES = ['/learn/', '/learn/daily/', '/learn/python/', '/learn/python/fix-the-code/', '/learn/python/guess-the-output/',
   '/learn/devops/', '/learn/devops/azure-data-pipeline/', '/learn/devops/ansible-fix-the-playbook/'];
 var EXTRA = ['/learn/manifest.webmanifest', '/learn/icons/icon-192.png', '/learn/icons/icon-512.png'];
 
 function assetsIn(html) {
   var out = [], re = /(?:src|href)="(\/(?:assets|learn)\/[^"#]+)"/g, m;
-  while ((m = re.exec(html))) if (!/\/$/.test(m[1])) out.push(m[1].replace(/&amp;/g, '&'));
+  while ((m = re.exec(html))) if (!/\/$/.test(m[1]) && !/\/(te|interview-[a-z]+)\.js/.test(m[1])) out.push(m[1].replace(/&amp;/g, '&'));
   return out;
 }
 

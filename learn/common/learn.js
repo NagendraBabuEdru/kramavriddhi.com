@@ -49,8 +49,38 @@
   }
 
   /* ---------- app (PWA): offline, install, daily reminder */
+  /* offline support: register the service worker only for people who already use Learn, or after the first answer
+     (launch plan 2 Dec 2026: a first visit on slow 4G should not download the whole app in the background) */
+  function enableOffline() {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+    try { localStorage.setItem('kv-sw', '1'); } catch (e) {}
+    navigator.serviceWorker.register('/learn/sw.js', { scope: '/learn/' }).catch(function () {});
+  }
+  function usedBefore() {
+    try {
+      if (localStorage.getItem('kv-sw') === '1') return true;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k === 'kv-learn-feed') { if (/"done":\{"/.test(localStorage.getItem(k) || '')) return true; }   /* answered at least one card */
+        else if (/^kv-learn-/.test(k)) return true;                                                          /* played a game */
+      }
+    } catch (e) {}
+    return false;
+  }
+  /* friendly message if a Learn script breaks (event without personal data) */
+  var errShown = false;
+  window.addEventListener('error', function (ev) {
+    if (!ev || !ev.filename || ev.filename.indexOf('/learn/') < 0) return;
+    track('js_error', { m: String(ev.message || '').slice(0, 80), l: ev.lineno || 0, f: ev.filename.split('/').pop().split('?')[0] });
+    if (errShown || !document.body) return; errShown = true;
+    var b = document.createElement('div'); b.className = 'kverr'; b.setAttribute('role', 'alert');
+    b.innerHTML = '<span>Something went wrong. Your progress is safe.</span> <button type="button" data-r>Reload</button><button type="button" class="kverrx" aria-label="Close">✕</button>';
+    b.querySelector('[data-r]').addEventListener('click', function () { location.reload(); });
+    b.querySelector('.kverrx').addEventListener('click', function () { b.remove(); });
+    document.body.appendChild(b);
+  });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('/learn/sw.js', { scope: '/learn/' }).catch(function () {}); });
+    window.addEventListener('load', function () { if (usedBefore()) navigator.serviceWorker.register('/learn/sw.js', { scope: '/learn/' }).catch(function () {}); });
   }
   var deferred = null, onInstallChange = [];
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; onInstallChange.forEach(function (f) { f(); }); });
@@ -90,7 +120,7 @@
   }
 
   window.KVLearn = { load: load, save: save, track: track, stars: stars, wa: wa, shuffle: shuffle, esc: esc, rich: rich,
-    installState: installState, install: install, onInstallChange: function (f) { onInstallChange.push(f); },
+    installState: installState, install: install, enableOffline: enableOffline, onInstallChange: function (f) { onInstallChange.push(f); },
     reminderGoogle: reminderGoogle, reminderIcs: reminderIcs };
 
   /* opened from a game break in the Learn feed: offer a way back */

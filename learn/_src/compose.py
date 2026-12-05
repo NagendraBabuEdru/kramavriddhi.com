@@ -32,14 +32,14 @@ PAGES = [
 for out, body, title, desc in [p for p in PAGES if (S / p[1]).exists()]:
     url = "https://kramavriddhi.com/" + out.replace("index.html", "")
     t = top.replace(OLD_T, html.escape(title, quote=True)).replace(OLD_D, html.escape(desc, quote=True)).replace(OLD_U, url)
-    extra = ('  <link rel="stylesheet" href="/learn/common/learn.css?v=50">\n'
+    extra = ('  <link rel="stylesheet" href="/learn/common/learn.css?v=52">\n'
              '  <link rel="manifest" href="/learn/manifest.webmanifest">\n'
              '  <meta name="theme-color" content="#a46400">\n'
              '  <link rel="apple-touch-icon" href="/learn/icons/apple-touch-icon.png">\n'
              '  <meta name="apple-mobile-web-app-capable" content="yes">\n'
              '  <meta name="mobile-web-app-capable" content="yes">\n'
              '  <meta name="apple-mobile-web-app-title" content="KV Learn">\n</head>')
-    t = t.replace("&display=swap", "&family=Noto+Sans+Telugu:wght@400;700&display=swap", 1)  # Telugu feed text (Phase 8)
+    # Telugu font: loaded only in Telugu mode by the daily head script (launch plan 2 Dec 2026)
     t = t.replace("</head>", extra, 1)
     t = t.replace('content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, interactive-widget=resizes-content"', 1)
     if body == "body_daily.html":   # UX r2-4: preload te.js early for Telugu learners; the version comes from app.js (one source)
@@ -47,7 +47,8 @@ for out, body, title, desc in [p for p in PAGES if (S / p[1]).exists()]:
         te_ver = re.search(r"/learn/daily/te\.js\?v=(\d+)", (REPO / "learn/daily/app.js").read_text(encoding="utf-8")).group(1)
         pre = ('  <script>try{var q=location.search,r=localStorage.getItem("kv-learn-feed")||"";'
                'if(/[?&]lang=te/.test(q)||(/"lang":"te"/.test(r)&&!/[?&]lang=en/.test(q))){var l=document.createElement("link");'
-               'l.rel="preload";l.as="script";l.href="/learn/daily/te.js?v=' + te_ver + '";document.head.appendChild(l)}}catch(e){}</script>\n</head>')
+               'l.rel="preload";l.as="script";l.href="/learn/daily/"+"te.js?v=' + te_ver + '";document.head.appendChild(l);'
+               'var f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700&display=swap";document.head.appendChild(f)}}catch(e){}</script>\n</head>')
         t = t.replace("</head>", pre, 1)
     page = t + (S / body).read_text(encoding="utf-8") + bottom
     p = REPO / out

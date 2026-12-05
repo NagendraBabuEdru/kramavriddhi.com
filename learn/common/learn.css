@@ -1403,3 +1403,22 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .bmeme .meme .mface { font-size: 2.6rem; }
 .bmeme .meme { padding: 12px; }
 .bmeme .bspanel { max-height: 92vh; }
+
+/* ===== Launch fixes (2 Dec plan) ===== */
+.kverr { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 90; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #1F2933; color: #fff; font: 600 .95rem var(--font-display, system-ui); }
+.kverr button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 10px; background: #fff; color: #1F2933; font: inherit; cursor: pointer; }
+.pfdata { margin-top: var(--space-lg, 24px); }
+.pfrestore { cursor: pointer; }
+.pfdel { margin-top: 8px; color: var(--color-error, #b42318); border-color: currentColor; }
+.pfdelask { margin-top: 8px; padding: 12px; border-radius: 12px; background: color-mix(in oklab, var(--color-error, #b42318) 8%, var(--color-paper)); }
+.pfdelyes { background: var(--color-error, #b42318); color: #fff; }
+.pfdatamsg { min-height: 1.4em; font-weight: 600; }
+
+/* launch fixes: UX quick check */
+.vhide { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.pfrestore { position: relative; min-height: 44px; }
+.pfrestore:focus-within { outline: 3px solid currentColor; outline-offset: 2px; }
+.pfdel { margin-top: 16px; }
+.kverr { bottom: calc(12px + env(safe-area-inset-bottom)); }
+.kverr .kverrx { min-width: 44px; padding: 6px; background: transparent; color: #fff; }
+.sharedhead .shpick { min-height: 44px; margin-top: 4px; }
