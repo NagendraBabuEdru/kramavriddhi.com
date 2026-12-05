@@ -72,6 +72,7 @@ for t in T["tracks"]:
             '      <p class="lede">' + esc(t["blurb"]) + '</p>\n'
             '      <p class="skstats"><strong>' + str(len(units)) + '</strong> units · <strong>' + str(n_cards) + '</strong> cards · Basic → Intermediate → Advanced · free, no login</p>\n'
             '      <p><a class="btn go skgo" href="' + start + '">Start learning ' + esc(t["name"]) + ' ▶</a></p>\n'
+            + ('      <p><a href="/learn/daily/?interview=' + t["id"] + '">🎤 Practise ' + esc(t["name"]) + ' interview questions</a></p>\n' if t["id"] in ("py", "sql", "lx", "az", "aws") else '') +
             '      <h2>How it works</h2><ul class="skhow"><li>Short cards like Instagram reels: read, answer, see why.</li>'
             '<li>Strict order: each unit builds on the one before.</li><li>Quizzes, code puzzles and game breaks keep it fun.</li>'
             '<li>Missed cards come back for review. A daily goal of 6 cards builds a streak.</li>'

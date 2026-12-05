@@ -242,7 +242,7 @@ function kvLearnMain() {
 
   function renderFeed(scroll) {
     pill.hidden = false;
-    if (/[?&](profile=1|challenge=)/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+    if (/[?&](profile=1|challenge=|interview=)/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
     feedCards = []; feedModes = []; reviewNote = {}; tries = {};
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); }); gbs = []; sinceBreak = 0; sinceMeme = 0;
     queue = buildQueue(); qi = 0;
@@ -813,7 +813,8 @@ function kvLearnMain() {
     updatePill(); refreshStats(); renderEnd();
     if (goalNow) goalCard(j);
     if (!wasDone && unitDone(u) && feedModes[j] !== 'review' && levelJustDone(u)) chalFeedCard(j, u);
-    if (BUD && c.t !== 'learn' && feedModes[j] !== 'review' && feedModes[j] !== 'play') BUD.answered(ok);
+    if (BUD && c.t !== 'learn' && feedModes[j] !== 'review' && feedModes[j] !== 'play') { BUD.answered(ok); buddyAfterAnswer(); }
+    if (goalNow && BUD) buddyAfterGoal();
     if (goalNow) budSay('goal_done', streakNow() > 1 ? tr('Goal done! 🔥 {n} days in a row. You can stop here or keep going.', { n: streakNow() }) : tr('Goal done! 🔥 You can stop here or keep going.'), { prio: 1, own: true, anim: 'celebrate' });
     if (goalNow && dueReviews().filter(function (x) { return !answeredToday(x.id); }).length) budSay('reviews_left', tr('Nice! You still have {n} reviews today, if you like.', { n: dueReviews().filter(function (x) { return !answeredToday(x.id); }).length }), { prio: 3, action: { label: tr('Go to reviews'), run: navReviews } });
     buddyBadges();
@@ -933,10 +934,13 @@ function kvLearnMain() {
 
   /* ---------- clicks */
   feed.addEventListener('click', function (e) {
+    var io = e.target.closest('[data-ivopen]'); if (io) { e.preventDefault(); ivOpen(io.getAttribute('data-ivopen') || null, io.getAttribute('data-from') || 'profile'); return; }
+    if (ivClick(e)) return;
     var cp = e.target.closest('[data-copy]'); if (cp && !e.target.closest('.chalpage')) { copyCode(cp); return; }
     if (e.target.closest('[data-bopen]')) { if (BUD) BUD.open(); return; }
     if (e.target.closest('[data-drill]')) { drillStart(e.target.closest('.dcard').previousElementSibling); return; }
     var dsec = e.target.closest('.drillcard'); if (dsec) { drillClick(e, dsec); return; }
+    if (e.target.closest('[data-brenameopen]')) { if (BUD) BUD.rename(); return; }
     var bm = e.target.closest('[data-bmode]');
     if (bm) { st.buddy = st.buddy || {}; st.buddy.mode = bm.getAttribute('data-bmode'); save(); K.track('buddy_setting', { mode: st.buddy.mode, calm: st.buddy.calm ? 1 : 0 }); renderProfile(); return; }
     if (e.target.closest('[data-bcalm]')) { st.buddy = st.buddy || {}; st.buddy.calm = !st.buddy.calm; save(); K.track('buddy_setting', { mode: st.buddy.mode || 'on', calm: st.buddy.calm ? 1 : 0 }); renderProfile(); if (BUD) BUD.place(); return; }
@@ -1566,7 +1570,8 @@ function kvLearnMain() {
         : '<h2>' + tr('{n} more to reach today’s goal', { n: GOAL - n }) + '</h2><p>' + tr('Finish {n} cards a day to grow your streak.', { n: GOAL }) + (s ? ' (🔥 ' + s + ')' : '') + '</p>') +
       (more ? '<button type="button" class="btn go" data-more>' + tr('Load the next units ↓') + '</button>'
             : '<p class="alldone">' + tr('🎉 You have finished every ready unit in your skills. New units arrive in every update, or <a href="?pick=1" data-pick>add another skill</a>.') + '</p>') +
-      '<div class="mbar endnav">' + (BUD ? '<button type="button" class="btn ghost" data-bopen>' + tr('Where next? 🦜') + '</button>' : '') + (drillOpen() ? '<button type="button" class="btn ghost" data-drill>' + tr('⚡ Pocket CLI drill') + '</button>' : '') + '</div>' +
+      '<div class="mbar endnav">' + (BUD ? '<button type="button" class="btn ghost" data-bopen>' + tr('Where next? 🦜') + '</button>' : '') + (drillOpen() ? '<button type="button" class="btn ghost" data-drill>' + tr('⚡ Pocket CLI drill') + '</button>' : '') +
+        (n >= GOAL ? '<a class="btn ghost" href="?interview=1" data-ivopen="" data-from="end">' + tr('🎤 Interview Prep') + '</a>' : '') + '</div>' +
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
       (reviewsOn(today + 1) ? '<p class="revline">🔁 ' + tr(reviewsOn(today + 1) > 1 ? '{n} cards to review tomorrow.' : '1 card to review tomorrow.', { n: reviewsOn(today + 1) }) + '</p>' : '') +
       savedList() + revealedList() +
@@ -1723,7 +1728,7 @@ function kvLearnMain() {
       revealedList() + savedList() +
       '<div class="introbtns"><a class="btn go" href="' + location.pathname + '" data-back>' + tr('Back to my feed') + ' ↓</a><a class="btn ghost" href="?pick=1" data-pick>' + tr('Change skills') + '</a></div>' +
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
-      buddySettings() +
+      ivProfileSection() + buddySettings() +
       '<p class="memerow">😂 ' + tr('Memes in my feed') + ' <button type="button" class="btn ghost" data-memetoggle aria-pressed="' + !st.memesOff + '">' + tr(st.memesOff ? 'Off' : 'On') + '</button></p>' +
       langSwitch() + '<p class="nhelp">' + tr('Your profile is saved only on this phone. A public profile with login is planned for later.') + '</p>' +
       '<p class="nhelp">💬 ' + tr('Found a mistake or have an idea?') + ' <a href="/contact/">' + tr('Tell us') + '</a></p>' +
@@ -2251,7 +2256,7 @@ function kvLearnMain() {
   }
   function navReviews() { toFeed(function () { var r = feed.querySelector('.dcard.reviewhead'); if (r) scrollToCard(r); }); }
   function buddyItems() {
-    var inFeed = !/[?&](profile=1|challenge=|pick=1)/.test(location.search), out = [], due = dueReviews().filter(function (c) { return !answeredToday(c.id); }).length;
+    var inFeed = !/[?&](profile=1|challenge=|pick=1|interview=)/.test(location.search), out = [], due = dueReviews().filter(function (c) { return !answeredToday(c.id); }).length;
     if (inFeed) {
       var c = nextOpenCard(), cc = c && feedCards[+c.getAttribute('data-j')];
       out.push({ icon: '▶', label: tr('Continue my lesson'), sub: cc ? cc.unit.track.name + ' · ' + cc.unit.title : '', run: navContinue });
@@ -2259,6 +2264,8 @@ function kvLearnMain() {
     if (due) out.push({ icon: '🔁', label: tr('Reviews due'), sub: tr('{n} left today', { n: due }), run: navReviews });
     var rc = readyChallenge();
     if (rc) out.push({ icon: '🏅', label: tr('Challenge ready'), sub: rc.e.best ? tr('{skill} {level} · best {s}/10', { skill: rc.t.name, level: LEVEL[rc.lv], s: rc.e.best.s }) : rc.t.name + ' ' + LEVEL[rc.lv], run: function () { goChallenge(chKey(rc.t, rc.lv)); } });
+    var ivd = ivDueAll();
+    out.push({ icon: '🎤', label: tr('Interview Prep'), sub: ivd ? tr('{n} to revisit', { n: ivd }) : tr('5 questions · say it aloud'), run: function () { ivOpen(null, 'buddy'); } });
     if (inFeed && drillOpen()) out.push({ icon: '⚡', label: tr('Pocket CLI drill'), sub: tr('5 quick commands · 1 min'), run: function () { drillStart(nearestCard()); } });
     if (inFeed && feed.querySelector('.dcard.cleanhead')) out.push({ icon: '🧹', label: tr('Cloud clean-up check'), run: function () { scrollToCard(feed.querySelector('.dcard.cleanhead')); } });
     if (!/[?&]profile=1/.test(location.search)) {
@@ -2270,7 +2277,106 @@ function kvLearnMain() {
     out.push({ icon: 'అ', label: tr('Language'), sub: LANG === 'te' ? 'తెలుగు → English' : 'English → తెలుగు', run: function () { st.lang = LANG === 'te' ? 'en' : 'te'; save(); K.track('lang_switch', { lang: st.lang }); location.href = location.pathname + '?lang=' + st.lang; } });
     return out;
   }
-  if (BUD) BUD.init({ st: st, save: save, tr: tr, esc: K.esc, track: K.track, today: today, items: buddyItems });
+  if (BUD) BUD.init({ st: st, save: save, tr: tr, esc: K.esc, track: K.track, today: today, items: buddyItems,
+    onRename: function () { if (/[?&]profile=1/.test(location.search)) renderProfile(); },
+    onStreak: function () { return buddyMemeOffer('streak'); } });
+
+  /* ---------- meme-style messages: a one-line teaser, the meme opens in a bottom card (UX expert design, 5 Dec 2026) */
+  function buddyMemePick() {
+    var all = window.KV_MEMES || [];
+    if (st.memesOff || !all.length) return null;
+    var seen = st.memeSeen || [], shown = {};
+    feed.querySelectorAll('.memecard').forEach(function (x) { shown[x.getAttribute('data-meme')] = 1; });
+    var pool = all.filter(function (m) { return st.tracks.indexOf(m.tr) >= 0 && TR[m.tr] && seen.indexOf(m.id) < 0 && !shown[m.id]; });
+    if (!pool.length) return null;
+    var near = nearestCard(), j = near && near.getAttribute('data-j'), cur = j !== null && j !== undefined && feedCards[+j], mine = cur && pool.filter(function (m) { return m.tr === cur.unit.track.id; });
+    if (mine && mine.length) pool = mine;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function buddyMemeOffer(why) {
+    var b = st.buddy || {};
+    if (!BUD || b.mode && b.mode !== 'on' || st.memesOff) return false;
+    if (Object.keys(st.days).filter(function (d) { return st.days[d] > 0; }).length < 2) return false;   /* not on the very first day */
+    if ((b.memeDay || 0) === today) return false;                                                       /* one meme message a day */
+    var m = buddyMemePick(); if (!m) return false;
+    b.memeDay = today; st.buddy = b; save();
+    budSay('meme:' + m.id, tr(why === 'goal' ? 'Goal done! Here is a meme to smile at. 😂' : 'On a roll! Fancy a meme? 😂'), { prio: 3, anim: 'happy', action: { label: tr('Show 😂'), run: function () { openMemeCard(m); } } });
+    K.track('buddy_meme', { action: 'offer' });
+    return true;
+  }
+  var mcard = null;
+  function openMemeCard(m) {
+    if (st.memesOff) return;
+    var t = TR[m.tr], x = LANG === 'te' && m.te ? m.te : m, bn = BUD ? BUD.name() : tr('Chiku');
+    var share = '😂 ' + x.top + '\n' + m.face + '\n' + x.bottom + '\n\n📚 ' + x.lesson.replace(/`|\*\*/g, '') + '\n\n' + tr('Learn {s} with memes and games on Kramavriddhi Learn:', { s: t.name }) + ' ' + URL;
+    st.memeSeen = (st.memeSeen || []).concat(m.id).slice(-40); save();
+    if (!mcard) { mcard = document.createElement('div'); mcard.className = 'bsheet bmeme'; document.body.appendChild(mcard); }
+    mcard.innerHTML = '<div class="bsback" data-mclose></div><div class="bspanel" role="dialog" aria-modal="true" aria-labelledby="bm-title"><span class="bsgrab" aria-hidden="true"></span>' +
+      '<div class="bshead"><h2 id="bm-title">' + K.esc(tr('😂 Meme from {name}', { name: bn })) + '</h2><button type="button" class="bsren" data-mclose aria-label="' + K.esc(tr('Close')) + '">✕</button></div>' +
+      '<figure class="meme" role="figure" aria-label="' + K.esc(tr('Meme: {top} {bottom}', { top: x.top, bottom: x.bottom })) + '"><p class="mtop">' + K.esc(x.top) + '</p><div class="mface" aria-hidden="true">' + m.face + '</div><p class="mbot">' + K.esc(x.bottom) + '</p></figure>' +
+      '<button type="button" class="btn ghost bmwhy" data-mwhy aria-expanded="false">' + tr("Why it's true") + '</button><p class="mlesson" hidden>📚 ' + K.rich(x.lesson) + '</p>' +
+      '<div class="pactions"><button type="button" class="pact mlaugh" data-mlaugh aria-pressed="' + !!st.laughs[m.id] + '">😂 <span>' + tr('Haha') + '</span></button>' +
+      '<a class="pact" href="' + K.wa(share) + '" target="_blank" rel="noopener" data-mshare>' + tr('Share on WhatsApp') + '</a>' +
+      '<button type="button" class="pact moff" data-moff>' + tr('Turn off memes') + '</button></div></div>';
+    mcard.opener = document.activeElement;
+    mcard.hidden = false; document.documentElement.classList.add('bs-open');
+    try { history.pushState({ kvsheet: 1 }, '', location.href); } catch (e) {}
+    mcard.querySelector('[data-mwhy]').focus();
+    mcard.onclick = function (e) {
+      if (e.target.closest('[data-mclose]')) return closeMemeCard();
+      var w = e.target.closest('[data-mwhy]');
+      if (w) { var l = mcard.querySelector('.mlesson'); l.hidden = !l.hidden; w.setAttribute('aria-expanded', !l.hidden); if (!l.hidden) l.scrollIntoView({ block: 'nearest' }); return; }
+      var hb = e.target.closest('[data-mlaugh]');
+      if (hb) { var on = !st.laughs[m.id]; if (on) st.laughs[m.id] = 1; else delete st.laughs[m.id]; hb.setAttribute('aria-pressed', on); save(); if (on) K.track('meme_laugh', { meme: m.id }); return; }
+      if (e.target.closest('[data-mshare]')) { K.track('meme_share', { meme: m.id }); return; }
+      if (e.target.closest('[data-moff]')) { st.memesOff = true; save(); K.track('meme_toggle', { on: 0 }); closeMemeCard(); }
+    };
+    mcard.onkeydown = function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); closeMemeCard(); return; }
+      if (e.key !== 'Tab') return;
+      var f = [].slice.call(mcard.querySelectorAll('button, a[href]')).filter(function (x) { return x.offsetParent !== null; });
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    };
+    K.track('buddy_meme', { action: 'open' });
+  }
+  function closeMemeCard(fromPop) {
+    if (!mcard || mcard.hidden) return;
+    mcard.hidden = true; document.documentElement.classList.remove('bs-open');
+    if (!fromPop && history.state && history.state.kvsheet) history.back();
+    var b = mcard.opener && mcard.opener.isConnected ? mcard.opener : document.getElementById('buddy'); if (b) b.focus();
+  }
+  window.addEventListener('popstate', function () { if (mcard && !mcard.hidden) closeMemeCard(true); });
+
+  /* ---------- simple messages (in-app only; never phone notifications) */
+  var lastAct = Date.now(), activeMs = 0;
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
+  window.addEventListener('scroll', function () { lastAct = Date.now(); }, { passive: true });
+  setInterval(function () {
+    if (document.hidden || Date.now() - lastAct > 60000) return;
+    activeMs += 30000;
+    if (activeMs >= 25 * 60000) { activeMs = 0; budSay('break', tr('You have studied for 25 minutes. Look away from the screen for 20 seconds. 👀'), { prio: 3, tip: true }); }
+  }, 30000);
+  var TIPS = [
+    ['tip_5050', 'Tip: stuck on a question? 💡 50/50 removes two wrong choices.', function () { return true; }],
+    ['tip_save', 'Tip: tap the save icon to keep a card for later.', function () { return !Object.keys(st.saved).length; }],
+    ['tip_notes', 'Tip: write a note on any card. It stays on this phone.', function () { return !Object.keys(st.notes).length; }],
+    ['tip_reels', 'Tip: try Reels mode for one card per swipe.', function () { return !st.reels; }]
+  ];
+  function buddyAfterAnswer() {
+    if (!BUD) return;
+    var h = new Date().getHours();
+    if (h >= 23 || h < 4) budSay('late', tr('It is late. Sleep helps your memory. You can continue tomorrow.'), { prio: 3, tip: true });
+    if (todayCount() >= 3) {
+      var seen = (st.buddy || {}).seen || {}, tip = TIPS.filter(function (x) { return !seen[x[0]] && x[2](); })[0];
+      if (tip) budSay(tip[0], tr(tip[1]), { prio: 3, tip: true, once: true, action: tip[0] === 'tip_reels' ? { label: tr('Try Reels'), run: function () { setReels(true); } } : null });
+    }
+  }
+  function buddyAfterGoal() {
+    var b = st.buddy || {};
+    if (!b.nameAsked && BUD) budSay('name_offer', tr('Want to give me a name?'), { prio: 3, tip: true, once: true, action: { label: tr('Name me'), run: function () { BUD.rename(); } } });
+    setTimeout(function () { if (document.querySelector('#feed .dcard[data-j]')) buddyMemeOffer('goal'); }, 45000);
+  }
   function buddySlot() { return budOn() ? '<span id="buddy-slot"></span>' : ''; }
   function buddyOnFeed() {
     if (!budOn()) return;
@@ -2285,6 +2391,7 @@ function kvLearnMain() {
       budSay('challenge_reminder', tr('Your {skill} {level} challenge is waiting. 10 questions, 3 minutes.', { skill: rc.t.name, level: LEVEL[rc.lv] }), { prio: 3, action: { label: tr('Open'), run: function () { goChallenge(key); } } });
       b.chRem = { d: today, n: ((b.chRem || {}).n || 0) + 1 }; save();
     }
+    ivBuddyDue();
     if (!(st.buddy || {}).firstTipDone && Object.keys(st.done).length) { st.buddy.firstTipDone = 1; save(); budSay('tip_tap_me', tr('Tap me any time to jump to reviews, challenges or your profile.'), { prio: 3, tip: true, once: true }); }
   }
   function buddyBadges() {
@@ -2299,10 +2406,238 @@ function kvLearnMain() {
   }
   function buddySettings() {
     var m = (st.buddy || {}).mode || 'on';
-    return '<div class="pfbuddy" id="pf-buddy"><h2 class="pfh">🦜 ' + tr('Chiku, your guide') + '</h2><div class="bseg" role="group" aria-label="' + K.esc(tr('Chiku, your guide')) + '">' +
+    var bn = BUD ? BUD.name() : tr('Chiku');
+    return '<div class="pfbuddy" id="pf-buddy"><h2 class="pfh">🦜 ' + K.esc(tr('{name}, your guide', { name: bn })) + '</h2>' +
+      '<p class="memerow">' + K.esc(tr('Name: {name}', { name: bn })) + ' <button type="button" class="btn ghost" data-brenameopen>' + tr('Edit') + '</button></p>' +
+      '<div class="bseg" role="group" aria-label="' + K.esc(tr('{name}, your guide', { name: bn })) + '">' +
       [['on', 'Talk and move'], ['quiet', 'Quiet'], ['off', 'Hide Chiku']].map(function (o) { return '<button type="button" class="btn ghost" data-bmode="' + o[0] + '" aria-pressed="' + (m === o[0]) + '">' + tr(o[1]) + '</button>'; }).join('') +
       '</div><p class="memerow">' + tr('Calm motion') + ' <button type="button" class="btn ghost" data-bcalm aria-pressed="' + !!(st.buddy || {}).calm + '">' + tr((st.buddy || {}).calm ? 'On' : 'Off') + '</button></p>' +
-      '<p class="nhelp">' + tr('Chiku shows short tips, at most a few a day. Quiet keeps Chiku without messages. Saved only on this phone.') + '</p></div>';
+      '<p class="nhelp">' + K.esc(tr('{name} shows short messages, at most a few a day, only while you are in the app. Quiet keeps {name} without messages. Saved only on this phone.', { name: bn })) + '</p></div>';
+  }
+
+  /* =====================================================================
+     Interview Prep (N3; UX expert design 5 Dec 2026). English only (owner decision 6d).
+     Its own screen (?interview=py), questions load per skill from learn/daily/interview-<id>.js.
+     Think and say the answer aloud, see the model answer, tick key points, rate yourself.
+     Self-rated practice: no coins, no badges from one session; honest "not a test" line.
+     ===================================================================== */
+  var IV_SKILLS = ['py', 'sql', 'lx', 'az', 'aws'], IV_V = 1, IV = null;
+  var IV_BOX = [1, 3, 7, 14];
+  function ivStore() { var s = st.iv || (st.iv = {}); s.q = s.q || {}; return s; }
+  function ivLoad(sk, cb) {
+    if (window.KV_IV && window.KV_IV[sk]) return cb(false);
+    var sc = document.createElement('script'); sc.src = '/learn/daily/interview-' + sk + '.js?v=' + IV_V;
+    sc.onload = function () { cb(!(window.KV_IV && window.KV_IV[sk])); }; sc.onerror = function () { cb(true); };
+    document.head.appendChild(sc);
+  }
+  function ivQs(sk) { return ((window.KV_IV || {})[sk] || []).filter(function (q) { return !q.retired; }); }
+  function ivDue(sk) { var s = ivStore(); return Object.keys(s.q).filter(function (id) { return id.indexOf(sk + '.') === 0 && s.q[id].due <= today; }).length; }
+  function ivDueAll() { var n = 0; IV_SKILLS.forEach(function (sk) { n += ivDue(sk); }); return n; }
+  function ivReady(sk) {
+    var s = ivStore(), qs = ivQs(sk), seen = 0, solid = 0, sum = 0, tot = qs.length || 24;
+    Object.keys(s.q).forEach(function (id) { if (id.indexOf(sk + '.') !== 0) return; var r = s.q[id]; seen++; sum += r.r === 2 ? 1 : r.r === 1 ? 0.5 : 0; if (r.box >= 3 && r.r === 2) solid++; });
+    var pct = Math.round(sum / tot * 100);
+    return { pct: pct, seen: seen, solid: solid, tot: tot, label: pct >= 75 && seen >= Math.min(18, tot) ? 'Interview-ready' : pct >= 35 ? 'Warming up' : 'Getting started' };
+  }
+  function ivRate(q, r) {
+    var s = ivStore(), o = s.q[q.id] || { n: 0, box: 0 };
+    o.n++; o.r = r; o.d = today;
+    if (r === 0) o.box = 0; else if (r === 1) o.box = Math.max(1, Math.min(o.box, 1)); else o.box = Math.min(3, o.box + 1);
+    o.due = today + IV_BOX[o.box];
+    s.q[q.id] = o; save();
+  }
+  function ivPick(sk, lv, n) {
+    var s = ivStore(), order = ['b', 'i', 'a'], lvs = order.slice(0, order.indexOf(lv) + 1).reverse(), out = [], kinds = {};
+    lvs.forEach(function (L) {
+      var qs = ivQs(sk).filter(function (q) { return q.level === L && out.indexOf(q) < 0; });
+      var due = qs.filter(function (q) { return s.q[q.id] && s.q[q.id].due <= today; }).sort(function (a, b) { return s.q[a.id].r - s.q[b.id].r; });
+      var fresh = K.shuffle(qs.filter(function (q) { return !s.q[q.id]; }));
+      var old = qs.filter(function (q) { return s.q[q.id] && s.q[q.id].due > today; }).sort(function (a, b) { return s.q[a.id].d - s.q[b.id].d; });
+      due.concat(fresh, old).forEach(function (q) { if (out.length < n && (kinds[q.kind] || 0) < 3) { out.push(q); kinds[q.kind] = (kinds[q.kind] || 0) + 1; } });
+    });
+    return K.shuffle(out);
+  }
+  function ivName(sk) { return TR[sk] ? TR[sk].name : sk; }
+  function ivLevelNow(sk) { var t = TR[sk]; if (!t) return 'b'; var nu = nextUnit(t); return nu ? nu.level : 'a'; }
+  function ivShell(t, inner) {
+    if (IV && IV.timer) { clearInterval(IV.timer); IV.timer = null; }
+    gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); });
+    document.documentElement.classList.remove('snap-feed', 'reels-mode');
+    pill.hidden = true; if (BUD) BUD.setInert(true);
+    feed.innerHTML = '<section class="dcard ivpage t-' + tkey(t.topic) + '" aria-label="' + K.esc(tr('Interview Prep')) + '"><div class="dinner post" id="ivbody">' + inner + '</div><p class="chsr" aria-live="polite" id="ivsr"></p></section>';
+    var pg = feed.querySelector('.ivpage'); if (pg) pg.scrollIntoView({ block: 'start' });
+    var h = feed.querySelector('.ivpage h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+  function ivHead(t) {
+    return '<header class="phead"><span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span><span class="pwho"><strong>🎤 ' + tr('Interview Prep') + '</strong><span>' + K.esc(t.name) + '</span></span>' +
+      '<a class="btn ghost ivleave" href="' + location.pathname + '" data-ivleave>' + tr('✕ Leave') + '</a></header>';
+  }
+  function renderInterview() {
+    var m = /[?&]interview=([a-z0-9]+)/.exec(location.search), sk = m && IV_SKILLS.indexOf(m[1]) >= 0 ? m[1] : null;
+    if (!sk) sk = IV_SKILLS.filter(function (x) { return st.tracks.indexOf(x) >= 0; })[0] || 'py';
+    IV = { sk: sk, lv: (IV && IV.sk === sk && IV.lv) || ivLevelNow(sk) };
+    ivShell(TR[sk], ivHead(TR[sk]) + '<p class="muted">' + tr('Loading questions…') + '</p>');
+    ivLoad(sk, function (fail) {
+      if (fail) return ivShell(TR[sk], ivHead(TR[sk]) + '<h2 class="uh-title">' + tr('Interview Prep') + '</h2><p>' + tr('Needs internet the first time. Try again.') + '</p><div class="introbtns chgo"><button type="button" class="btn go" data-ivretry>' + tr('Retry') + '</button></div>');
+      ivSetup();
+    });
+  }
+  function ivSetup() {
+    var sk = IV.sk, t = TR[sk], s = ivStore(), rd = ivReady(sk), due = ivDue(sk);
+    var mine = IV_SKILLS.filter(function (x) { return st.tracks.indexOf(x) >= 0; }), rest = IV_SKILLS.filter(function (x) { return mine.indexOf(x) < 0; });
+    ivShell(t, ivHead(t) + '<h2 class="uh-title">' + tr('Interview Prep') + '</h2><p class="uh-sub">' + tr('Practise saying answers aloud. Interviews are usually in English, so try English.') + '</p>' +
+      '<p class="ivlab">' + tr('Skill') + '</p><div class="ivchips" role="group" aria-label="' + K.esc(tr('Skill')) + '">' + mine.concat(rest).map(function (x) {
+        return '<button type="button" class="ppchip' + (x === sk ? ' cur' : '') + '" data-ivskill="' + x + '" aria-pressed="' + (x === sk) + '">' + K.esc(ivName(x)) + '</button>'; }).join('') + '</div>' +
+      '<p class="ivlab">' + tr('Level') + '</p><div class="ivchips" role="group" aria-label="' + K.esc(tr('Level')) + '">' + ['b', 'i', 'a'].map(function (L) {
+        return '<button type="button" class="ppchip' + (L === IV.lv ? ' cur' : '') + '" data-ivlevel="' + L + '" aria-pressed="' + (L === IV.lv) + '">' + LEVEL[L] + '</button>'; }).join('') + '</div>' +
+      (due ? '<p class="chtries">' + tr('Due to revisit: {n}', { n: due }) + '</p>' : '') +
+      '<label class="ivtoggle"><input type="checkbox" data-ivtimer' + (s.timer ? ' checked' : '') + '> ' + tr('Thinking timer (60 s)') + '</label>' +
+      ivReadyHtml(sk, rd) +
+      '<div class="ivbar ivbar2"><button type="button" class="btn go" data-ivstart>' + tr('Start 5 questions') + '</button>' +
+      '<button type="button" class="btn ghost" data-ivmock>' + tr('Mock interview') + '</button></div>' +
+      (Object.keys(s.q).length < 10 ? '<p class="nhelp">' + tr('Mock is more useful after some practice, but you can try it now.') + '</p>' : '') +
+      '<p class="nhelp">' + tr('Based on how you rate yourself. It is practice, not a test, and no guarantee of a job.') + '</p>');
+  }
+  function ivReadyHtml(sk, rd) {
+    rd = rd || ivReady(sk);
+    return '<div class="ivready"><p><strong>' + K.esc(ivName(sk)) + '</strong> · ' + tr(rd.label) + '</p><span class="bar chbar" role="img" aria-label="' + rd.pct + '%"><i style="width:' + rd.pct + '%"></i></span>' +
+      '<p class="small muted">' + tr('{seen}/{tot} seen · {solid} solid', { seen: rd.seen, tot: rd.tot, solid: rd.solid }) + '</p></div>';
+  }
+  function ivStart(mock, only) {
+    var s = ivStore(), sk = IV.sk;
+    var qs = only || (mock ? ivPick(sk, 'b', 2).concat(ivPick(sk, 'i', 2).filter(function (q) { return q.level === 'i'; }), ivPick(sk, 'a', 1).filter(function (q) { return q.level === 'a'; })) : ivPick(sk, IV.lv, 5));
+    if (mock) { var seenIds = {}; qs = qs.filter(function (q) { if (seenIds[q.id]) return false; seenIds[q.id] = 1; return true; }); if (qs.length < 5) qs = qs.concat(ivPick(sk, 'i', 5).filter(function (q) { return !seenIds[q.id]; })).slice(0, 5); }
+    if (!qs.length) return;
+    IV.qs = qs; IV.i = 0; IV.mock = !!mock; IV.res = []; IV.t0 = Date.now();
+    if (!s.introDone) { s.introDone = 1; save(); }
+    K.track('iv_start', { skill: sk, mock: mock ? 1 : 0, level: IV.lv });
+    ivQuestion();
+  }
+  var KIND = { concept: '💬 Concept', scenario: '🧩 Scenario', code: '</> Code' };
+  function ivQuestion() {
+    var q = IV.qs[IV.i], t = TR[IV.sk], s = ivStore(), timed = IV.mock ? s.mockTimer !== 0 : !!s.timer, secs = IV.mock ? 90 : 60;
+    IV.secs = secs; IV.left = secs * 1000; IV.running = false; IV.qStart = Date.now();
+    ivShell(t, ivHead(t) +
+      '<p class="gbmeta"><span>' + tr('Question {i} of {n}', { i: IV.i + 1, n: IV.qs.length }) + (IV.mock ? ' · ' + tr('Mock interview') : '') + '</span><span class="ivkind">' + tr(KIND[q.kind] || KIND.concept) + '</span></p>' +
+      '<span class="bar chbar" aria-hidden="true"><i style="width:' + Math.round(IV.i / IV.qs.length * 100) + '%"></i></span>' +
+      '<h2 class="ivq">' + K.rich(q.q) + '</h2>' + (q.code ? codeBlock(String(q.code).split('\n'), false, q.lang) : '') +
+      '<p class="ivthink"><strong>' + tr('Think and say your answer aloud') + '</strong></p>' +
+      '<div class="ivbar">' + (timed ? '<div class="ivtimer"><span class="ivclock" aria-hidden="true">' + mmss(secs * 1000) + '</span>' + (IV.mock ? '<button type="button" class="btn ghost" data-ivpause>' + tr('Pause') + '</button>' : '<button type="button" class="btn ghost" data-ivthink>' + tr('Start thinking') + '</button>') + '</div>' : '') +
+      '<button type="button" class="btn go" data-ivshow>' + tr('Show model answer') + '</button></div>');
+    if (timed && IV.mock) ivRun();
+  }
+  function ivRun() {
+    IV.running = true; IV.last = Date.now();
+    if (IV.timer) clearInterval(IV.timer);
+    IV.timer = setInterval(function () {
+      if (!IV || !IV.running) return;
+      if (document.hidden) { IV.last = Date.now(); return; }
+      var now = Date.now(); IV.left = Math.max(0, IV.left - (now - IV.last)); IV.last = now;
+      var c = document.querySelector('.ivclock'); if (c) c.textContent = mmss(IV.left);
+      var sec = Math.ceil(IV.left / 1000), sr = document.getElementById('ivsr');
+      if (sr && (sec === 30 || sec === 10) && IV.said !== sec) { IV.said = sec; sr.textContent = tr('{n} seconds left', { n: sec }); }
+      if (!IV.left) {
+        clearInterval(IV.timer); IV.timer = null; IV.running = false;
+        var tt = document.querySelector('.ivtimer'); if (tt) tt.innerHTML = '<span class="ivclock">' + tr(IV.mock ? 'Time is up. Show your answer.' : 'Time. Ready to check?') + '</span>';
+        if (sr) sr.textContent = tr(IV.mock ? 'Time is up. Show your answer.' : 'Time. Ready to check?');
+      }
+    }, 250);
+  }
+  function ivShow() {
+    var q = IV.qs[IV.i], t = TR[IV.sk];
+    if (IV.timer) { clearInterval(IV.timer); IV.timer = null; }
+    IV.used = Date.now() - IV.qStart;
+    ivShell(t, ivHead(t) +
+      '<p class="gbmeta"><span>' + tr('Question {i} of {n}', { i: IV.i + 1, n: IV.qs.length }) + '</span><span class="ivkind">' + tr(KIND[q.kind] || KIND.concept) + '</span></p>' +
+      '<p class="ivqsmall">' + K.rich(q.q) + '</p>' + (q.code ? '<details class="ivmore" open><summary>' + tr('The code') + '</summary>' + codeBlock(String(q.code).split('\n'), false, q.lang) + '</details>' : '') +
+      '<div class="ivans" tabindex="-1"><h2 class="ivh">' + tr('Model answer') + '</h2><p>' + K.rich(q.answer) + '</p></div>' +
+      '<fieldset class="ivpts"><legend>' + tr('Key points: tick what you covered') + '</legend>' + (q.points || []).map(function (p, n) {
+        return '<label class="ivpt"><input type="checkbox" data-ivpt="' + n + '"> <span>' + K.rich(p) + '</span></label>'; }).join('') + '</fieldset>' +
+      (q.follow ? '<details class="ivmore"><summary>' + tr('Follow-up they may ask') + '</summary><p>' + K.rich(q.follow) + '</p></details>' : '') +
+      (q.mistake ? '<details class="ivmore"><summary>' + tr('Common mistake') + '</summary><p>' + K.rich(q.mistake) + '</p></details>' : '') +
+      '<div class="ivbar"><p class="ivrateq">' + tr('How did you do?') + '</p><div class="ivrate" role="group" aria-label="' + K.esc(tr('How did you do?')) + '">' +
+        '<button type="button" class="btn ghost" data-ivrate="2">' + tr('✓ Got it') + '</button><button type="button" class="btn ghost" data-ivrate="1">' + tr('~ Partly') + '</button><button type="button" class="btn ghost" data-ivrate="0">' + tr('✗ Missed') + '</button></div></div>');
+    var a = document.querySelector('.ivans'); if (a) a.focus({ preventScroll: true });
+    ivSuggest();
+  }
+  function ivSuggest() {
+    var box = document.querySelectorAll('[data-ivpt]'), n = 0; box.forEach(function (b) { if (b.checked) n++; });
+    var sug = !box.length ? -1 : n === box.length ? 2 : n ? 1 : 0;
+    document.querySelectorAll('[data-ivrate]').forEach(function (b) { b.classList.toggle('sug', +b.getAttribute('data-ivrate') === sug && n > 0); });
+  }
+  function ivRated(r) {
+    var q = IV.qs[IV.i], left = [];
+    document.querySelectorAll('[data-ivpt]').forEach(function (b) { if (!b.checked) left.push((q.points || [])[+b.getAttribute('data-ivpt')]); });
+    ivRate(q, r); IV.res.push({ q: q, r: r, ms: IV.used || 0, left: left });
+    IV.i++;
+    if (IV.i < IV.qs.length) ivQuestion(); else ivSummary();
+  }
+  function ivSummary() {
+    var s = ivStore(), t = TR[IV.sk], g = 0, p = 0, m = 0, pts = [];
+    IV.res.forEach(function (x) { if (x.r === 2) g++; else if (x.r === 1) p++; else m++; x.left.forEach(function (l) { if (pts.length < 4 && l) pts.push(l); }); });
+    if (IV.mock) s.mocks = (s.mocks || 0) + 1; else s.sessions = (s.sessions || 0) + 1;
+    if (s.day !== today) { s.day = today; bumpDay(); updatePill(); }
+    save();
+    K.track('iv_done', { skill: IV.sk, mock: IV.mock ? 1 : 0, got: g, partly: p, missed: m });
+    var share = tr('I practised {n} {skill} interview questions on Kramavriddhi Learn: {g} Got it. Try it:', { n: IV.res.length, skill: t.name, g: g }) + ' ' + URL + '?interview=' + IV.sk;
+    var mins = Math.max(1, Math.round((Date.now() - IV.t0) / 60000));
+    ivShell(t, ivHead(t) + '<p class="chmedal" aria-hidden="true">🎤</p><h2 class="uh-title chres">' + tr(IV.mock ? 'Mock interview done' : 'Practice done') + '</h2>' +
+      '<p class="ivcounts">' + tr('Got it {g} · Partly {p} · Missed {m}', { g: g, p: p, m: m }) + (IV.mock ? ' · ' + tr('Answered in {m} min', { m: mins }) : '') + '</p>' +
+      '<ol class="ivsumlist">' + IV.res.map(function (x) { return '<li>' + K.esc(x.q.q.replace(/`|\*\*/g, '').slice(0, 90)) + ' — <strong>' + tr(['✗ Missed', '~ Partly', '✓ Got it'][x.r]) + '</strong>' + (IV.mock ? ' · ' + mmss(x.ms) : '') + '</li>'; }).join('') + '</ol>' +
+      (pts.length ? '<h3 class="pfh">' + tr('Points to practise') + '</h3><ul class="ivsumlist">' + pts.map(function (l) { return '<li>' + K.rich(l) + '</li>'; }).join('') + '</ul>' : '') +
+      ivReadyHtml(IV.sk) +
+      '<p class="nhelp">' + tr('Based on how you rate yourself. It is practice, not a test, and no guarantee of a job.') + '</p>' +
+      '<div class="introbtns chgo">' + (p + m ? '<button type="button" class="btn ghost" data-ivmissed>' + tr('Practise missed ones') + '</button>' : '') +
+      '<button type="button" class="btn ghost" data-ivagain>' + tr(IV.mock ? 'Another mock' : 'Another 5') + '</button>' +
+      '<a class="btn ghost" href="' + K.wa(share) + '" target="_blank" rel="noopener" data-ivshare>' + tr('Share on WhatsApp') + '</a>' +
+      '<a class="btn go" href="' + location.pathname + '" data-ivleave>' + tr('Back to my feed') + '</a></div>');
+    var line = g >= 4 ? 'Clear answers! Keep it up.' : g >= 2 ? 'Good practice. The tricky ones will come back.' : 'Hard set. That is how we learn. Missed ones will come back.';
+    if (IV.mock) line = 'That was a real mock. Well done for finishing.';
+    IV.after = line;
+  }
+  function ivClick(e) {
+    if (!e.target.closest('.ivpage')) return false;
+    if (e.target.closest('[data-ivleave]')) {
+      e.preventDefault();
+      if (IV && IV.timer) { clearInterval(IV.timer); IV.timer = null; }
+      var after = IV && IV.after; IV = null;
+      history.replaceState(null, '', location.pathname); renderFeed(true);
+      if (after) budSay('iv_after:' + Date.now(), tr(after), { prio: 1, own: true, anim: 'happy' });
+      return true;
+    }
+    if (e.target.closest('[data-ivretry]')) { renderInterview(); return true; }
+    var sb = e.target.closest('[data-ivskill]');
+    if (sb) { IV.sk = sb.getAttribute('data-ivskill'); IV.lv = ivLevelNow(IV.sk); history.replaceState(null, '', location.pathname + '?interview=' + IV.sk); ivLoad(IV.sk, function (fail) { if (fail) renderInterview(); else ivSetup(); }); return true; }
+    var lb = e.target.closest('[data-ivlevel]'); if (lb) { IV.lv = lb.getAttribute('data-ivlevel'); ivSetup(); return true; }
+    var tg = e.target.closest('[data-ivtimer]'); if (tg) { ivStore().timer = tg.checked ? 1 : 0; save(); return false; }
+    if (e.target.closest('[data-ivstart]') || e.target.closest('[data-ivagain]') && !IV.mock) { ivStart(false); return true; }
+    if (e.target.closest('[data-ivmock]') || e.target.closest('[data-ivagain]') && IV.mock) { ivStart(true); return true; }
+    if (e.target.closest('[data-ivmissed]')) { ivStart(IV.mock, IV.res.filter(function (x) { return x.r < 2; }).map(function (x) { return x.q; })); return true; }
+    if (e.target.closest('[data-ivthink]')) { e.target.closest('[data-ivthink]').remove(); ivRun(); var sh = document.querySelector('[data-ivshow]'); if (sh) sh.focus({ preventScroll: true }); return true; }
+    var pb = e.target.closest('[data-ivpause]');
+    if (pb) { IV.running = !IV.running; IV.last = Date.now(); pb.textContent = tr(IV.running ? 'Pause' : 'Resume'); return true; }
+    if (e.target.closest('[data-ivshow]')) { ivShow(); return true; }
+    if (e.target.closest('[data-ivpt]')) { setTimeout(ivSuggest, 0); return false; }
+    var rb = e.target.closest('[data-ivrate]'); if (rb) { ivRated(+rb.getAttribute('data-ivrate')); return true; }
+    if (e.target.closest('[data-ivshare]')) { K.track('iv_share', { skill: IV.sk }); return false; }
+    return false;
+  }
+  function ivProfileSection() {
+    var s = ivStore(), used = Object.keys(s.q).length, due = ivDueAll();
+    return '<h2 class="pfh">🎤 ' + tr('Interview Prep') + '</h2>' + (used ? IV_SKILLS.filter(function (sk) { return Object.keys(s.q).some(function (id) { return id.indexOf(sk + '.') === 0; }); }).map(function (sk) {
+        return ivReadyHtml(sk) + '<p><a class="btn ghost" href="?interview=' + sk + '" data-ivopen="' + sk + '">' + tr('Practise') + ' · ' + K.esc(ivName(sk)) + '</a></p>'; }).join('') : '') +
+      (due ? '<p class="chtries">' + tr('{n} interview questions to revisit.', { n: due }) + '</p>' : '') +
+      '<p><a class="btn ghost" href="?interview=1" data-ivopen="">' + tr(used ? 'Open Interview Prep' : 'Try Interview Prep: 5 questions, say it aloud') + '</a></p>' +
+      '<p class="nhelp">' + tr('Based on how you rate yourself. It is practice, not a test, and no guarantee of a job.') + '</p>';
+  }
+  function ivOpen(sk, from) {
+    history.replaceState(null, '', location.pathname + '?interview=' + (sk || '1'));
+    K.track('iv_open', { from: from || 'link', skill: sk || '' });
+    renderInterview();
+  }
+  function ivBuddyDue() {
+    var s = ivStore(), due = ivDueAll();
+    if (due && (s.sessions || s.mocks)) budSay('iv_due', tr('{n} interview questions to revisit. 5 minutes is enough.', { n: due }), { prio: 3, action: { label: tr('Practise'), run: function () { ivOpen(null, 'buddy'); } } });
   }
 
   window.addEventListener('hashchange', function () { if (/card=/.test(location.hash) && st.tracks.length) renderFeed(); });
@@ -2317,6 +2652,7 @@ function kvLearnMain() {
   if (!st.tracks.length || /[?&]pick=1/.test(location.search)) renderPicker();
   else if (/[?&]profile=1/.test(location.search)) renderProfile();
   else if (/[?&]challenge=/.test(location.search)) renderChallenge();
+  else if (/[?&]interview=/.test(location.search)) renderInterview();
   else renderFeed();
 }
 /* load Telugu text first when the learner picked Telugu (Phase 8) */
@@ -2324,7 +2660,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=28';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=29';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

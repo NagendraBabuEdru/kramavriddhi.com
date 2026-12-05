@@ -21,6 +21,17 @@
   function mode() { return bs().mode; }
   function calm() { return mode() !== 'off' && (st.buddy.calm || reduce); }
   function tr(s, v) { return A.tr(s, v); }
+  function bname() { return (st && st.buddy && st.buddy.name) || tr('Chiku'); }
+  function cleanName(v) {
+    var x = String(v || '');
+    try { x = x.normalize('NFC').replace(/[^\p{L}\p{M}\p{N} '\-]/gu, ''); } catch (e) { x = x.replace(/[^A-Za-z0-9 '\-]/g, ''); }
+    x = x.replace(/\s+/g, ' ').trim();
+    var parts; try { parts = Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(x), function (g) { return g.segment; }); } catch (e) { parts = Array.from(x); }
+    x = parts.slice(0, 12).join('').trim();
+    try { if (!/[\p{L}\p{N}]/u.test(x)) x = ''; } catch (e) { if (!/[A-Za-z0-9]/.test(x)) x = ''; }
+    return x;
+  }
+  function glen(x) { try { return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(x)).length; } catch (e) { return Array.from(x).length; } }
 
   /* ---------- the bird */
   function make() {
@@ -28,7 +39,7 @@
     el = document.createElement('button');
     el.type = 'button'; el.id = 'buddy'; el.className = 'buddybtn';
     el.innerHTML = SVG.replace(' role="img" aria-label="Learn buddy, a green parrot"', ' aria-hidden="true"');
-    el.setAttribute('aria-label', tr('Chiku, your guide. Open the Where to? menu'));
+    el.setAttribute('aria-label', tr('{name}, your guide. Open the Where to? menu', { name: bname() }));
     el.setAttribute('aria-haspopup', 'dialog');
     el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openSheet(); });
     el.querySelector('.buddy').addEventListener('animationend', function (e) {
@@ -112,7 +123,7 @@
     var bar = document.getElementById('pill'), top = bar && bar.offsetParent !== null ? Math.max(8, bar.getBoundingClientRect().bottom + 6) : 64;
     bubble.style.top = top + 'px';
     bubble.hidden = false;
-    sr.textContent = m.text;
+    sr.textContent = tr('{name} says:', { name: bname() }) + ' ' + m.text;
     setState(m.anim || 'talk');
     if (m.anim && m.anim !== 'talk') setTimeout(function () { if (!bubble.hidden) setState('talk'); }, m.anim === 'celebrate' ? 1700 : 950);
     var dur = Math.min(9000, Math.max(5000, 4500 + m.text.length * 50)) + (m.action ? 2000 : 0);
@@ -129,7 +140,7 @@
     var now = Date.now(), ae = document.activeElement;
     if (now - firstPaint < 2000 || now - lastScroll < 1200) return false;
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false;
-    if (sheet && !sheet.hidden) return false;
+    if (document.querySelector('.bsheet:not([hidden]), .ivpage, .chalpage')) return false;
     if (document.querySelector('.gpop:not([hidden])')) return false;
     if (!el || !el.isConnected || el.offsetParent === null || inert || document.hidden) return false;
     return true;
@@ -167,10 +178,11 @@
     onInput(); closeBubble(false);
     if (!sheet) {
       sheet = document.createElement('div'); sheet.className = 'bsheet'; sheet.hidden = true;
-      sheet.innerHTML = '<div class="bsback" data-bclose></div><div class="bspanel" role="dialog" aria-modal="true" aria-labelledby="bs-title"><span class="bsgrab" aria-hidden="true"></span><h2 id="bs-title"></h2><ul class="bslist"></ul><button type="button" class="btn ghost bsclose" data-bclose></button></div>';
+      sheet.innerHTML = '<div class="bsback" data-bclose></div><div class="bspanel" role="dialog" aria-modal="true" aria-labelledby="bs-title"><span class="bsgrab" aria-hidden="true"></span><div class="bshead"><h2 id="bs-title"></h2><button type="button" class="bsren" data-brename>✎</button></div><p class="bswith"></p><ul class="bslist"></ul><button type="button" class="btn ghost bsclose" data-bclose></button></div>';
       document.body.appendChild(sheet);
       sheet.addEventListener('click', function (e) {
         if (e.target.closest('[data-bclose]')) return closeSheet();
+        if (e.target.closest('[data-brename]')) { closeSheet(true, openRename); return; }
         var it = e.target.closest('[data-bi]'); if (!it) return;
         var item = sheet._items[+it.getAttribute('data-bi')];
         if (item.keepOpen) { item.run(it); return; }
@@ -188,6 +200,8 @@
     var items = A.items();
     sheet._items = items;
     sheet.querySelector('#bs-title').textContent = tr('Where to?');
+    sheet.querySelector('.bswith').textContent = tr('with {name}', { name: bname() });
+    sheet.querySelector('[data-brename]').setAttribute('aria-label', tr('Rename {name}', { name: bname() }));
     sheet.querySelector('.bsclose').textContent = tr('Close');
     sheet.querySelector('.bslist').innerHTML = items.map(function (it, i) {
       return '<li><button type="button" class="bsitem" data-bi="' + i + '"' + (it.sw !== undefined ? ' role="switch" aria-checked="' + !!it.sw + '"' : '') + '><span class="bsic" aria-hidden="true">' + it.icon + '</span><span class="bstx"><strong>' + A.esc(it.label) + '</strong>' + (it.sub ? '<span>' + A.esc(it.sub) + '</span>' : '') + '</span>' + (it.sw !== undefined ? '<span class="bssw" aria-hidden="true"></span>' : '') + '</button></li>';
@@ -211,14 +225,83 @@
     var t = sheetThen; sheetThen = null; if (t) setTimeout(t, 0);
   });
 
+  var rsheet = null;
+  function openRename() {
+    onInput(); closeBubble(false);
+    var def = tr('Chiku');
+    if (!rsheet) {
+      rsheet = document.createElement('div'); rsheet.className = 'bsheet'; rsheet.hidden = true;
+      rsheet.innerHTML = '<div class="bsback" data-rclose></div><div class="bspanel" role="dialog" aria-modal="true" aria-labelledby="bn-title"><span class="bsgrab" aria-hidden="true"></span>' +
+        '<h2 id="bn-title"></h2><label class="bnlabel" for="bn-input"></label><input id="bn-input" class="bninput" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false">' +
+        '<p class="bnmeta"><span class="bnhint"></span><span class="bncount" aria-hidden="true"></span></p>' +
+        '<button type="button" class="btn go bnsave" data-rsave></button><div class="bnrow"><button type="button" class="btn ghost" data-rreset></button><button type="button" class="btn ghost" data-rclose></button></div></div>';
+      document.body.appendChild(rsheet);
+      var inp = rsheet.querySelector('#bn-input');
+      inp.addEventListener('input', function () {
+        var raw = inp.value, c;
+        try { c = raw.replace(/[^\p{L}\p{M}\p{N} '\-]/gu, ''); } catch (x) { c = raw.replace(/[^A-Za-z0-9 '\-]/g, ''); }
+        if (c !== raw) inp.value = c;
+        if (glen(inp.value) > 12) inp.value = cleanName(inp.value);
+        rsheet.querySelector('.bncount').textContent = tr('{n}/12', { n: glen(cleanName(inp.value)) });
+      });
+      rsheet.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); closeRename(); return; }
+        if (e.key === 'Tab') {
+          var f = [].slice.call(rsheet.querySelectorAll('input, button')).filter(function (x) { return x.offsetParent !== null; });
+          if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        }
+        if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); saveName(inp.value); }
+      });
+      rsheet.addEventListener('click', function (e) {
+        if (e.target.closest('[data-rclose]')) return closeRename();
+        if (e.target.closest('[data-rreset]')) return saveName('');
+        if (e.target.closest('[data-rsave]')) return saveName(inp.value);
+      });
+    }
+    var inp2 = rsheet.querySelector('#bn-input');
+    rsheet.querySelector('#bn-title').textContent = tr('Give your guide a name');
+    rsheet.querySelector('.bnlabel').textContent = tr('Name (up to 12 characters)');
+    rsheet.querySelector('.bnhint').textContent = tr('Letters and numbers only. Leave empty to use {default}.', { default: def });
+    rsheet.querySelector('[data-rsave]').textContent = tr('Save');
+    rsheet.querySelector('[data-rreset]').textContent = tr('Use {default}', { default: def });
+    rsheet.querySelectorAll('[data-rclose]')[1].textContent = tr('Not now');
+    inp2.placeholder = def; inp2.value = (st.buddy && st.buddy.name) || '';
+    rsheet.querySelector('.bncount').textContent = tr('{n}/12', { n: glen(inp2.value) });
+    rsheet.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : el;
+    rsheet.hidden = false; document.documentElement.classList.add('bs-open');
+    try { history.pushState({ kvsheet: 1 }, '', location.href); } catch (x) {}
+    setTimeout(function () { inp2.focus(); }, 60);
+    bs().nameAsked = 1; A.save();
+  }
+  function closeRename(fromPop) {
+    if (!rsheet || rsheet.hidden) return;
+    rsheet.hidden = true; document.documentElement.classList.remove('bs-open');
+    if (!fromPop && history.state && history.state.kvsheet) history.back();
+    var o = rsheet.opener && rsheet.opener.isConnected ? rsheet.opener : el; if (o) o.focus();
+  }
+  window.addEventListener('popstate', function () { if (rsheet && !rsheet.hidden) closeRename(true); });
+  function saveName(v) {
+    var n = cleanName(v), b = bs();
+    b.name = n; b.nameAsked = 1; A.save();
+    A.track('buddy_rename', { custom: n ? 1 : 0 });
+    if (el) el.setAttribute('aria-label', tr('{name}, your guide. Open the Where to? menu', { name: bname() }));
+    if (sr) sr.textContent = n ? '' : tr('Name set to {default}', { default: tr('Chiku') });
+    closeRename();
+    if (A.onRename) A.onRename();
+    if (n && mode() === 'on') { setState('happy'); say('named:' + n + ':' + Date.now(), tr('Nice! I am {name} now 🦜', { name: n }), { prio: 1, own: true }); }
+  }
+
   window.KVBuddy = {
+    name: bname,
+    rename: openRename,
     init: function (api) { A = api; st = api.st; bs(); },
     place: place,
     say: say,
     mood: function (s) { if (!inert && mode() !== 'off') setState(s); },
     setInert: function (on) { inert = !!on; if (on) { queue = queue.filter(function (m) { return m.prio === 1; }); closeBubble(false); setState(''); } place(); if (!on && queue.length && !timer) timer = setTimeout(pump, 600); },
     answered: function (ok) {
-      if (ok) { streak++; wrongRow = 0; if (streak % 5 === 0) say('right_streak', tr('5 right in a row! 🎉'), { prio: 3, anim: 'happy' }); else if (streak % 3 === 0) setState('happy'); }
+      if (ok) { streak++; wrongRow = 0; if (streak % 5 === 0) { if (!(A.onStreak && A.onStreak())) say('right_streak', tr('5 right in a row! 🎉'), { prio: 3, anim: 'happy' }); } else if (streak % 3 === 0) setState('happy'); }
       else { streak = 0; wrongRow++; if (Date.now() - lastThink > 20000) { lastThink = Date.now(); setState('think'); } if (wrongRow >= 2) say('stuck', tr('Tricky ones. Read the card again, or try 💡 50/50.'), { prio: 3, tip: true, anim: 'think' }); }
     },
     open: openSheet,
