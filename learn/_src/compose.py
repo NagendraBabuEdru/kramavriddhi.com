@@ -48,7 +48,7 @@ for out, body, title, desc in [p for p in PAGES if (S / p[1]).exists()]:
         pre = ('  <script>try{var q=location.search,r=localStorage.getItem("kv-learn-feed")||"";'
                'if(/[?&]lang=te/.test(q)||(/"lang":"te"/.test(r)&&!/[?&]lang=en/.test(q))){var l=document.createElement("link");'
                'l.rel="preload";l.as="script";l.href="/learn/daily/"+"te.js?v=' + te_ver + '";document.head.appendChild(l);'
-               'var f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;700&display=swap";document.head.appendChild(f)}}catch(e){}</script>\n</head>')
+               'var f=document.createElement("link");f.rel="stylesheet";f.href="/learn/common/fonts-te.css?v=1";document.head.appendChild(f)}}catch(e){}</script>\n</head>')
         t = t.replace("</head>", pre, 1)
     page = t + (S / body).read_text(encoding="utf-8") + bottom
     p = REPO / out

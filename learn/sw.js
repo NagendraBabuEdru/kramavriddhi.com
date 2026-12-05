@@ -2,7 +2,7 @@
    Pages: network first, cached copy when offline. Files with ?v= (CSS, JS, tracks): cache first, because a new version gets a new URL.
    On install it saves the Learn pages and every file they load, so the app works offline from the second open. */
 'use strict';
-var CACHE = 'kv-learn-2';
+var CACHE = 'kv-learn-3';
 var PAGES = ['/learn/', '/learn/daily/', '/learn/python/', '/learn/python/fix-the-code/', '/learn/python/guess-the-output/',
   '/learn/devops/', '/learn/devops/azure-data-pipeline/', '/learn/devops/ansible-fix-the-playbook/'];
 var EXTRA = ['/learn/manifest.webmanifest', '/learn/icons/icon-192.png', '/learn/icons/icon-512.png'];
@@ -47,16 +47,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var u = new URL(req.url);
 
-  /* Google Fonts: cache first */
-  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
-    e.respondWith(caches.open(CACHE).then(function (c) {
-      return c.match(req).then(function (hit) {
-        return hit || fetch(req).then(function (r) { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; });
-      });
-    }));
-    return;
-  }
-  if (u.origin !== location.origin) return;  /* analytics etc.: browser default */
+  if (u.origin !== location.origin) return;  /* analytics etc.: browser default (fonts are self-hosted in /learn/fonts/) */
 
   /* pages: network first, then the saved copy, then the saved feed */
   if (req.mode === 'navigate') {
@@ -72,7 +63,7 @@ self.addEventListener('fetch', function (e) {
 
   /* site and learn files: versioned = cache first; others = network first */
   if (/^\/(assets|learn)\//.test(u.pathname)) {
-    var versioned = /[?&]v=/.test(u.search);
+    var versioned = /[?&]v=/.test(u.search) || /^\/learn\/fonts\//.test(u.pathname);  /* font files never change: a new font gets a new name */
     e.respondWith(caches.open(CACHE).then(function (c) {
       var net = fetch(req).then(function (r) { if (r.ok) (versioned ? putVersioned(c, req, r.clone()) : c.put(req, r.clone())); return r; });
       if (!versioned) return net.catch(function () { return c.match(req, { ignoreSearch: true }); });
