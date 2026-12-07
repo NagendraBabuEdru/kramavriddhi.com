@@ -5349,6 +5349,10 @@ def lastmod(u):
         return SITE_ISO
     if u == "/courses/azure-data-engineering/":
         return "2026-10-24"
+    if u.startswith("/learn/"):  # hand-built by the Learn session: use the page's last git commit date
+        import subprocess
+        d = subprocess.run(["git", "log", "-1", "--format=%cs", "--", f"learn{u[6:]}index.html"], capture_output=True, text=True, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).stdout.strip()
+        return d or UPDATED_ISO
     return UPDATED_ISO
 
 urls = ["/", "/updates/", "/schemes/", "/schemes/for-women/", "/schemes/for-youth/", "/schemes/for-men/", "/schemes/andhra-pradesh/", "/schemes/telangana/", "/te/schemes/", "/te/schemes/for-women/", "/te/schemes/for-youth/", "/te/schemes/for-men/", "/te/updates/", "/te/tools/scheme-eligibility-checker/", "/te/tools/atal-pension-calculator/", "/te/tools/sukanya-samriddhi-calculator/"] + [f"/te/schemes/{k}/" for k in TE] + [f"/schemes/{s['slug']}/" for s in SCHEMES] + ["/tools/"] + [f"/tools/{t['slug']}/" for t in TOOLS] + ["/apps/", "/apps/gpat/", "/learn/", "/learn/daily/", "/learn/devops/", "/learn/devops/azure-data-pipeline/", "/learn/devops/ansible-fix-the-playbook/", "/learn/python/", "/learn/python/fix-the-code/", "/learn/python/guess-the-output/", "/learn/skills/", "/learn/skills/python/", "/learn/skills/azure-data-engineering/", "/learn/skills/data-engineering/", "/learn/skills/snowflake/", "/learn/skills/aws/", "/learn/skills/google-cloud/", "/learn/skills/git/", "/learn/skills/linux/", "/learn/skills/red-hat/", "/learn/skills/sql/", "/learn/skills/power-bi/", "/learn/skills/docker/", "/learn/skills/kubernetes/", "/learn/skills/ansible/", "/learn/skills/devops-ci-cd/", "/courses/azure-data-engineering/", "/games/"] + [f"/games/{x['slug']}/" for x in GAMES] + ["/about/", "/contact/", "/privacy-policy/", "/disclaimer/"]
