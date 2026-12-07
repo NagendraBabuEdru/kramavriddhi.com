@@ -213,7 +213,7 @@ Owner: "audit everything, assign an expert reviewer and suggest ideas". 6 read-o
 | 5. Discovery, sharing, habit | 27, 28, 14, 30, 31, 61, 62, 22, 34, 35 | Crawlable intro + skill links, skill pages (top-10 interview Qs, related skills, Try one question; no FAQ JSON-LD), Learn more links + "Facts checked" only where re-checked, share result text + progress card, challenge a friend, English Listen, welcome back, streak shield + 1/3/6 goal, mix review | ⬜ |
 | 6. Content expansion | 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 54, 55 | SQL + Linux gaps first; AWS (DynamoDB, S3 classes, SQS/SNS), BigQuery, CI/CD secrets, Docker/K8s debugging, RHEL 10 unit, glossary +30, interview sets de → git → pbi → dk → k8s → ops, ... (one skill per commit, reviewer per unit) | ⬜ |
 | 7. Bigger engine changes | 26, 29, 32, 36, 50, 51, 52, 58, 63 | Per-skill content files (after check.js), 2 role paths, Question of the Day, explain-it-back trial, read-the-error cards, arcade games, 2 laptop projects, CSP meta, offline per skill | ⬜ |
-| Waiting | 33, 53, 59, 60, 30 images | Owner answers D6–D9 below; Main for consent/privacy page and sitemap lastmod | ⏳ |
+| Waiting | 33, 53, 59, 30 images | Owner answers D6–D9 below; Main for consent/privacy page (item 60 sitemap lastmod ✅ done by Main 7 Dec) | ⏳ |
 
 How 6c fits: N2 = item 33 (owner decides, D6); N4 = items 35 + 36 (Sure/Not sure deferred); N6 = item 53 (owner); N7 = item 52 (start with 2 projects); N8 = items 19 + 62. False alarm: az.a.14.4 (Purview) is correct per Microsoft Learn.
 
@@ -285,6 +285,7 @@ Cleaned up 7 Dec 2026 (audit item 61): dropped the certificate-style badge (owne
 
 ## 10. Waiting on other sessions
 
+- ✅ **Item 60 done by Main 7 Dec 2026, checked live:** sitemap `lastmod` for all 24 Learn URLs now comes from each page's last git commit date (automatic; showed 2026-12-06).
 - ⏳ **Asked Main 7 Dec 2026 (audit items 59, 60):** (a) cookie-consent snippet with Google Consent Mode for the whole site incl. Learn, and a short "What Learn stores and sends" section on the privacy page (Learn keeps progress, notes, names only on the phone; Analytics gets ids, counters and true/false only; delete via Profile → My data); (b) sitemap `lastmod` for the 24 Learn URLs is still 2026-10-06. FYI: copied builds apps/gpat and games/rex-adventure lack the "not a government website" note themselves.
 
 - ✅ **Done by Main 15 Nov 2026 (commit b96165d), checked live:** menu "Learn" on every page, home + /apps/ cards → /learn/daily/, 8 sitemap URLs, Azure course links. Learn pages' own menu updated to match (`learn/_src/top.html`). Original request: add "Learn" to the main menu → /learn/; home page card → /learn/daily/; sitemap entries for all URLs in section 5; /apps/ listing; link from /courses/azure-data-engineering/ to /learn/.
