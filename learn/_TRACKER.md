@@ -4,7 +4,7 @@
 It is the single place that says what exists, what comes next, and in what order.
 Folders and files starting with `_` are not published, so this file stays private.
 
-Last updated: 24 Nov 2026 (Q2: de/snow/rh Intermediate, Telugu for all cards, UX expert)
+Last updated: 7 Dec 2026 (full audit by 6 experts + decision reviewer; the build plan is section 6e, read it first)
 
 ---
 
@@ -200,6 +200,23 @@ All 8 built and live (S5–S9). Not built yet (also UX r2-4: `defer` for memes/a
 - **Make Learn public.** Next focus: one public page per skill that Google can find, sharing, social posts (via the social sessions), and feedback.
 - N7 projects: laptop only. N8 Listen button: phone voice is fine.
 
+## 6e. Full audit, 7 Dec 2026: the build plan (do these batches in order)
+
+Owner: "audit everything, assign an expert reviewer and suggest ideas". 6 read-only experts (2 content, UX, engineering, product/learning science, site checker) + a decision reviewer; serious claims checked by hand. **Full report, decision table (63 items) and expert JSON: `learn/_review/audit-2026-12-07/REPORT.md`.** Item numbers below refer to that table. The GitHub repo is public: never write how the 2 security bugs work in commits or files until they are fixed.
+
+| Batch | Items | What | Status |
+|---|---|---|---|
+| 1. Safety + wrong cards | 1, 2, 7, 3, 4, 5 | 2 security bugs (backup restore trusts the file; unusual link values can kill the feed), friendly failure handling (reset only on a tap, with confirm + backup offer), 4 cards missing their table rows, lx.a.13.6 + lx.a.10.9, ~20 made-up wrong options (rh, dk, k8s) | ⬜ next |
+| 2. Safety net + honest wording | 56, 57, 6, 8, 9, 10, 11, 12, 13 | `learn/_src/check.js`, automatic `?v=` stamps, remove "28 of 28 ready / planned / new units arrive" text, RHEL 10 + OpenShift SCC wording, ingress-nginx card, aws.ip.14, az.b.06.6 (new card) + pbi/de/snow/aws wording, small nits (pandas, chmod 777, meme hyphens, HCL tag, utf-8 card), Synapse vs Fabric | ⬜ |
+| 3. Quick UX wins | 15, 16, 17, 18, 19, 20, 21, 23, 24 | Cards top-aligned, hub Start on the first screen, "Not sure? Start with Python", taps always answer (no touch auto-focus, hover only on hover devices), contrast/44 px/dark mode, screen-reader verdict, date '7 Dec 2026', top-bar labels, fewer buttons before answering, interview padding, old games link back | ⬜ |
+| 4. Speed | 25 | Lazy-load memes/arcade/glossary, no font preload on /learn/daily/, lighter SW precache | ⬜ |
+| 5. Discovery, sharing, habit | 27, 28, 14, 30, 31, 61, 62, 22, 34, 35 | Crawlable intro + skill links, skill pages (top-10 interview Qs, related skills, Try one question; no FAQ JSON-LD), Learn more links + "Facts checked" only where re-checked, share result text + progress card, challenge a friend, English Listen, welcome back, streak shield + 1/3/6 goal, mix review | ⬜ |
+| 6. Content expansion | 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 54, 55 | SQL + Linux gaps first; AWS (DynamoDB, S3 classes, SQS/SNS), BigQuery, CI/CD secrets, Docker/K8s debugging, RHEL 10 unit, glossary +30, interview sets de → git → pbi → dk → k8s → ops, ... (one skill per commit, reviewer per unit) | ⬜ |
+| 7. Bigger engine changes | 26, 29, 32, 36, 50, 51, 52, 58, 63 | Per-skill content files (after check.js), 2 role paths, Question of the Day, explain-it-back trial, read-the-error cards, arcade games, 2 laptop projects, CSP meta, offline per skill | ⬜ |
+| Waiting | 33, 53, 59, 60, 30 images | Owner answers D6–D9 below; Main for consent/privacy page and sitemap lastmod | ⏳ |
+
+How 6c fits: N2 = item 33 (owner decides, D6); N4 = items 35 + 36 (Sure/Not sure deferred); N6 = item 53 (owner); N7 = item 52 (start with 2 projects); N8 = items 19 + 62. False alarm: az.a.14.4 (Purview) is correct per Microsoft Learn.
+
 ## 7. Open decisions (need the owner's answer)
 
 | # | Question | Options | Recommendation |
@@ -209,19 +226,25 @@ All 8 built and live (S5–S9). Not built yet (also UX r2-4: `defer` for memes/a
 | D3 | Can users skip a unit they already know? | yes with a short test / no | ✅ **Decided and built (Phase 2):** "I know this" on a unit header; all checkpoints right skips the rest of the unit (skipped cards do not count toward the daily goal) |
 | D4 | How will users send their own tasks (Phase 9)? | Google Form / GitHub issue / own backend with login | Start with a Google Form; move to accounts only if many people contribute |
 | D5 | Accounts and login? | none (progress on the phone) / login | None for now; needed later for cross-device progress, likes and contributions |
+| D6 | (audit item 33) May Learn send an anonymous "card id + right/wrong" event to Google Analytics to find the hardest cards? No names or personal data. | yes / no | Yes, after the privacy note (item 59) |
+| D7 | (audit item 53 = N6) Next new skill: Excel + data analysis, or AI basics? | Excel first / AI first | Product expert: Excel first (huge audience, stable facts, leads into SQL → Power BI → Python), AI second |
+| D8 | Google Form for a per-card "Report a problem" link? | make a form / not now | Make one (card id goes in the link) |
+| D9 | (audit item 30) Per-skill share images for Instagram/WhatsApp? | yes / not now | Yes for the 3 promoted skills first |
 
 ## 8. Ideas parking lot (not scheduled yet)
 
-- Certificate-style badge when a level is finished (shareable image).
-- Weekly leaderboard among friends via a share code.
-- "Interview mode": only advanced checkpoint questions, timed.
+Cleaned up 7 Dec 2026 (audit item 61): dropped the certificate-style badge (owner rule: badge, never certificate) and the weekly leaderboard (needs a server, easy to cheat); "Interview mode" is done for 5 skills (more sets are audit item 45).
+- "My progress card" share image, labelled "self-check, not a certificate" (audit item 30).
+- Short-to-card deep links: each YouTube Short / Reel ends with a `#card=` link to try that card (with the social sessions).
 - Explainer reels as short animated cards (the scheme videos pipeline could make matching YouTube Shorts).
-- New mini games: SQL query builder, Linux terminal simulator, Git branch puzzle, Kubernetes YAML fixer.
+- New mini games: SQL query builder first (job value); Linux terminal simulator, Git branch puzzle, Kubernetes YAML fixer later (see audit item 51).
 
 ## 9. Change log (newest first)
 
 | Date | Change |
 |---|---|
+| 7 Dec 2026 | **Full audit** (owner: "audit everything, assign an expert reviewer and suggest ideas"): 6 read-only experts + decision reviewer → 63 items, build plan in **6e**, report in `learn/_review/audit-2026-12-07/`. Scores: content accuracy 9, interview answers 9, feedback 8, first 5 s 6, speed 5–6, security 4 (2 fixable bugs, details private until fixed), coverage for jobs 6. Checked by hand: the 2 security bugs, 4 cards without table rows, 2 wrong Linux cards, made-up wrong options, meme hyphens, the tap/focus cause; Purview card confirmed correct. All 77 internal links OK, no console errors, site check passed (155 pages). Parking lot cleaned (item 61). No live code changed |
+| 6 Dec 2026 | **Self-hosted fonts** (owner: "Yes, download fonts"): Bricolage Grotesque, Source Serif 4 (latin + latin-ext) and Noto Sans Telugu (telugu subset, Telugu mode only) in `learn/fonts/` with their OFL licences; `learn/common/fonts.css` + `fonts-te.css`; no Google Fonts requests from Learn pages; SW cache kv-learn-3, font files cache-first. Live commit 1f48bb6 |
 | 5 Dec 2026 | **Launch fixes (Main's 2 Dec plan, owner: 'Yes, launch fixes').** Speed: service worker registers only for returning learners or after the first answer (`KVLearn.enableOffline`), never precaches te.js or interview files (cache kv-learn-2), Noto Sans Telugu loads only in Telugu mode (daily head script). Shared `#card=` links add that card's skill and show the card first with 'Change skills'. First visit: no zero-stats row. Profile '🔒 My data': backup download, restore (with confirm showing the backup date), Delete my data (confirm; clears kv- keys, caches, service worker). 'Ask a doubt' → 'Ask a friend'. Friendly error banner + events js_error, first_card_seen, first_answer, shared_open. Hub text rewritten. rh.a.15.1: 'not made or endorsed by Red Hat'. UX quick check: 2 musts fixed. **Not done, waiting on owner answers:** Google Form for 'Report a problem' (card id), per-skill OG images for the 3 promoted skills, consent snippet, self-hosted fonts (needs a download OK) |
 | 5 Dec 2026 | **Owner: buddy is each learner's helper (own name, simple + meme messages) + Interview Prep.** UX expert designed all three. (1) **Rename**: pencil in Chiku's sheet, Edit in profile, one-time offer after the first goal; 1–12 letters/digits in any script (Telugu ok), cleaned, stored st.buddy.name (default Chiku/చికూ via tr). (2) **Meme messages**: max 1 a day from the learner's skills (not on the first study day), teaser bubble 'Show 😂' on a 5-right streak or 45 s after the goal → bottom meme card (Why it's true, Haha, share, turn off); obeys 'Memes in my feed'. (3) **Simple messages** (in-app only): 25-min eye break, late-night note, 4 feature tips once each, interview revisit nudge. (4) **Interview Prep** (N3, English only): `?interview=<py|sql|lx|az|aws>` own screen; 120 questions (24 per skill) written by 2 writers, reviewed (Azure/AWS 18 fixed incl. **Lambda max timeout is now 1,800 s**, Stream Analytics → Power BI retiring; Py/SQL/Linux 20 fixed; round 2 fixed 2) → `learn/daily/interview-<id>.js` built by `python learn/_src/iv_build.py`; think aloud (optional 60 s timer) → model answer + key-point checklist → Got it/Partly/Missed → spaced revisit (st.iv: 1/3/7/14 days); mock round (5 mixed, 90 s timer, pause); readiness in profile ('practice, not a test'); entries: Chiku's sheet, profile, end card after goal, skill pages. UX round 2: 2 musts fixed (Start and timer in the sticky bar) + shoulds. Chiku's new lines also in Telugu (fun, per 6d) |
 | 30 Nov 2026 | **Owner: English first + make Learn public (6d).** N5 done: public skill pages `learn/skills/` (hub + 15 pages) built by `python learn/_src/skill_pages.py` from tracks.js (title/description, How it works, 3 sample cards, full syllabus, Course JSON-LD, Start button → `/learn/daily/?skill=<id>` which adds that skill and opens the feed; event `skill_link`). Hub link on /learn/. Telugu-mode note for English-only units now says 'This unit is in English.' Sitemap entries requested from Main (Website & Schemes owns sitemap.xml). **Rerun skill_pages.py whenever cards change.** |
@@ -261,5 +284,7 @@ All 8 built and live (S5–S9). Not built yet (also UX r2-4: `defer` for memes/a
 | 12 Nov 2026 | Learn hub, Cloud & DevOps: Build the Data Pipeline, Fix the Playbook |
 
 ## 10. Waiting on other sessions
+
+- ⏳ **Asked Main 7 Dec 2026 (audit items 59, 60):** (a) cookie-consent snippet with Google Consent Mode for the whole site incl. Learn, and a short "What Learn stores and sends" section on the privacy page (Learn keeps progress, notes, names only on the phone; Analytics gets ids, counters and true/false only; delete via Profile → My data); (b) sitemap `lastmod` for the 24 Learn URLs is still 2026-10-06. FYI: copied builds apps/gpat and games/rex-adventure lack the "not a government website" note themselves.
 
 - ✅ **Done by Main 15 Nov 2026 (commit b96165d), checked live:** menu "Learn" on every page, home + /apps/ cards → /learn/daily/, 8 sitemap URLs, Azure course links. Learn pages' own menu updated to match (`learn/_src/top.html`). Original request: add "Learn" to the main menu → /learn/; home page card → /learn/daily/; sitemap entries for all URLs in section 5; /apps/ listing; link from /courses/azure-data-engineering/ to /learn/.

@@ -1,0 +1,299 @@
+{
+ "reviewer": "Senior web engineer (security, privacy, performance, offline, a11y in code, SEO, reliability, code health). Read-only.",
+ "scores": {
+  "security": 4,
+  "privacy": 6,
+  "performance": 5,
+  "offline_pwa": 7,
+  "accessibility_code": 7,
+  "seo": 6,
+  "reliability": 5,
+  "code_health": 5
+ },
+ "findings": [
+  {
+   "id": "EN-1",
+   "severity": "must-fix",
+   "area": "security",
+   "where": "learn/daily/app.js, learn/common/learn.js",
+   "problem": "Restoring a backup file trusts its contents too much; a specially made file could cause harm.",
+   "evidence": "Details kept out of this public repository until the fix ships (audit Batch 1).",
+   "fix": "Validate and clean all saved data on load and on restore; strict lookups for link values. Details kept out of this public repository until the fix ships (audit Batch 1).",
+   "effort": "M"
+  },
+  {
+   "id": "EN-2",
+   "severity": "must-fix",
+   "area": "security / reliability",
+   "where": "learn/daily/app.js, learn/common/learn.js",
+   "problem": "Some unusual link values can break the Learn feed on that phone until its data is cleared.",
+   "evidence": "Details kept out of this public repository until the fix ships (audit Batch 1).",
+   "fix": "Validate and clean all saved data on load and on restore; strict lookups for link values. Details kept out of this public repository until the fix ships (audit Batch 1).",
+   "effort": "S"
+  },
+  {
+   "id": "EN-3",
+   "severity": "should-fix",
+   "area": "security / reliability",
+   "where": "learn/daily/app.js, learn/common/learn.js",
+   "problem": "Backup restore is not validated and not all-or-nothing.",
+   "evidence": "Details kept out of this public repository until the fix ships (audit Batch 1).",
+   "fix": "Validate and clean all saved data on load and on restore; strict lookups for link values. Details kept out of this public repository until the fix ships (audit Batch 1).",
+   "effort": "M"
+  },
+  {
+   "id": "EN-4",
+   "severity": "should-fix",
+   "area": "security",
+   "where": "learn/daily/app.js, learn/common/learn.js",
+   "problem": "Some saved values from older games are shown without cleaning.",
+   "evidence": "Details kept out of this public repository until the fix ships (audit Batch 1).",
+   "fix": "Validate and clean all saved data on load and on restore; strict lookups for link values. Details kept out of this public repository until the fix ships (audit Batch 1).",
+   "effort": "S"
+  },
+  {
+   "id": "EN-5",
+   "severity": "should-fix",
+   "area": "security",
+   "where": "all Learn pages",
+   "problem": "No Content-Security-Policy; any missed escape = full script execution.",
+   "evidence": "No CSP meta anywhere in learn/.",
+   "fix": "meta CSP (self + googletagmanager + hashes of the 2 inline scripts; GA connect/img; object-src none; base-uri none). Defence in depth after EN-1; test carefully.",
+   "effort": "M"
+  },
+  {
+   "id": "EN-6",
+   "severity": "should-fix",
+   "area": "privacy",
+   "where": "gtag config on Learn pages; privacy-policy page (not ours)",
+   "problem": "GA runs with no consent choice; privacy policy has no Learn section.",
+   "evidence": "Events send only ids/counters/booleans (no names, notes, answers, free text) except js_error (first 80 chars of an error message) and track_select (chosen skills).",
+   "fix": "Consent Mode default denied when the shared snippet arrives; plain 'What Learn stores and sends' section (Main/Website session owns the privacy page).",
+   "effort": "M"
+  },
+  {
+   "id": "EN-7",
+   "severity": "should-fix",
+   "area": "performance",
+   "where": "tracks.js?v=16 loaded on /learn/daily/; app.js:38-48",
+   "problem": "Every visitor downloads + parses all 15 skills (211 KB gz; Telugu +229 KB) and indexes 1,941 cards at start.",
+   "evidence": "One skill = 33-90 KB raw JSON (6-12% of the file).",
+   "fix": "Build tracks-meta.js + tracks-<id>.js (+ te-<id>.js); load chosen skills only (+ skill of #card/?challenge, + skills with saved data); load on demand when a skill is added. Saves ~190 KB gz (EN) / ~400 KB (TE).",
+   "effort": "L"
+  },
+  {
+   "id": "EN-8",
+   "severity": "should-fix",
+   "area": "performance",
+   "where": "daily/index.html defer scripts; app.js 1139, 1182, 1379, 2303",
+   "problem": "memes/glossary/arcade (~56 KB gz) are defer scripts before app.js, delaying the first card, though only needed later; app already tolerates them missing.",
+   "evidence": "|| [] fallbacks.",
+   "fix": "kvLoadOnce() on first need or idle after the first answer; keep in SW precache.",
+   "effort": "M"
+  },
+  {
+   "id": "EN-9",
+   "severity": "should-fix",
+   "area": "performance",
+   "where": "font preload in top.html (all 24 pages)",
+   "problem": "131 KB Bricolage font preloaded on every page, competing with the app JS on 3G; cards mostly use system-ui.",
+   "evidence": "preload tag present.",
+   "fix": "Remove the preload (font-display: swap already set); optionally subset Bricolage.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-10",
+   "severity": "should-fix",
+   "area": "offline / code health",
+   "where": "sw.js cache-first for ?v=; hand-bumped versions in many places (IV_V=1 for 5 interview files)",
+   "problem": "If a file is edited without bumping ?v=, every learner with the service worker keeps the old file forever.",
+   "evidence": "sw.js versioned branch returns the cache hit without revalidating.",
+   "fix": "stamp.py: version = content hash, rewritten automatically by the build; check.js fails if content changed without a new version.",
+   "effort": "M"
+  },
+  {
+   "id": "EN-11",
+   "severity": "should-fix",
+   "area": "reliability",
+   "where": "learn.js:7-14, 56-66",
+   "problem": "Blocked/full storage fails silently; banner promises 'Your progress is safe'.",
+   "evidence": "K.save swallows errors.",
+   "fix": "K.save returns false; one-time message 'Your browser is not saving progress (private mode or full storage)'; banner wording honest.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-12",
+   "severity": "should-fix",
+   "area": "reliability",
+   "where": "app.js:6, 40; learn.js error handler",
+   "problem": "If tracks.js fails to load, app throws at T.tracks; only generic banner; no unhandledrejection handler; no recovery from a crash loop.",
+   "evidence": "No check on window.KV_TRACKS.",
+   "fix": "Friendly 'Lessons could not load. Reload.' message; after 2 crashes offer 'Reset my Learn data' (confirm); handle unhandledrejection.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-13",
+   "severity": "should-fix",
+   "area": "accessibility",
+   "where": "learn.css:503, 505",
+   "problem": "White text on Git (#F14E32, 3.57:1) and Linux (#E95420, 3.65:1) card headers is below 4.5:1.",
+   "evidence": "Computed ratios; others pass.",
+   "fix": "Darken to ~#D63B1F / #C2410C or use dark text.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-14",
+   "severity": "nice",
+   "area": "accessibility / UX",
+   "where": "learn.css:256, 416, 535 hover rules",
+   "problem": "Hover styles not limited to hover-capable devices; on Android a touch that becomes a scroll can leave :hover stuck (Python --cbtn border is the same yellow the coordinator saw) — most likely cause of observation 6 together with UX-4.",
+   "evidence": "No @media (hover: hover) in learn.css; answer handler is a plain click.",
+   "fix": "Wrap hover rules in @media (hover: hover) and (pointer: fine); use :active for touch.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-15",
+   "severity": "should-fix",
+   "area": "SEO",
+   "where": "learn/daily/index.html; learn/index.html",
+   "problem": "Main product page has no h1, no crawlable text, no links to the 15 skill pages (JS-only); hub has no JSON-LD.",
+   "evidence": "grep -c '<h1' daily/index.html = 0.",
+   "fix": "Static h1 + two sentences + 15 skill links inside #feed (replaced by JS); WebSite JSON-LD on the hub.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-16",
+   "severity": "nice",
+   "area": "SEO",
+   "where": "learn/skills/*; sitemap.xml (not ours)",
+   "problem": "No related-skill links on skill pages; sitemap lastmod for Learn URLs is 2026-10-06 (stale).",
+   "evidence": "grep.",
+   "fix": "'Related skills' in skill_pages.py; ask Website & Schemes to refresh lastmod.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-17",
+   "severity": "should-fix",
+   "area": "code health",
+   "where": "whole learn/",
+   "problem": "No automated checks; rules and manual steps rely on memory.",
+   "evidence": "Agent's own read-only node check today: 1,941 cards, 0 duplicate ids, 0 missing Telugu, all choice answers valid.",
+   "fix": "learn/_src/check.js (~80 lines, no packages): ids, answers, bug indexes, Telugu coverage, ?v= files exist, internal links, SW cache name.",
+   "effort": "M"
+  },
+  {
+   "id": "EN-18",
+   "severity": "nice",
+   "area": "code health",
+   "where": "app.js (2,736 lines, one closure); merge_cards.js/replace_cards.js",
+   "problem": "Big single closure makes changes risky; learn.css version hard-coded in two scripts.",
+   "evidence": "wc -l. NOTE (coordinator): merge_cards.js and replace_cards.js are still the documented tools in _TRACKER.md rule 8 — keep them.",
+   "fix": "After splitting, move interview/challenges/profile into lazy files; one shared CSS version constant.",
+   "effort": "L"
+  },
+  {
+   "id": "EN-19",
+   "severity": "nice",
+   "area": "offline",
+   "where": "sw.js install",
+   "problem": "First answer triggers ~450 KB gz background precache (incl. old game pages); c.add may copy a stale HTTP-cached file.",
+   "evidence": "PAGES has 8 pages; c.add(u) without cache: 'reload'.",
+   "fix": "Precache only /learn/daily/ + assets; use cache: 'reload'.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-20",
+   "severity": "nice",
+   "area": "offline",
+   "where": "sw.js navigate handler",
+   "problem": "Runtime caches any ok /learn/ page without limit; no 'new version' notice.",
+   "evidence": "Low risk today.",
+   "fix": "Optional whitelist.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-21",
+   "severity": "nice",
+   "area": "accessibility",
+   "where": "app.js:1603 pill",
+   "problem": "Mostly good (role=status feedback, dialogs with Escape + Tab trap, reduced motion for the parrot). Gap: the pill has role=status and announces after every answer (double announcement).",
+   "evidence": "Pill role=status with changing aria-label.",
+   "fix": "Remove role=status from the pill.",
+   "effort": "S"
+  },
+  {
+   "id": "EN-22",
+   "severity": "nice",
+   "area": "security",
+   "where": "app.js:2661-2665 dataBackup",
+   "problem": "Backup has no schema version.",
+   "evidence": "{app, saved, data}.",
+   "fix": "Add v:1 + build number.",
+   "effort": "S"
+  }
+ ],
+ "ideas": [
+  {
+   "id": "EN-I1",
+   "title": "Per-skill content files",
+   "how": "tracks-meta.js + tracks-<id>.js + te-<id>.js generated by one script; ids unchanged.",
+   "effort": "L",
+   "impact": "high"
+  },
+  {
+   "id": "EN-I2",
+   "title": "Lazy-load memes, arcade, glossary",
+   "how": "kvLoadOnce(src) on first need / idle.",
+   "effort": "M",
+   "impact": "medium"
+  },
+  {
+   "id": "EN-I3",
+   "title": "One-command safety check (check.js)",
+   "how": "node learn/_src/check.js before every publish.",
+   "effort": "M",
+   "impact": "high"
+  },
+  {
+   "id": "EN-I4",
+   "title": "Automatic version stamps",
+   "how": "stamp.py content hashes -> ?v= and SW cache name.",
+   "effort": "M",
+   "impact": "high"
+  },
+  {
+   "id": "EN-I5",
+   "title": "State normaliser + 'Reset and recover'",
+   "how": "normaliseState on load/restore; reset button after repeated errors; backup version field.",
+   "effort": "M",
+   "impact": "high"
+  },
+  {
+   "id": "EN-I6",
+   "title": "Consent + privacy section for Learn",
+   "how": "Consent Mode defaults with the shared snippet; plain-English section (privacy page owned by another session).",
+   "effort": "M",
+   "impact": "medium"
+  },
+  {
+   "id": "EN-I7",
+   "title": "Crawlable intro + skill links on /learn/daily/",
+   "how": "Static h1/links replaced by JS; JSON-LD on hub; related skills.",
+   "effort": "S",
+   "impact": "medium"
+  },
+  {
+   "id": "EN-I8",
+   "title": "Download a skill for offline",
+   "how": "After per-skill files: cache chosen skills on Wi-Fi, size shown.",
+   "effort": "M",
+   "impact": "medium"
+  }
+ ],
+ "top3": [
+  "EN-1",
+  "EN-2",
+  "EN-7"
+ ],
+ "note": "EN-1 to EN-4 are summarised only (public repo). Full details are with the Learn by Playing session."
+}
