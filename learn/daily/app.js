@@ -4,6 +4,17 @@
 function kvLearnMain() {
   'use strict';
   var K = window.KVLearn, T = window.KV_TRACKS;
+  /* a lesson file did not arrive (bad network): say so plainly instead of a blank page (audit 7 Dec 2026, item 7) */
+  if (!K || !T || !T.tracks || !T.tracks.length) {
+    var f0 = document.getElementById('feed');
+    if (f0) {
+      f0.innerHTML = '<section class="dcard loadfail"><div class="dinner post"><h2 class="uh-title">Lessons could not load</h2><p>Check your internet, then tap Reload. Your saved progress is safe.</p>' +
+        '<div class="introbtns"><button type="button" class="btn go" data-reload>Reload</button></div></div></section>';
+      f0.querySelector('[data-reload]').addEventListener('click', function () { location.reload(); });
+    }
+    if (K) K.track('load_fail', {});
+    return;
+  }
   var STORE = 'kv-learn-feed', OLD_STORE = 'kv-learn-daily';
   /* ---------- language (Phase 8): English or Telugu; Telugu text comes from te.js */
   var LANG = (K.load(STORE, {}) || {}).lang === 'te' && window.KV_TE ? 'te' : 'en', UI = LANG === 'te' ? (window.KV_TE.ui || {}) : {};
@@ -40,7 +51,7 @@ function kvLearnMain() {
   var today = dayNo(new Date());
 
   /* ---------- index the content */
-  var TR = {}, UNIT = {}, CARD = {};
+  var TR = Object.create(null), UNIT = Object.create(null), CARD = Object.create(null);   /* no inherited names: a link value like "constructor" finds nothing */
   T.tracks.forEach(function (t) {
     TR[t.id] = t;
     t.units.forEach(function (u) {
@@ -54,6 +65,71 @@ function kvLearnMain() {
     });
   });
 
+  /* ---------- saved progress is checked before use, and so is a backup file before restore (audit 7 Dec 2026, items 1-2):
+     plain data only, numbers that are numbers, short strings, known skills. Free text (notes, names) is escaped where it is shown */
+  function cleanState(s) {
+    var N = K.num, BIG = 9e15, SKIP = /^(__proto__|constructor|prototype)$/;
+    function walk(v, d, k) {
+      if (typeof v === 'number') return isFinite(v) ? v : 0;
+      if (typeof v === 'string') { v = v.slice(0, 2000); return k === 't' || k === 'name' ? v : v.replace(/[<>"'`&\\]/g, ''); }
+      if (typeof v === 'boolean' || v === null) return v;
+      if (typeof v !== 'object' || d > 6) return null;
+      if (Array.isArray(v)) return v.slice(0, 2000).map(function (x) { return walk(x, d + 1, ''); });
+      var o = {};
+      Object.keys(v).slice(0, 20000).forEach(function (key) { if (key.length <= 80 && !SKIP.test(key)) o[key] = walk(v[key], d + 1, key); });
+      return o;
+    }
+    function obj(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+    function each(o, f) { o = obj(o); Object.keys(o).forEach(function (k) { var v = f(o[k], k); if (v === undefined) delete o[k]; else o[k] = v; }); return o; }
+    function nums(o, keys, max) { keys.forEach(function (k) { if (o[k] !== undefined) o[k] = N(o[k], 0, max || BIG); }); return o; }
+    function ids(a) { return (Array.isArray(a) ? a : []).filter(function (x) { return typeof x === 'string'; }).slice(0, 200); }
+    s = obj(walk(s, 0, ''));
+    s.tracks = ids(s.tracks).filter(function (id, i, a) { return TR[id] && a.indexOf(id) === i; });
+    s.streak = nums(obj(s.streak), ['n', 'last']); s.streak.n = s.streak.n || 0; s.streak.last = s.streak.last || 0;
+    nums(s, ['best', 'mastered', 'firstSeen', 'firstAns', 'drillDay']);
+    if (typeof s.cr !== 'number') delete s.cr; else s.cr = N(s.cr, 0, BIG);                 /* missing credits are worked out again below */
+    s.done = each(s.done, function (v) { if (!v) return undefined; v = obj(v); v.ok = v.ok === undefined ? true : !!v.ok; return nums(v, ['d', 'tries']); });
+    s.days = each(s.days, function (v, k) { return /^\d{1,7}$/.test(k) ? N(v, 0, 100000) : undefined; });
+    s.review = each(s.review, function (v) { v = obj(v); return { due: N(v.due, 0, BIG), step: N(v.step, 0, 2) }; });
+    s.notes = each(s.notes, function (v) { v = obj(v); var t = typeof v.t === 'string' ? v.t.slice(0, 600) : ''; return t ? { t: t, d: N(v.d, 0, BIG) } : undefined; });
+    s.revealed = each(s.revealed, function (v) { return { d: N(obj(v).d, 0, BIG) }; });
+    ['likes', 'saved', 'laughs'].forEach(function (k) { if (s[k] !== undefined) s[k] = each(s[k], function (v) { return v ? 1 : undefined; }); });
+    ['drill', 'cleaned', 'cleanSkip'].forEach(function (k) { if (s[k] !== undefined) s[k] = each(s[k], function (v) { return N(v, 0, BIG); }); });
+    if (s.gb !== undefined) s.gb = each(s.gb, function (v) { return nums(obj(v), ['p', 'l', 's']); });
+    if (s.plumb !== undefined) s.plumb = each(s.plumb, function (v) { v = obj(v); v.s = (Array.isArray(v.s) ? v.s : []).slice(0, 50).map(function (x) { return N(x, 0, 3); }); return v; });
+    if (s.chal !== undefined) s.chal = each(s.chal, function (v) {
+      v = nums(obj(v), ['tries'], 99);
+      ['best', 'last'].forEach(function (f) {
+        if (!v[f] || typeof v[f] !== 'object' || Array.isArray(v[f])) { delete v[f]; return; }
+        var b = nums(v[f], ['s'], 10); nums(b, ['ms', 'd', 't']); b.s = b.s || 0; b.ms = b.ms || 0; b.d = b.d || 0; b.t = b.t || 0;
+        if (b.name !== undefined) b.name = String(b.name).slice(0, 40);
+        if (b.wrong !== undefined) b.wrong = ids(b.wrong);
+      });
+      if (v.run) { var r = obj(v.run); v.run = Array.isArray(r.ids) && Array.isArray(r.wrong) ? { ids: ids(r.ids), i: N(r.i, 0, 99), right: N(r.right, 0, 10), ms: N(r.ms, 0, BIG), t: N(r.t, 0, 99), wrong: ids(r.wrong) } : null; }
+      if (v.cr !== undefined) v.cr = obj(v.cr);
+      return v;
+    });
+    if (s.iv !== undefined) {
+      s.iv = nums(obj(s.iv), ['sessions', 'mocks', 'day']);
+      s.iv.q = each(s.iv.q, function (v) { v = nums(obj(v), ['n', 'd', 'due']); v.r = N(v.r, 0, 2); v.box = N(v.box, 0, 3); return v; });
+    }
+    if (s.buddy !== undefined) {
+      var b = s.buddy = obj(s.buddy);
+      b.mode = /^(on|quiet|off)$/.test(b.mode) ? b.mode : 'on';
+      if (b.name !== undefined) b.name = String(b.name).slice(0, 24);
+      if (b.seen !== undefined) b.seen = obj(b.seen);
+      if (b.badges !== undefined && b.badges !== null) b.badges = ids(b.badges);
+      if (b.day !== undefined) b.day = nums(obj(b.day), ['d', 'n', 'tips', 'quiet']);
+      if (b.chRem !== undefined) b.chRem = nums(obj(b.chRem), ['d', 'n']);
+      nums(b, ['memeDay', 'lastVisit']);
+    }
+    if (typeof s.name === 'string') s.name = s.name.slice(0, 40); else delete s.name;
+    if (!/^\d\d:\d\d$/.test(s.remTime)) delete s.remTime;
+    if (s.lang !== 'te' && s.lang !== 'en') delete s.lang;
+    if (s.memeSeen !== undefined) s.memeSeen = ids(s.memeSeen).slice(-40);
+    return s;
+  }
+
   /* ---------- saved progress (on this phone only) */
   var st = K.load(STORE, null);
   if (!st || typeof st !== 'object' || !st.done) {
@@ -64,6 +140,7 @@ function kvLearnMain() {
       st.best = old.best || 0;
     }
   }
+  st = cleanState(st);
   ['done', 'likes', 'saved', 'days', 'review', 'notes'].forEach(function (k) { st[k] = st[k] || {}; });
   st.tracks = (st.tracks || []).filter(function (id) { return TR[id]; });
   st.mastered = st.mastered || 0;
@@ -351,7 +428,7 @@ function kvLearnMain() {
       after = cardHtml(g.card, 'play');
     } else {
       var fs = fullPool(); g.game = fs[Math.floor(Math.random() * fs.length)];
-      var pr = K.load(g.game.key, null), stars = pr && pr.stars ? pr.stars.reduce(function (a, b) { return a + (b || 0); }, 0) : 0;
+      var pr = K.load(g.game.key, null), stars = pr && Array.isArray(pr.stars) ? pr.stars.slice(0, 5).reduce(function (a, b) { return a + K.num(b, 0, 3); }, 0) : 0;
       body = '<h2 class="dq">' + K.esc(g.game.name) + '</h2><p class="gbsub">' + K.esc(tr(g.game.blurb)) + '</p>' +
         '<p class="gbsub">' + (stars ? K.stars(1, 1) + ' ' + tr('Your stars: {n} of 15. Go for more!', { n: stars }) : tr('5 levels, up to 15 stars.')) + '</p>' +
         '<a class="btn go" href="' + g.game.href + '?from=feed" data-gbopen>' + tr('Play now') + '</a>';
@@ -2659,49 +2736,63 @@ function kvLearnMain() {
 
   /* ---------- my data: backup, restore, delete (launch plan 2 Dec 2026) */
   function dataBackup() {
-    var dump = { app: 'kramavriddhi-learn', saved: new Date().toISOString().slice(0, 10), data: {} };
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^kv-/.test(k)) dump.data[k] = localStorage.getItem(k); } } catch (e) {}
-    var blob = new Blob([JSON.stringify(dump)], { type: 'application/json' }), a = document.createElement('a');
-    a.href = URL_.createObjectURL(blob); a.download = 'kramavriddhi-learn-backup-' + dump.saved + '.json';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL_.revokeObjectURL(a.href); }, 2000);
-    var m = document.querySelector('.pfdatamsg'); if (m) m.textContent = tr('Backup downloaded. Keep the file safe.');
-    K.track('data_backup', {});
+    var n = K.backup('profile'), m = document.querySelector('.pfdatamsg');
+    if (m) m.textContent = n ? tr('Backup downloaded. Keep the file safe.') : tr('Nothing to back up was found on this phone.');
+  }
+  /* a backup file is checked like saved progress: only Learn's own keys, each in the shape Learn writes (audit 7 Dec 2026, item 1) */
+  var GAME_KEYS = ['kv-learn-pipeline', 'kv-learn-playbook', 'kv-learn-py-fix', 'kv-learn-py-output'];
+  function readBackup(text) {
+    if (typeof text !== 'string' || text.length > 3000000) return null;
+    var d = JSON.parse(text), out = {};
+    if (!d || typeof d !== 'object' || d.app !== 'kramavriddhi-learn' || !d.data || typeof d.data !== 'object' || typeof d.data[STORE] !== 'string') return null;
+    var fs = JSON.parse(d.data[STORE]);
+    if (!fs || typeof fs !== 'object' || Array.isArray(fs) || !fs.done || typeof fs.done !== 'object') return null;
+    out[STORE] = JSON.stringify(cleanState(fs));
+    GAME_KEYS.forEach(function (k) {
+      if (typeof d.data[k] !== 'string') return;
+      try { var g = JSON.parse(d.data[k]); if (g && Array.isArray(g.stars)) out[k] = JSON.stringify({ stars: g.stars.slice(0, 5).map(function (n) { return K.num(n, 0, 3); }) }); } catch (e) {}
+    });
+    if (d.data['kv-sw'] === '1') out['kv-sw'] = '1';
+    return { saved: String(d.saved || '').replace(/[^0-9-]/g, '').slice(0, 10), data: out };
   }
   var pendingRestore = null;
   function dataRestore(file) {
     var m = document.querySelector('.pfdatamsg'), rd = new FileReader();
     rd.onload = function () {
-      try {
-        var d = JSON.parse(rd.result);
-        if (!d || d.app !== 'kramavriddhi-learn' || !d.data || !d.data['kv-learn-feed']) throw new Error('bad');
-        var feedState = JSON.parse(d.data['kv-learn-feed']); if (!feedState || typeof feedState !== 'object' || !feedState.done) throw new Error('bad');
-        pendingRestore = d;
-        var box = document.querySelector('.pfresask');
-        box.querySelector('.pfresq').textContent = tr('Replace the progress on this phone with the backup from {date}?', { date: String(d.saved || '').slice(0, 10) });
-        box.hidden = false; box.querySelector('[data-resno]').focus();
-        if (m) m.textContent = '';
-      } catch (e) { if (m) m.textContent = tr('That file is not a Kramavriddhi Learn backup.'); }
+      var d = null; try { d = readBackup(rd.result); } catch (e) {}
+      if (!d) { if (m) m.textContent = tr('That file is not a Kramavriddhi Learn backup.'); return; }
+      pendingRestore = d;
+      var box = document.querySelector('.pfresask');
+      box.querySelector('.pfresq').textContent = tr('Replace the progress on this phone with the backup from {date}?', { date: d.saved });
+      box.hidden = false; box.querySelector('[data-resno]').focus();
+      if (m) m.textContent = '';
     };
+    if (file.size > 3000000) { if (m) m.textContent = tr('That file is not a Kramavriddhi Learn backup.'); return; }
     rd.readAsText(file);
   }
+  /* all or nothing: if the phone cannot store the backup, the old progress is put back */
   function applyRestore() {
     var d = pendingRestore, m = document.querySelector('.pfdatamsg'); if (!d) return;
-    Object.keys(d.data).forEach(function (k) { if (/^kv-/.test(k) && typeof d.data[k] === 'string') localStorage.setItem(k, d.data[k]); });
-    K.track('data_restore', {});
+    var keys = Object.keys(d.data), before = {};
+    try {
+      keys.forEach(function (k) { before[k] = localStorage.getItem(k); });
+      keys.forEach(function (k) { localStorage.setItem(k, d.data[k]); });
+    } catch (e) {
+      try { keys.forEach(function (k) { if (before[k] === null || before[k] === undefined) localStorage.removeItem(k); else localStorage.setItem(k, before[k]); }); } catch (x) {}
+      pendingRestore = null; document.querySelector('.pfresask').hidden = true;
+      if (m) m.textContent = tr('Could not restore. This phone’s storage is full or blocked. Your progress here is unchanged.');
+      K.track('data_restore_fail', {});
+      return;
+    }
+    K.freeze(); K.track('data_restore', {});
     document.querySelectorAll('[data-resyes], [data-resno]').forEach(function (b) { b.disabled = true; });
     if (m) m.textContent = tr('Backup restored. Reloading…');
     setTimeout(function () { location.href = location.pathname; }, 600);
   }
   function dataDelete() {
-    try { var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^kv-/.test(k)) ks.push(k); } ks.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
-    try { sessionStorage.clear(); } catch (e) {}
     document.querySelectorAll('[data-delyes], [data-delno]').forEach(function (b) { b.disabled = true; });
     var m = document.querySelector('.pfdatamsg'); if (m) m.textContent = tr('All your data was deleted. Starting fresh…');
-    var done = function () { setTimeout(function () { location.href = location.pathname; }, 700); };
-    var jobs = [];
-    if (window.caches) jobs.push(caches.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return /^kv-learn-/.test(k); }).map(function (k) { return caches.delete(k); })); }));
-    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-    Promise.all(jobs).then(done, done);
+    K.wipe(function () { setTimeout(function () { location.href = location.pathname; }, 700); });
   }
   feed.addEventListener('change', function (e) { var f = e.target.closest('[data-restore]'); if (f && f.files && f.files[0]) { dataRestore(f.files[0]); f.value = ''; } });
 
@@ -2724,13 +2815,15 @@ function kvLearnMain() {
   else if (/[?&]challenge=/.test(location.search)) renderChallenge();
   else if (/[?&]interview=/.test(location.search)) renderInterview();
   else renderFeed();
+  K.ready = true;          /* the feed started: the error help only offers "Fix Learn" after this if errors repeat */
 }
 /* load Telugu text first when the learner picked Telugu (Phase 8) */
 (function () {
+  if (!window.KVLearn) return kvLearnMain();          /* shows "Lessons could not load" */
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=30';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=31';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

@@ -74,6 +74,7 @@
 
   var progress = K.load(STORE, null);
   if (!progress || !Array.isArray(progress.stars)) progress = { stars: [0, 0, 0, 0, 0] };
+  progress.stars = progress.stars.slice(0, 5).map(function (n) { return K.num(n, 0, 3); });   /* saved stars are numbers 0-3 (audit 7 Dec 2026) */
 
   var lv = 0, lvl, placed, trayOrder, locked, selected = null, mistakes = 0, solved = false, started = false;
 

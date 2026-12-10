@@ -1422,3 +1422,23 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .kverr { bottom: calc(12px + env(safe-area-inset-bottom)); }
 .kverr .kverrx { min-width: 44px; padding: 6px; background: transparent; color: #fff; }
 .sharedhead .shpick { min-height: 44px; margin-top: 4px; }
+
+/* ===== Batch 1 (audit 7 Dec 2026): message bar with "Fix Learn" help, lessons-could-not-load card ===== */
+.kverr { flex-wrap: wrap; justify-content: flex-start; padding-right: 54px; max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+.kverr button:not(.kverrx) { min-width: 64px; }
+.kverr .kverrt { flex: 1 1 8em; }
+.kverr.big .kverrt { flex-basis: 100%; }
+.kverr .kverrx { position: absolute; top: 4px; right: 4px; }
+.kverr .kverrfix { flex: 1 1 100%; font-weight: 500; }
+.kverr .kverrfix p { margin: 6px 0 0; }
+.kverr .kverrfix button { margin-right: 6px; }
+.kverr .kverrfix > p > button:first-child { display: block; margin: 0 0 4px; }
+.kverr .kverrask { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #3A4651; }
+.kverr .kverrask > p:last-child { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.kverr .kverrask button { margin: 0; }
+.kverr [data-fno] { font-weight: 700; }
+.kverr [data-fyes] { background: transparent; color: #FFB4B4; border: 2px solid #FFB4B4; }
+.kverr .kverrnob { color: #FFD43B; font-weight: 700; }
+.kverr .kverrmsg { min-height: 1.2em; font-weight: 700; }
+.kverr button:focus-visible { outline: 3px solid #FFD43B; outline-offset: 2px; }
+.loadfail { text-align: center; }
