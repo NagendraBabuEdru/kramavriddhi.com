@@ -4849,15 +4849,15 @@ write("games/index.html",
 UPDATES = [
     dict(kind="news", date="23 Nov 2026",
          title="Telangana: one crore Indiramma sarees for women, distribution under way",
-         text="News reports say distribution of one crore sarees began on 19 November: villages first (reported to run until 9 December), then towns and cities in a second phase planned for 1 to 8 March. Collect yours from your ward or village distribution point; it is free, so never pay anyone. Details are from news reports, not an official notice.",
+         text="News reports say distribution of one crore sarees began on 19 November. The village phase was reported to run until 9 December; towns and cities get theirs in a second phase planned for 1 to 8 March. Collect yours from your ward or village distribution point; it is free, so never pay anyone. Details are from news reports, not an official notice.",
          link="/schemes/telangana/"),
-    dict(kind="news", date="23 Nov 2026",
+    dict(kind="news", date="14 Dec 2026",
          title="Telangana: ₹5 lakh family life insurance launched on 19 November",
-         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (reported age 18 to 59), with the premium paid by the government. Reports say you need Aadhaar, ration card and mobile number, one application per ration card, and ration card e-KYC done at your ration shop. Reports differ on enrolment dates (door-to-door 20 to 30 November in one, month-long camps at gram panchayats and urban wards in another; some say special camps run until 18 December), so wait for the official notice from your Gram Panchayat or Tahsildar. Applying is free: never pay anyone. We have not found the official order, so details may change.",
+         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (age 18 to 59, checked against the date of birth on Aadhaar), with the premium paid by the government. A 21 November report says the Planning Department issued enrolment guidelines: month-long camps at gram panchayats and urban wards, one application per ration card, and you need Aadhaar, ration card and mobile number; you can name more than one nominee. Reports say registration runs until 18 December, so if your family is eligible, go to your camp before then and confirm the last date at your Gram Panchayat or ward office. Applying is free: never pay anyone. We have not found the official order, so details may change.",
          link="/schemes/telangana/"),
-    dict(kind="news", date="7 Dec 2026",
+    dict(kind="news", date="14 Dec 2026",
          title="Rythu Bharosa Yasangi 2026-27: no release date yet",
-         text="Some news sites said the money may come on 7 December, but the government has not confirmed any date. As of 7 December the Telangana government has not announced when the ₹6,000 per acre Yasangi (Rabi) instalment will be paid. No announcement was made at the Chief Minister's farmers' meeting on 9 November, and opposition leaders were still asking for the release on 27 November (news reports).",
+         text="Some news sites said the money may come on 7 December, but the government has not confirmed any date. As of 14 December the Telangana government has not announced when the ₹6,000 per acre Yasangi (Rabi) instalment will be paid. No announcement was made at the Chief Minister's farmers' meeting on 9 November, and opposition leaders were still asking for the release on 27 November (news reports).",
          link="/schemes/ts-rythu-bharosa/"),
     dict(kind="news", date="30 Oct 2026",
          title="PM-KISAN 24th instalment paid on 30 October",
@@ -4867,9 +4867,9 @@ UPDATES = [
          title="Annadata Sukhibhava 2nd instalment paid on 30 October",
          text="News reports say ₹7,000 per family (₹5,000 state + ₹2,000 PM-KISAN) was credited to about 46.86 lakh farmer families. About 17,828 farmers did not get it because of technical problems; ask at your Rythu Seva Kendram.",
          link="/schemes/ap-annadata-sukhibhava/"),
-    dict(kind="expected", date="7 Dec 2026",
+    dict(kind="expected", date="14 Dec 2026",
          title="Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed",
-         text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara but is not officially confirmed as paid by 7 December.",
+         text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara but is not officially confirmed as paid by 14 December.",
          link="/schemes/ap-thalliki-vandanam/"),
     dict(kind="deadline", date="15 Oct 2026", until="2026-12-31",
          title="AP crop insurance for Rabi: enrol by 15 December (paddy 31 December)",
@@ -4924,7 +4924,7 @@ UPDATES = [
          text="Final-year UG and PG students aged 18–25 can apply with an NOC from their college. Interns get at least ₹9,000 a month.",
          link="/schemes/pm-internship-scheme/"),
 ]
-UPDATES_CHECKED = "7 December 2026"  # change when you re-check the list
+UPDATES_CHECKED = "14 December 2026"  # change when you re-check the list
 KIND_LABEL = {"deadline": "Deadline", "expected": "Expected", "news": "News", "rate": "Rate"}
 
 def update_item(u):
@@ -4974,17 +4974,17 @@ with open(os.path.join(os.path.dirname(__file__), "home_updates.html"), "w", enc
 # ---- Telugu updates page (added 18 Oct 2026). Every item in UPDATES needs a Telugu entry here (keyed by the English title).
 TE_UPDATES = {
     "Telangana: one crore Indiramma sarees for women, distribution under way": ("తెలంగాణ: మహిళలకు కోటి ఇందిరమ్మ చీరలు, పంపిణీ జరుగుతోంది",
-        "వార్తల ప్రకారం కోటి చీరల పంపిణీ 19 నవంబర్‌న మొదలైంది: ముందు గ్రామాల్లో (9 డిసెంబర్ వరకు అని వార్తలు), తర్వాత పట్టణాలు, నగరాల్లో రెండో దశ మార్చి 1–8న. మీ వార్డు లేదా గ్రామ పంపిణీ కేంద్రంలో తీసుకోండి; ఉచితం, ఎవరికీ డబ్బు ఇవ్వకండి. వివరాలు వార్తల నుంచి, అధికారిక ప్రకటన కాదు."),
+        "వార్తల ప్రకారం కోటి చీరల పంపిణీ 19 నవంబర్‌న మొదలైంది: గ్రామాల దశ 9 డిసెంబర్ వరకు అని వార్తలు; పట్టణాలు, నగరాల్లో రెండో దశ మార్చి 1–8న. మీ వార్డు లేదా గ్రామ పంపిణీ కేంద్రంలో తీసుకోండి; ఉచితం, ఎవరికీ డబ్బు ఇవ్వకండి. వివరాలు వార్తల నుంచి, అధికారిక ప్రకటన కాదు."),
     "Telangana: ₹5 lakh family life insurance launched on 19 November": ("తెలంగాణ: కుటుంబానికి ₹5 లక్షల జీవిత బీమా 19 నవంబర్‌న ప్రారంభం",
-        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59 అని వార్తలు) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలని, రేషన్ కార్డుకు ఒక్క దరఖాస్తే అని, రేషన్ షాపులో రేషన్ కార్డు ఈ-కేవైసీ పూర్తి చేయాలని వార్తలు చెబుతున్నాయి. నమోదు తేదీలపై వార్తల్లో తేడాలున్నాయి (ఒక వార్తలో 20–30 నవంబర్ ఇంటింటికీ, మరొకదానిలో గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు; ప్రత్యేక శిబిరాలు 18 డిసెంబర్ వరకు అని కొన్ని వార్తలు), కాబట్టి మీ గ్రామ పంచాయతీ లేదా తహశీల్దార్ నుంచి అధికారిక ప్రకటన కోసం చూడండి. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
+        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59, ఆధార్‌లోని పుట్టిన తేదీ ప్రకారం) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ప్రణాళికా శాఖ నమోదు మార్గదర్శకాలు ఇచ్చిందని 21 నవంబర్ వార్త చెబుతోంది: గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు, రేషన్ కార్డుకు ఒక్క దరఖాస్తే, ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలి; ఒకరికంటే ఎక్కువ నామినీలను పెట్టవచ్చు. నమోదు 18 డిసెంబర్ వరకు అని వార్తలు, కాబట్టి మీ కుటుంబం అర్హమైతే అంతకుముందే శిబిరానికి వెళ్ళండి, చివరి తేదీని మీ గ్రామ పంచాయతీ లేదా వార్డు కార్యాలయంలో నిర్ధారించుకోండి. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
     "Rythu Bharosa Yasangi 2026-27: no release date yet": ("రైతు భరోసా యాసంగి 2026-27: విడుదల తేదీ ఇంకా లేదు",
-        "7 డిసెంబర్‌న డబ్బులు రావచ్చని కొన్ని వార్తా సైట్లు చెప్పాయి, కానీ ప్రభుత్వం ఏ తేదీనీ నిర్ధారించలేదు. 7 డిసెంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు; 27 నవంబర్‌న కూడా ప్రతిపక్ష నాయకులు విడుదల కోసం అడుగుతున్నారు (వార్తలు)."),
+        "7 డిసెంబర్‌న డబ్బులు రావచ్చని కొన్ని వార్తా సైట్లు చెప్పాయి, కానీ ప్రభుత్వం ఏ తేదీనీ నిర్ధారించలేదు. 14 డిసెంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు; 27 నవంబర్‌న కూడా ప్రతిపక్ష నాయకులు విడుదల కోసం అడుగుతున్నారు (వార్తలు)."),
     "AP crop insurance for Rabi: enrol by 15 December (paddy 31 December)": ("ఏపీ రబీ పంటల బీమా: 15 డిసెంబర్ లోపు చేరండి (వరికి 31 డిసెంబర్)",
         "పీఎం ఫసల్ బీమా యోజన కింద రబీ ఆహార, నూనెగింజల పంటలకు రైతు గరిష్ఠంగా 1.5% ప్రీమియం కడతారు. బ్యాంకు, CSC లేదా రైతు సేవా కేంద్రంలో చేరండి; అగ్రిస్టాక్ రైతు ఐడీ అవసరం."),
     "Annadata Sukhibhava 2nd instalment paid on 30 October": ("అన్నదాత సుఖీభవ రెండో విడత 30 అక్టోబర్‌న జమ",
         "ఒక్కో కుటుంబానికి ₹7,000 (రాష్ట్రం ₹5,000 + పీఎం కిసాన్ ₹2,000) సుమారు 46.86 లక్షల రైతు కుటుంబాల ఖాతాల్లో జమ అయిందని వార్తలు చెబుతున్నాయి. సాంకేతిక సమస్యల వల్ల సుమారు 17,828 మందికి రాలేదు; రైతు సేవా కేంద్రంలో అడగండి."),
     "Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed": ("తల్లికి వందనం రెండో విడత: కొత్త విద్యార్థులకు ₹13,000 ఆలస్యం",
-        "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నా, 7 డిసెంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
+        "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నా, 14 డిసెంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
     "PM-KISAN 24th instalment paid on 30 October": ("పీఎం కిసాన్ 24వ విడత 30 అక్టోబర్‌న జమ",
         "PIB ప్రకారం 9.34 కోట్ల రైతులకు ఒక్కొక్కరికి ₹2,000 చొప్పున సుమారు ₹18,690 కోట్లు జమ అయ్యాయి. రాలేదా? pmkisan.gov.in లో Know Your Status చూడండి (ఈకేవైసీ, ల్యాండ్ సీడింగ్, ఆధార్ బ్యాంకు లింక్). 25వ విడత తేదీ ఇంకా ప్రకటించలేదు."),
     "AP Auto Drivers Sevalo: ₹231 crore released, payment date awaited": ("ఏపీ ఆటో డ్రైవర్ల సేవలో: ₹231 కోట్లు విడుదల, చెల్లింపు తేదీ రాలేదు",
