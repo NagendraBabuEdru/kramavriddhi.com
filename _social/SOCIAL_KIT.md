@@ -716,3 +716,23 @@ Free and independent.
 #LearnPython #PythonForBeginners #Coding #TechSkills #Kramavriddhi
 ```
 Pinned comment: `Try 5 cards today (3 minutes): kramavriddhi.com/learn/skills · Did you get it right? 👇`
+
+**Reel 26 – Telangana Indiramma Kutumba Jeevitha Bima, register by 18 Dec (reported), English** (`short-26-indiramma-bima-18dec-en.mp4`)
+```
+⏰ Telangana: ₹5 lakh free life insurance. News says register by 18 December!
+
+✅ One earning member per family, age 18–59
+💸 Government pays the premium
+🏕️ Camps at gram panchayats and urban wards
+🪪 Aadhaar, ration card, mobile number
+⚠️ From news reports, no official order found: check at your Gram Panchayat
+❌ Free: never pay anyone, never share your OTP
+
+తెలంగాణ: ₹5 లక్షల ఉచిత బీమా, 18 డిసెంబర్ లోపు నమోదు (వార్తల ప్రకారం).
+Latest 👉 link in bio
+
+Independent page, not the government.
+
+#IndirammaBima #Telangana #TelanganaSchemes #LifeInsurance #Kramavriddhi
+```
+Pinned comment: `Check the last date at your Gram Panchayat. Latest: kramavriddhi.com/updates/ 🛡️`

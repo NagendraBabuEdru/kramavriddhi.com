@@ -1024,6 +1024,40 @@ const SHORTS = {
       { start: 28, cls: 'end', html: endCardLearn('Try 5 cards today. It takes 3 minutes! ⏱️') },
     ],
   },
+  // ---------------------------------------------------------------- Short 26: Indiramma Kutumba Jeevitha Bima, register by 18 Dec (reported; made 14 Dec 2026)
+  26: {
+    file: 'short-26-indiramma-bima-18dec-en', lang: 'en', duration: 35, tag: '⏰ Reported: by 18 Dec', tagColor: '#d97706', music: { root: 57, seed: 3 },
+    scenes: [
+      { start: 0, dark: true, html: `
+        <div class="kicker" data-in="0" data-dur="0.4">Telangana: free life insurance of</div>
+        <div class="mega gold" data-in="0.3" data-fx="pop" data-pulse style="font-size:190px;white-space:nowrap">₹5 lakh</div>
+        <div class="h1" data-in="0.9">News says: register by 18 December</div>
+        <div class="sub te" data-in="1.2">ఇందిరమ్మ కుటుంబ జీవిత బీమా: ₹5 లక్షల ఉచిత బీమా, 18 డిసెంబర్ లోపు నమోదు (వార్తల ప్రకారం)</div>
+        <div class="pill" data-in="1.9" data-fx="pop">⏰ Last date as reported in the news</div>` },
+      { start: 4.5, cls: 'compact', html: `
+        <div class="label" data-in="0.1">Indiramma Kutumba Jeevitha Bima</div>
+        <div class="h2" data-in="0.2">Who is covered?</div>
+        ${point('✓', 'One earning member of each family', 'కుటుంబానికి ఒక సంపాదించే సభ్యుడు', 1.0)}
+        ${point('✓', 'Age 18 to 59', 'Checked against date of birth on Aadhaar · వయసు 18–59', 2.4)}
+        ${point('✓', 'Government pays the premium', 'ప్రీమియం ప్రభుత్వమే కడుతుంది', 3.8)}` },
+      { start: 11.5, dark: true, cls: 'compact', html: `
+        <div class="label" data-in="0.1">How to register</div>
+        <div class="h2" data-in="0.2">Camps at gram panchayats and urban wards</div>
+        <div class="chips">
+          ${chip('🪪', 'Aadhaar', 'ఆధార్', 0.9)}
+          ${chip('🍚', 'Ration card (one application per card)', 'రేషన్ కార్డు · కార్డుకు ఒక దరఖాస్తు', 1.7)}
+          ${chip('📱', 'Mobile number', 'మొబైల్ నంబర్', 2.5)}
+        </div>
+        <div class="sub" data-in="3.6">You can name more than one nominee.</div>` },
+      { start: 19, cls: 'compact', html: `
+        <div class="label" data-in="0.1">Before you go</div>
+        <div class="h2" data-in="0.2">Check the last date</div>
+        <div class="warn" data-in="0.9" data-fx="pop">Ask at your Gram Panchayat or ward office<div class="e te">మీ గ్రామ పంచాయతీ / వార్డు ఆఫీసులో చివరి తేదీ అడగండి</div></div>
+        <div class="para" data-in="2.2">These details are from news reports. We have not found the official order, so they may change.</div>
+        <div class="good" data-in="3.8" data-fx="pop">Applying is free. Never pay anyone.<div class="e">దరఖాస్తు ఉచితం · ఎవరికీ డబ్బు ఇవ్వకండి · OTP చెప్పకండి</div></div>` },
+      { start: 28, cls: 'end', html: endCardEn('Share with Telangana families today! 🛡️', 'తెలంగాణ కుటుంబాలకు ఈరోజే షేర్ చేయండి') },
+    ],
+  },
 };
 
 // Step 2 of the checker demo: fields fill in after each tap, then the button is pressed.

@@ -12,7 +12,7 @@ kit = open(os.path.join(ROOT, 'SOCIAL_KIT.md'), encoding='utf-8').read()
 kit = kit[kit.index('## 6. Instagram Reels'):]
 F = '`' * 3
 
-DEADLINE = {'10': '15 Dec', '23': '31 Mar'}
+DEADLINE = {'10': '15 Dec', '23': '31 Mar', '26': '18 Dec (reported)'}
 CHECK = {'5'}  # date-sensitive: check the guide before posting
 APPROVAL = {'24', '25'}  # waiting for the owner's yes
 SKIP = {'1': 'closed 31 Oct', '2': 'outdated', '4': 'closed 31 Oct', '6': 'outdated',
@@ -27,7 +27,8 @@ TOPIC = {
     '18': 'PM Vidyalaxmi education loan', '19': 'Rajiv Yuva Vikasam (Telangana)', '20': 'Dr NTR Vaidya Seva (AP)',
     '21': 'PM-KISAN + Annadata paid: not received?', '22': 'Indiramma Bima (Telangana, reported)',
     '23': 'Deepam-2 Dec–Mar free cylinder',
-    '24': 'Kramavriddhi Learn: free tech skills', '25': 'Kramavriddhi Learn: try a card'}
+    '24': 'Kramavriddhi Learn: free tech skills', '25': 'Kramavriddhi Learn: try a card',
+    '26': 'Indiramma Bima: register by 18 Dec (reported)'}
 
 shorts = []
 for m in re.finditer(r'^## Short (\d+): (.*?) \(`(.*?)`\)\n(.*?)(?=^## |^# |\Z)', up, re.S | re.M):
@@ -53,5 +54,16 @@ data = json.dumps(dict(shorts=shorts, bio=bio), ensure_ascii=False).replace('</'
 
 page = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
 assert page.count('/*DATA*/null') == 1
+# Publishing needs a complete document: title, links and styles go in <head>, the rest in <body>.
+assert page.count('<div class="wrap">') == 1
+head, body = page.split('<div class="wrap">')
+page = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+        '<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+        'body{margin:0}[hidden]{display:none!important}</style>\n'
+        + head + '</head>\n<body>\n<div class="wrap">' + body + '</body>\n</html>\n')
+page = page.replace('</title>', '</title>\n<meta name="claude:search" content="Upload kit for Kramavriddhi short videos: '
+                    'YouTube titles, descriptions and pinned comments plus Instagram captions, with copy buttons, '
+                    'a posting plan and posted ticks.">', 1)
 open(OUT, 'w', encoding='utf-8', newline='\n').write(page.replace('/*DATA*/null', data))
 print('wrote', os.path.relpath(OUT), len(shorts), 'shorts')
