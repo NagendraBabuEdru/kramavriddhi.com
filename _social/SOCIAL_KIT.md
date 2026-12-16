@@ -61,6 +61,7 @@ Kramavriddhi explains Central, Andhra Pradesh and Telangana government schemes i
 Post them one per day. Put the website link in your bio and say "link in bio" in the caption (Instagram doesn't make caption links clickable).
 
 **Post 1 – Pragati Scholarship** (`post-1-pragati.png`)
+> ⚠️ **Don't post (17 Dec 2026): applications closed on 31 October.**
 ```
 ⏰ అమ్మాయిలకు ఏడాదికి ₹50,000 స్కాలర్‌షిప్! చివరి తేదీ: 31 అక్టోబర్ 2026
 
@@ -77,6 +78,7 @@ AICTE Pragati Scholarship 🎓
 ```
 
 **Post 2 – PM-KISAN 24th instalment** (`post-2-pm-kisan.png`)
+> ⚠️ **Don't post (17 Dec 2026): the 24th instalment was paid on 30 October.**
 ```
 📅 పీఎం కిసాన్ 24వ విడత ₹2,000 ఎప్పుడు?
 
@@ -93,6 +95,7 @@ AICTE Pragati Scholarship 🎓
 ```
 
 **Post 3 – Deepam-2** (`post-3-deepam.png`)
+> ⚠️ **Don't post (17 Dec 2026): the 30 November booking date has passed.**
 ```
 🔥 దీపం-2: మీ ఉచిత గ్యాస్ సిలిండర్ బుక్ చేశారా?
 
@@ -108,6 +111,7 @@ AICTE Pragati Scholarship 🎓
 ```
 
 **Post 4 – Thalliki Vandanam** (`post-4-thalliki.png`)
+> 🔎 Check the updates page before posting (checked 17 Dec 2026).
 ```
 📚 తల్లికి వందనం 2026-27: ఒక్కో బిడ్డకు ₹15,000
 
@@ -135,6 +139,7 @@ AICTE Pragati Scholarship 🎓
 ```
 
 **Post 6 – Central Sector Scholarship** (`post-6-csss.png`)
+> ⚠️ **Don't post (17 Dec 2026): applications closed on 31 October.**
 ```
 🎓 కాలేజీ విద్యార్థులకు ఏడాదికి ₹12,000–₹20,000 స్కాలర్‌షిప్! ⏰ చివరి తేదీ 31 అక్టోబర్ 2026
 
@@ -150,6 +155,7 @@ AICTE Pragati Scholarship 🎓
 ```
 
 **Post 7 – Thalliki Vandanam phase 2** (`post-7-thalliki-phase2.png`)
+> 🔎 Check the updates page before posting: phase 2 was still not confirmed as paid on 14 December.
 ```
 📚 తల్లికి వందనం రెండో విడత: ₹13,000 తల్లి ఖాతాలోకి!
 
@@ -164,6 +170,7 @@ AICTE Pragati Scholarship 🎓
 ```
 
 **Post 8 – Farmer checklist** (`post-8-farmer-ekyc.png`)
+> ⚠️ **Don't post (17 Dec 2026): written before the 30 October payment; the 25th instalment has no date yet.**
 ```
 🌾 పీఎం కిసాన్ / అన్నదాత సుఖీభవ తదుపరి విడత త్వరలో రావచ్చు. అధికారిక తేదీ ఇంకా లేదు. ఈలోగా ఈ 3 చెక్ చేయండి:
 
@@ -410,6 +417,7 @@ Try our free calculator 👉 link in bio
 Pinned comment: `Calculator: kramavriddhi.com/tools/sukanya-samriddhi-calculator/ · తెలుగులో: kramavriddhi.com/te/tools/sukanya-samriddhi-calculator/`
 
 **Reel 10 – PM Fasal Bima, AP Rabi (English)** (`short-10-fasal-bima-en.mp4`)
+> ⚠️ Don't post: non-paddy Rabi enrolment closed on 15 Dec (only paddy is open, till 31 Dec).
 ```
 🌾 AP farmers: insure your Rabi crop for at most 1.5% premium!
 

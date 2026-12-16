@@ -12,10 +12,10 @@ kit = open(os.path.join(ROOT, 'SOCIAL_KIT.md'), encoding='utf-8').read()
 kit = kit[kit.index('## 6. Instagram Reels'):]
 F = '`' * 3
 
-DEADLINE = {'10': '15 Dec', '23': '31 Mar', '26': '18 Dec (reported)'}
+DEADLINE = {'23': '31 Mar', '26': '18 Dec (reported)'}
 CHECK = {'5'}  # date-sensitive: check the guide before posting
 APPROVAL = {'24', '25'}  # waiting for the owner's yes
-SKIP = {'1': 'closed 31 Oct', '2': 'outdated', '4': 'closed 31 Oct', '6': 'outdated',
+SKIP = {'10': 'closed 15 Dec', '1': 'closed 31 Oct', '2': 'outdated', '4': 'closed 31 Oct', '6': 'outdated',
         '7': 'closed 31 Oct', '8': 'closed 31 Oct', '14': 'paid 30 Oct',
         '15': 'period ended', '19': 'not confirmed', '22': 'launched, rules changed'}  # don't post
 TOPIC = {
