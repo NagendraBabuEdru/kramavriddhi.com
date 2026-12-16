@@ -40,6 +40,8 @@ GUIDE_UPDATED = {
     # 16 Dec 2026: AP Rabi non-paddy crop insurance date passed
     **dict.fromkeys(["pm-fasal-bima-yojana"], "2026-12-16"),
 }
+GUIDE_UPDATED.update(dict.fromkeys(["ts-rythu-bharosa", "ts-rajiv-yuva-vikasam"], "2026-12-17"))
+GUIDE_UPDATED.update(dict.fromkeys(["aicte-pragati-scholarship", "central-sector-scholarship"], "2026-12-17"))
 MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
           "te": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"]}
 # Link preview images (rendered by og.py at the end of this script)
@@ -132,7 +134,7 @@ SCHEMES = [
          summary="Monthly pensions for poor elderly people, widows, single women, persons with disabilities and other groups."),
     dict(slug="aicte-pragati-scholarship", name="AICTE Pragati Scholarship for Girls", short="Pragati Scholarship",
          cat="education", cat_label="Education & Skills", icon="🎓",
-         summary="₹50,000 a year for girls in AICTE-approved degree and diploma courses. 2026-27 applications closed on 31 October."),
+         summary="₹50,000 a year for girls in AICTE-approved degree and diploma courses. 2026-27 applications open till 31 December 2026."),
     dict(slug="cbse-single-girl-child-scholarship", name="CBSE Single Girl Child Scholarship", short="CBSE Single Girl Child",
          cat="education", cat_label="Education & Skills", icon="👩‍🎓",
          summary="₹1,000 a month in Class 11–12 for an only daughter who scored 70%+ in CBSE Class 10."),
@@ -156,10 +158,10 @@ SCHEMES = [
          summary="For carpenters, tailors, barbers and other artisans: paid training, ₹15,000 toolkit and loans up to ₹3 lakh at 5%."),
     dict(slug="ts-rajiv-yuva-vikasam", name="Rajiv Yuva Vikasam (Telangana)", short="Rajiv Yuva Vikasam",
          state="ts", cat="business", cat_label="Business & Self-employment", icon="🚀",
-         summary="Announced ₹50,000–₹4 lakh self-employment support for SC/ST/BC/minority youth. First phase planned from 19 Nov 2026."),
+         summary="Announced ₹50,000–₹4 lakh self-employment support for SC/ST/BC/minority youth. The first phase planned for 19 Nov 2026 is not confirmed."),
     dict(slug="central-sector-scholarship", name="Central Sector Scholarship for College Students (CSSS)", short="Central Sector Scholarship",
          cat="education", cat_label="Education & Skills", icon="🎓",
-         summary="₹12,000–₹20,000 a year for college students in the top 20% of their Class 12 board. 2026-27 applications closed on 31 October."),
+         summary="₹12,000–₹20,000 a year for college students in the top 20% of their Class 12 board. 2026-27 applications open till 31 December 2026."),
     dict(slug="pm-viksit-bharat-rozgar-yojana", name="PM Viksit Bharat Rozgar Yojana (First Job)", short="PM Viksit Bharat Rozgar Yojana",
          cat="jobs", cat_label="Jobs & Internships", icon="🧾",
          summary="Up to ₹15,000 for first-time employees who join a job with PF (EPFO) between Aug 2025 and Jul 2027."),
@@ -1441,7 +1443,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 
         <h2>Latest update</h2>
         <p>The Telangana government released Rythu Bharosa funds for the <strong>2026 Kharif (Vanakalam) season</strong> from 30 June 2026. A ₹500 per quintal bonus for notified fine rice varieties was also approved for the Kharif season.</p>
-        <p><strong>Next: Rabi (Yasangi) 2026-27.</strong> As of 24 October 2026 the government has not announced when the Yasangi payment will be released. Last Yasangi, payments began on 22 March 2026 (Ugadi) and were released in phases by acreage. Dates on unofficial websites are guesses.</p>
+        <p><strong>Next: Rabi (Yasangi) 2026-27.</strong> As of 17 December 2026 the government has not announced when the Yasangi payment will be released. News reports in December say a Farmer Registry ID is being asked for, which the opposition wants removed; ask your Agriculture Extension Officer whether you need to register. Last Yasangi, payments began on 22 March 2026 (Ugadi) and were released in phases by acreage. Dates on unofficial websites are guesses.</p>
 
         <h2>Benefits</h2>
         <ul>
@@ -1483,7 +1485,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
     faqs=[
         ("How much is Rythu Bharosa per acre?", "₹12,000 per acre per year, paid as ₹6,000 per acre for each of the Kharif and Rabi seasons."),
         ("When was Rythu Bharosa released for Kharif 2026?", "The Telangana government began releasing Kharif 2026 Rythu Bharosa funds from 30 June 2026."),
-        ("When will Rythu Bharosa for Yasangi (Rabi) 2026-27 come?", "Not announced yet (24 October 2026). Last Yasangi, payments started on 22 March 2026 and were released in phases."),
+        ("When will Rythu Bharosa for Yasangi (Rabi) 2026-27 come?", "Not announced yet (17 December 2026). Last Yasangi, payments started on 22 March 2026 and were released in phases."),
         ("Is Rythu Bharosa paid for non-agricultural land?", "No. Real-estate layouts, industrial and mining lands and non-cultivable land are excluded."),
         ("Do I need to apply every season for Rythu Bharosa?", "Usually not. Farmers are identified from land records. If payment is missing, contact your Agriculture Extension Officer."),
         ("Is Rythu Bharosa the same as Rythu Bandhu?", "Rythu Bharosa replaced Rythu Bandhu, with a higher amount and changes in which lands qualify."),
@@ -1931,14 +1933,14 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 # ---- AICTE Pragati Scholarship
 s = BY_SLUG["aicte-pragati-scholarship"]
 write(f"schemes/{s['slug']}/index.html", article(s,
-    lede="The AICTE Pragati Scholarship gives ₹50,000 a year to girl students in technical courses such as engineering, pharmacy and polytechnic diplomas, to help with fees, books and a computer. For 2026-27, applications on the National Scholarship Portal closed on 31 October 2026.",
+    lede="The AICTE Pragati Scholarship gives ₹50,000 a year to girl students in technical courses such as engineering, pharmacy and polytechnic diplomas, to help with fees, books and a computer. For 2026-27, you can apply on the National Scholarship Portal till 31 December 2026.",
     description="AICTE Pragati Scholarship for girls explained: ₹50,000 a year for degree and diploma students, eligibility, income limit, documents, how to apply on NSP, 2026-27 last date.",
-    facts=[("Scholarship", "₹50,000 / year"), ("For", "Girls in AICTE courses"), ("Family income", "Below ₹8 lakh"), ("2026-27 window", "Closed 31 Oct 2026")],
+    facts=[("Scholarship", "₹50,000 / year"), ("For", "Girls in AICTE courses"), ("Family income", "Below ₹8 lakh"), ("2026-27 last date", "31 December 2026")],
     body='''
         <h2>What is the Pragati Scholarship?</h2>
         <p>The All India Council for Technical Education (AICTE) has run the Pragati Scholarship since 2014-15 to encourage girls to study technical subjects. Every year about <strong>10,000 scholarships</strong> are given (5,000 for degree and 5,000 for diploma students) in most states, and in some states and union territories, including the North-East and Jammu &amp; Kashmir, <strong>all eligible girls</strong> get it.</p>
 
-        <div class="note"><strong>2026-27 applications have closed.</strong> The window on the National Scholarship Portal opened on 1 June 2026 and closed on <strong>31 October 2026</strong>. We found no official extension (2 November 2026). If the National Scholarship Portal shows a new date, apply before it; otherwise the next round usually opens around June 2027. If you already applied, make sure your college verifies your application.</div>
+        <div class="note"><strong>2026-27 applications are open till 31 December 2026.</strong> The National Scholarship Portal (checked 17 December 2026) shows 31 December 2026 as the last date for students, and 15 January 2027 for your college to verify your application. The date was 31 October earlier. Apply early and make sure your college verifies it.</div>
 
         <h2>Benefits</h2>
         <ul>
@@ -1982,12 +1984,13 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 ''',
     faqs=[
         ("How much is the Pragati Scholarship?", "₹50,000 per year for each year of the course, paid by DBT."),
-        ("What is the last date for Pragati Scholarship 2026-27?", "It was 31 October 2026 on the National Scholarship Portal (the window opened on 1 June 2026). We found no official extension as of 2 November 2026."),
+        ("What is the last date for Pragati Scholarship 2026-27?", "31 December 2026 on the National Scholarship Portal (checked 17 December 2026). Your college has to verify the application by 15 January 2027."),
         ("Can two sisters get the Pragati Scholarship?", "Yes. A maximum of two girls per family can get it."),
         ("What is the income limit for Pragati?", "Total family income must be less than ₹8 lakh per year."),
         ("Is Pragati only for engineering?", "It is for girls in AICTE-approved technical degree and diploma courses, such as engineering, pharmacy, architecture and polytechnic diplomas."),
     ],
     sources=[
+        ("National Scholarship Portal: 2026-27 schemes and last dates (checked 17 Dec 2026)", "https://scholarships.gov.in/All-Scholarships"),
         ("PIB: Scholarship scheme under AICTE to encourage girl students (Pragati)", "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1779333"),
         ("AICTE: Pragati – General Instructions", "https://www.aicte-india.org/schemes/students-development-schemes/Pragati/General-Instructions"),
         ("National Scholarship Portal", "https://scholarships.gov.in"),
@@ -2466,14 +2469,14 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 # ---- TS: Rajiv Yuva Vikasam
 s = BY_SLUG["ts-rajiv-yuva-vikasam"]
 write(f"schemes/{s['slug']}/index.html", article(s,
-    lede="Rajiv Yuva Vikasam is a Telangana scheme announced in 2025 to give SC, ST, BC and minority youth ₹50,000 to ₹4 lakh with a large subsidy to start their own business. About 16 lakh people applied. Nothing has been paid yet; the first phase is planned to start on 19 November 2026.",
-    description="Rajiv Yuva Vikasam (Telangana) explained: self-employment support ₹50,000–₹4 lakh, subsidy slabs, eligibility, and the first phase planned from 19 November 2026.",
-    facts=[("Support", "₹50,000 – ₹4 lakh"), ("Subsidy", "70% – 100%"), ("Applications", "About 16 lakh"), ("1st phase", "Planned from 19 Nov 2026")],
+    lede="Rajiv Yuva Vikasam is a Telangana scheme announced in 2025 to give SC, ST, BC and minority youth ₹50,000 to ₹4 lakh with a large subsidy to start their own business. About 16 lakh people applied. Nothing has been paid yet: the first phase was planned from 19 November 2026, but we found no confirmation that it started.",
+    description="Rajiv Yuva Vikasam (Telangana) explained: self-employment support ₹50,000–₹4 lakh, subsidy slabs, eligibility, and why the first phase planned for 19 November 2026 is not confirmed.",
+    facts=[("Support", "₹50,000 – ₹4 lakh"), ("Subsidy", "70% – 100%"), ("Applications", "About 16 lakh"), ("1st phase", "Start not confirmed")],
     body='''
         <h2>What is Rajiv Yuva Vikasam?</h2>
         <p>Rajiv Yuva Vikasam was announced by the Telangana government in 2025 to help unemployed youth from SC, ST, BC and minority communities set up self-employment units, with the government paying most of the cost.</p>
 
-        <div class="note"><strong>Current status (24 October 2026):</strong> About <strong>16 lakh</strong> applications were received. Sanction letters were announced for June 2025 but the rollout was stopped after complaints about ineligible names in the list, and in April 2026 the scheme had still <strong>not been implemented</strong>. In September 2026 the Deputy Chief Minister said the <strong>first phase</strong>, for units costing <strong>up to ₹1 lakh</strong>, will start on <strong>19 November 2026</strong>, with beneficiaries selected under the District Collector. <strong>No money has been paid yet</strong>, and the final list has not been published. <strong>Update, 30 November 2026:</strong> we found no news confirming that sanction letters or money began on 19 November; a Telangana Today report on 23 November says the scheme is still not implemented. Larger units (₹1–4 lakh) have no date.</div>
+        <div class="note"><strong>Current status (17 December 2026):</strong> About <strong>16 lakh</strong> applications were received. Sanction letters were announced for June 2025 but the rollout was stopped after complaints about ineligible names in the list, and in April 2026 the scheme had still <strong>not been implemented</strong>. In September 2026 the Deputy Chief Minister said the <strong>first phase</strong>, for units costing <strong>up to ₹1 lakh</strong>, will start on <strong>19 November 2026</strong>, with beneficiaries selected under the District Collector. <strong>No money has been paid yet</strong>, and the final list has not been published. <strong>Update, 30 November 2026:</strong> we found no news confirming that sanction letters or money began on 19 November; a Telangana Today report on 23 November says the scheme is still not implemented. Larger units (₹1–4 lakh) have no date.</div>
 
         <h2>Support that was announced</h2>
         <div class="table-wrap">
@@ -2507,7 +2510,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         </div>
 ''',
     faqs=[
-        ("Has Rajiv Yuva Vikasam started?", "Not yet. About 16 lakh people applied. In September 2026 the Deputy Chief Minister said the first phase, for units up to ₹1 lakh, will start on 19 November 2026. We found no confirmation that payments began on 19 November, and a 23 November news report says it is still not implemented (checked 30 November 2026)."),
+        ("Has Rajiv Yuva Vikasam started?", "Not yet. About 16 lakh people applied. In September 2026 the Deputy Chief Minister said the first phase, for units up to ₹1 lakh, will start on 19 November 2026. We found no confirmation that payments began on 19 November, and a 23 November news report says it is still not implemented (checked 17 December 2026)."),
         ("Will everyone who applied get Rajiv Yuva Vikasam?", "No. Applying does not mean you are selected. Beneficiaries are chosen after verification under the District Collector, and the first phase covers only units up to ₹1 lakh."),
         ("How much support was announced under Rajiv Yuva Vikasam?", "₹50,000 to ₹4 lakh per unit, with a subsidy of 100% for units up to ₹50,000, falling to 70% for units up to ₹4 lakh."),
         ("Who could apply for Rajiv Yuva Vikasam?", "Unemployed SC, ST, BC and minority youth in Telangana with family income below ₹1.5 lakh (rural) or ₹2 lakh (urban), aged 21 to 55."),
@@ -2556,12 +2559,12 @@ s = BY_SLUG["central-sector-scholarship"]
 write(f"schemes/{s['slug']}/index.html", article(s,
     lede="The Central Sector Scholarship gives college students ₹12,000 a year (₹20,000 in PG and later years of technical courses) if they scored in the top 20% of their Class 12 board and their family earns up to ₹4.5 lakh a year. Half of the scholarships go to boys and half to girls.",
     description="Central Sector Scholarship (CSSS / PM-USP) explained: ₹12,000–₹20,000 a year for college students, 80th percentile in Class 12, income up to ₹4.5 lakh, how to apply on NSP, 2026-27 last date.",
-    facts=[("Degree (yrs 1–3)", "₹12,000 / year"), ("PG / later tech years", "₹20,000 / year"), ("Family income", "Up to ₹4.5 lakh"), ("2026-27 window", "Closed 31 Oct 2026")],
+    facts=[("Degree (yrs 1–3)", "₹12,000 / year"), ("PG / later tech years", "₹20,000 / year"), ("Family income", "Up to ₹4.5 lakh"), ("2026-27 last date", "31 December 2026")],
     body='''
         <h2>What is this scholarship?</h2>
         <p>The <strong>Central Sector Scheme of Scholarship for College and University Students</strong> (now under PM-USP, the Pradhan Mantri Uchchatar Shiksha Protsahan Yojana) is a merit-cum-means scholarship run by the Ministry of Education since 2008. It helps bright students from lower-income families continue to college.</p>
 
-        <div class="note"><strong>2026-27 applications have closed.</strong> The window on the National Scholarship Portal opened on 1 June 2026 and closed on <strong>31 October 2026</strong>. We found no official extension (2 November 2026). If the National Scholarship Portal shows a new date, apply before it; otherwise the next round usually opens around June 2027. If you already applied, make sure your college verifies your application.</div>
+        <div class="note"><strong>2026-27 applications are open till 31 December 2026.</strong> The National Scholarship Portal (checked 17 December 2026) shows 31 December 2026 as the last date for students, and 15 January 2027 for your college to verify your application. The date was 31 October earlier. Apply early and make sure your college verifies it.</div>
 
         <h2>How much?</h2>
         <div class="table-wrap">
@@ -2603,7 +2606,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         <ol>
           <li>Register on the <a href="https://scholarships.gov.in" target="_blank" rel="noopener">National Scholarship Portal</a> with One Time Registration (Aadhaar).</li>
           <li>Choose the <strong>PM-USP Central Sector Scheme of Scholarship (CSSS)</strong>.</li>
-          <li>Fill in the form and upload documents before the last date (it was 31 October in 2026-27).</li>
+          <li>Fill in the form and upload documents before the last date (31 December 2026 for 2026-27).</li>
           <li>Your college verifies it, then the state board/department checks it.</li>
         </ol>
 
@@ -2616,10 +2619,11 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         ("How much is the Central Sector Scholarship?", "₹12,000 a year for the first three years of a degree, and ₹20,000 a year at PG level and in the 4th and 5th years of technical courses."),
         ("What marks are needed?", "You must be above the 80th percentile of successful students in your stream in your Class 12 board exam."),
         ("What is the income limit?", "Family income up to ₹4.5 lakh a year."),
-        ("What is the last date for 2026-27?", "It was 31 October 2026 for students on the National Scholarship Portal. We found no official extension as of 2 November 2026."),
+        ("What is the last date for 2026-27?", "31 December 2026 for students on the National Scholarship Portal (checked 17 December 2026). Your college has to verify the application by 15 January 2027."),
         ("Is it only for boys?", "No. Scholarships are split equally, 50% for boys and 50% for girls."),
     ],
     sources=[
+        ("National Scholarship Portal: 2026-27 schemes and last dates (checked 17 Dec 2026)", "https://scholarships.gov.in/All-Scholarships"),
         ("Ministry of Education: CSSS scheme page", "https://www.education.gov.in/en/central-sector-scheme-scholarship-college-and-university-students"),
         ("NSP: CSSS FAQ (PDF)", "https://scholarships.gov.in/public/schemeGuidelines/FAQ_DOHE_CSSS.pdf"),
         ("NSP: PM-USP guidelines (PDF)", "https://scholarships.gov.in/public/schemeGuidelines/Guidelines_DOHE_CSSS.pdf"),
@@ -4849,17 +4853,21 @@ write("games/index.html",
 # ---------------------------------------------------------------- latest updates & deadlines (added 8 Oct 2026)
 # Newest first. kind: "deadline" | "expected" | "news" | "rate". until = last useful day (YYYY-MM-DD) for deadlines.
 UPDATES = [
+    dict(kind="deadline", date="17 Dec 2026", until="2026-12-31",
+         title="Scholarships reopened: Pragati and Central Sector, apply by 31 December",
+         text="The National Scholarship Portal now shows 31 December 2026 as the last date for the Central Sector Scholarship (college students) and the AICTE Pragati (girls), Saksham (students with disabilities) and Swanath scholarships. It was 31 October earlier. Colleges must verify applications by 15 January 2027.",
+         link="/schemes/central-sector-scholarship/"),
     dict(kind="news", date="23 Nov 2026",
          title="Telangana: one crore Indiramma sarees for women, distribution under way",
-         text="News reports say distribution of one crore sarees began on 19 November. The village phase was reported to run until 9 December; towns and cities get theirs in a second phase planned for 1 to 8 March. Collect yours from your ward or village distribution point; it is free, so never pay anyone. Details are from news reports, not an official notice.",
+         text="News reports say distribution of one crore sarees began on 19 November. The village phase was reported to end on 9 December; towns and cities get theirs in a second phase planned for 1 to 8 March. Collect yours from your ward or village distribution point; it is free, so never pay anyone. Details are from news reports, not an official notice.",
          link="/schemes/telangana/"),
-    dict(kind="news", date="14 Dec 2026",
+    dict(kind="news", date="17 Dec 2026",
          title="Telangana: ₹5 lakh family life insurance launched on 19 November",
-         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (age 18 to 59, checked against the date of birth on Aadhaar), with the premium paid by the government. A 21 November report says the Planning Department issued enrolment guidelines: month-long camps at gram panchayats and urban wards, one application per ration card, and you need Aadhaar, ration card and mobile number; you can name more than one nominee. Reports say registration runs until 18 December, so if your family is eligible, go to your camp before then and confirm the last date at your Gram Panchayat or ward office. Applying is free: never pay anyone. We have not found the official order, so details may change.",
+         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (age 18 to 59, checked against the date of birth on Aadhaar), with the premium paid by the government. A 21 November report says the Planning Department issued enrolment guidelines: month-long camps at gram panchayats and urban wards, one application per ration card, and you need Aadhaar, ration card and mobile number; you can name more than one nominee. Reports give 18 December as the last date to register, and as of 17 December we found no official extension. If your family is eligible and not yet registered, go to your camp now; after 18 December, ask at your Gram Panchayat or ward office. Applying is free: never pay anyone. We have not found the official order, so details may change.",
          link="/schemes/telangana/"),
-    dict(kind="news", date="14 Dec 2026",
+    dict(kind="news", date="17 Dec 2026",
          title="Rythu Bharosa Yasangi 2026-27: no release date yet",
-         text="Some news sites said the money may come on 7 December, but the government has not confirmed any date. As of 14 December the Telangana government has not announced when the ₹6,000 per acre Yasangi (Rabi) instalment will be paid. No announcement was made at the Chief Minister's farmers' meeting on 9 November, and opposition leaders were still asking for the release on 27 November (news reports).",
+         text="Some news sites said the money may come on 7 December, but the government has not confirmed any date. As of 17 December the Telangana government has not announced when the ₹6,000 per acre Yasangi (Rabi) instalment will be paid. No announcement was made at the Chief Minister's farmers' meeting on 9 November, and opposition leaders were still asking for the release on 27 November. A 14 December report says Farmer Registry enrolment is being made a condition, and the BRS has asked for it to be dropped; ask your Agriculture Extension Officer about registering (news reports).",
          link="/schemes/ts-rythu-bharosa/"),
     dict(kind="news", date="30 Oct 2026",
          title="PM-KISAN 24th instalment paid on 30 October",
@@ -4869,9 +4877,9 @@ UPDATES = [
          title="Annadata Sukhibhava 2nd instalment paid on 30 October",
          text="News reports say ₹7,000 per family (₹5,000 state + ₹2,000 PM-KISAN) was credited to about 46.86 lakh farmer families. About 17,828 farmers did not get it because of technical problems; ask at your Rythu Seva Kendram.",
          link="/schemes/ap-annadata-sukhibhava/"),
-    dict(kind="expected", date="14 Dec 2026",
+    dict(kind="expected", date="17 Dec 2026",
          title="Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed",
-         text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara but is not officially confirmed as paid by 14 December.",
+         text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara but is not officially confirmed as paid by 17 December.",
          link="/schemes/ap-thalliki-vandanam/"),
     dict(kind="deadline", date="16 Dec 2026", until="2026-12-31",
          title="AP Rabi crop insurance: only paddy is still open, till 31 December",
@@ -4926,7 +4934,7 @@ UPDATES = [
          text="Final-year UG and PG students aged 18–25 can apply with an NOC from their college. Interns get at least ₹9,000 a month.",
          link="/schemes/pm-internship-scheme/"),
 ]
-UPDATES_CHECKED = "14 December 2026"  # change when you re-check the list
+UPDATES_CHECKED = "17 December 2026"  # change when you re-check the list
 KIND_LABEL = {"deadline": "Deadline", "expected": "Expected", "news": "News", "rate": "Rate"}
 
 def update_item(u):
@@ -4975,18 +4983,20 @@ with open(os.path.join(os.path.dirname(__file__), "home_updates.html"), "w", enc
 
 # ---- Telugu updates page (added 18 Oct 2026). Every item in UPDATES needs a Telugu entry here (keyed by the English title).
 TE_UPDATES = {
+    "Scholarships reopened: Pragati and Central Sector, apply by 31 December": ("ప్రగతి, సెంట్రల్ సెక్టార్ స్కాలర్‌షిప్‌లు: 31 డిసెంబర్ లోపు దరఖాస్తు చేయండి",
+        "సెంట్రల్ సెక్టార్ స్కాలర్‌షిప్ (కాలేజీ విద్యార్థులు), AICTE ప్రగతి (అమ్మాయిలు), సక్షమ్ (దివ్యాంగ విద్యార్థులు), స్వనాథ్ స్కాలర్‌షిప్‌లకు నేషనల్ స్కాలర్‌షిప్ పోర్టల్ ఇప్పుడు 31 డిసెంబర్ 2026ను చివరి తేదీగా చూపుతోంది. ఇంతకు ముందు 31 అక్టోబర్. కాలేజీ 15 జనవరి 2027 లోపు దరఖాస్తును పరిశీలించాలి."),
     "Telangana: one crore Indiramma sarees for women, distribution under way": ("తెలంగాణ: మహిళలకు కోటి ఇందిరమ్మ చీరలు, పంపిణీ జరుగుతోంది",
-        "వార్తల ప్రకారం కోటి చీరల పంపిణీ 19 నవంబర్‌న మొదలైంది: గ్రామాల దశ 9 డిసెంబర్ వరకు అని వార్తలు; పట్టణాలు, నగరాల్లో రెండో దశ మార్చి 1–8న. మీ వార్డు లేదా గ్రామ పంపిణీ కేంద్రంలో తీసుకోండి; ఉచితం, ఎవరికీ డబ్బు ఇవ్వకండి. వివరాలు వార్తల నుంచి, అధికారిక ప్రకటన కాదు."),
+        "వార్తల ప్రకారం కోటి చీరల పంపిణీ 19 నవంబర్‌న మొదలైంది: గ్రామాల దశ 9 డిసెంబర్‌తో ముగిసినట్లు వార్తలు; పట్టణాలు, నగరాల్లో రెండో దశ మార్చి 1–8న. మీ వార్డు లేదా గ్రామ పంపిణీ కేంద్రంలో తీసుకోండి; ఉచితం, ఎవరికీ డబ్బు ఇవ్వకండి. వివరాలు వార్తల నుంచి, అధికారిక ప్రకటన కాదు."),
     "Telangana: ₹5 lakh family life insurance launched on 19 November": ("తెలంగాణ: కుటుంబానికి ₹5 లక్షల జీవిత బీమా 19 నవంబర్‌న ప్రారంభం",
-        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59, ఆధార్‌లోని పుట్టిన తేదీ ప్రకారం) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ప్రణాళికా శాఖ నమోదు మార్గదర్శకాలు ఇచ్చిందని 21 నవంబర్ వార్త చెబుతోంది: గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు, రేషన్ కార్డుకు ఒక్క దరఖాస్తే, ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలి; ఒకరికంటే ఎక్కువ నామినీలను పెట్టవచ్చు. నమోదు 18 డిసెంబర్ వరకు అని వార్తలు, కాబట్టి మీ కుటుంబం అర్హమైతే అంతకుముందే శిబిరానికి వెళ్ళండి, చివరి తేదీని మీ గ్రామ పంచాయతీ లేదా వార్డు కార్యాలయంలో నిర్ధారించుకోండి. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
+        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59, ఆధార్‌లోని పుట్టిన తేదీ ప్రకారం) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ప్రణాళికా శాఖ నమోదు మార్గదర్శకాలు ఇచ్చిందని 21 నవంబర్ వార్త చెబుతోంది: గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు, రేషన్ కార్డుకు ఒక్క దరఖాస్తే, ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలి; ఒకరికంటే ఎక్కువ నామినీలను పెట్టవచ్చు. నమోదుకు చివరి తేదీ 18 డిసెంబర్ అని వార్తలు; 17 డిసెంబర్ నాటికి అధికారిక పొడిగింపు మాకు కనిపించలేదు. మీ కుటుంబం అర్హమై ఇంకా నమోదు కాకపోతే ఇప్పుడే శిబిరానికి వెళ్ళండి; 18 డిసెంబర్ తర్వాత అయితే మీ గ్రామ పంచాయతీ లేదా వార్డు కార్యాలయంలో అడగండి. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
     "Rythu Bharosa Yasangi 2026-27: no release date yet": ("రైతు భరోసా యాసంగి 2026-27: విడుదల తేదీ ఇంకా లేదు",
-        "7 డిసెంబర్‌న డబ్బులు రావచ్చని కొన్ని వార్తా సైట్లు చెప్పాయి, కానీ ప్రభుత్వం ఏ తేదీనీ నిర్ధారించలేదు. 14 డిసెంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు; 27 నవంబర్‌న కూడా ప్రతిపక్ష నాయకులు విడుదల కోసం అడుగుతున్నారు (వార్తలు)."),
+        "7 డిసెంబర్‌న డబ్బులు రావచ్చని కొన్ని వార్తా సైట్లు చెప్పాయి, కానీ ప్రభుత్వం ఏ తేదీనీ నిర్ధారించలేదు. 17 డిసెంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు; 27 నవంబర్‌న కూడా ప్రతిపక్ష నాయకులు విడుదల కోసం అడిగారు. ఫార్మర్ రిజిస్ట్రీ నమోదును షరతుగా పెడుతున్నారని, దాన్ని తీసేయాలని BRS కోరిందని 14 డిసెంబర్ వార్త చెబుతోంది; నమోదు గురించి మీ వ్యవసాయ విస్తరణ అధికారిని అడగండి (వార్తలు)."),
     "AP Rabi crop insurance: only paddy is still open, till 31 December": ("ఏపీ రబీ పంటల బీమా: ఇప్పుడు వరికి మాత్రమే అవకాశం, 31 డిసెంబర్ వరకు",
         "వరి కాకుండా ఇతర రబీ పంటల గడువు 15 డిసెంబర్‌న ముగిసింది; అధికారిక పొడిగింపు మాకు కనిపించలేదు. వరి రైతులు పీఎం ఫసల్ బీమాలో ఇంకా చేరవచ్చు. బ్యాంకు, CSC లేదా రైతు సేవా కేంద్రంలో చేరండి; అగ్రిస్టాక్ రైతు ఐడీ అవసరం."),
     "Annadata Sukhibhava 2nd instalment paid on 30 October": ("అన్నదాత సుఖీభవ రెండో విడత 30 అక్టోబర్‌న జమ",
         "ఒక్కో కుటుంబానికి ₹7,000 (రాష్ట్రం ₹5,000 + పీఎం కిసాన్ ₹2,000) సుమారు 46.86 లక్షల రైతు కుటుంబాల ఖాతాల్లో జమ అయిందని వార్తలు చెబుతున్నాయి. సాంకేతిక సమస్యల వల్ల సుమారు 17,828 మందికి రాలేదు; రైతు సేవా కేంద్రంలో అడగండి."),
     "Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed": ("తల్లికి వందనం రెండో విడత: కొత్త విద్యార్థులకు ₹13,000 ఆలస్యం",
-        "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నా, 14 డిసెంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
+        "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నా, 17 డిసెంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
     "PM-KISAN 24th instalment paid on 30 October": ("పీఎం కిసాన్ 24వ విడత 30 అక్టోబర్‌న జమ",
         "PIB ప్రకారం 9.34 కోట్ల రైతులకు ఒక్కొక్కరికి ₹2,000 చొప్పున సుమారు ₹18,690 కోట్లు జమ అయ్యాయి. రాలేదా? pmkisan.gov.in లో Know Your Status చూడండి (ఈకేవైసీ, ల్యాండ్ సీడింగ్, ఆధార్ బ్యాంకు లింక్). 25వ విడత తేదీ ఇంకా ప్రకటించలేదు."),
     "AP Auto Drivers Sevalo: ₹231 crore released, payment date awaited": ("ఏపీ ఆటో డ్రైవర్ల సేవలో: ₹231 కోట్లు విడుదల, చెల్లింపు తేదీ రాలేదు",
