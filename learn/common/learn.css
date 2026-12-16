@@ -24,7 +24,8 @@ a.card:hover .thumb { border-color: var(--color-ink); }
 .thumb-big { font: 800 clamp(3rem, 8vw, 5rem)/0.9 var(--font-display); font-variation-settings: "wdth" 75, "opsz" 96; color: var(--color-ink); letter-spacing: -0.03em; text-align: center; }
 .thumb-big span { color: var(--color-accent); }
 .card .best { font-family: var(--font-display); font-size: var(--text-sm); color: var(--color-ink); display: flex; align-items: center; gap: var(--space-xs); }
-.card.soon .thumb { background: transparent; border-style: dashed; color: var(--color-muted); font: 700 1rem var(--font-display); }
+.sub-note { margin: calc(var(--space-sm) * -1) 0 var(--space-md); }
+.sub-go { margin: var(--space-lg) 0 var(--space-xl); }
 .learn .grid + .grid { margin-top: var(--space-xl); }
 .learn h2.sub { font-size: var(--text-2xl); margin: var(--space-2xl) 0 var(--space-lg); padding-top: var(--space-md); border-top: var(--rule-heavy) solid var(--color-ink); max-width: none; }
 
@@ -411,6 +412,7 @@ html.snap-feed { scroll-padding-top: 64px; }
 .phead .dcount { margin-left: auto; font-size: var(--text-sm); }
 .post .dtype.game-type { border-radius: 999px; padding: 4px 12px; background: var(--tc, var(--color-band)); color: var(--tc-ink, var(--color-ink)); margin-bottom: var(--space-sm); }
 .post .dq { font-size: 1.25rem; }
+.post .dq.dq-long { font-size: 1.0625rem; line-height: 1.45; }   /* a long question above code: keep the answers on screen */
 .post .editor { border-radius: 12px; overflow: hidden; }
 .post .choice, .post .ord, .post .mblock { border-radius: 12px; box-shadow: none; border-color: var(--color-rule-2); }
 .post .choice:hover:not(:disabled), .post .ord:hover:not(:disabled) { transform: none; box-shadow: none; border-color: var(--tc, var(--color-ink)); }
@@ -581,7 +583,6 @@ html.snap-feed { scroll-padding-top: 64px; }
 .skill[aria-pressed="true"] { background: color-mix(in oklab, var(--tc) 10%, var(--color-paper)); border-color: var(--tc); }
 .skill[aria-pressed="true"] .sk-tick { background: var(--tc); border-color: var(--tc); }
 .skill[aria-pressed="true"] .sk-tick::after { content: "✓"; display: grid; place-items: center; height: 100%; color: var(--tc-ink); font: 800 13px/1 var(--font-display); }
-.pick-note { font-size: var(--text-sm); color: var(--color-muted); margin-bottom: var(--space-md); }
 .picker .btn.go:disabled { opacity: 0.5; }
 
 .mysk { font: 700 1rem var(--font-display); max-width: none; margin: var(--space-lg) 0 var(--space-xs); }
@@ -943,7 +944,8 @@ html.reels-mode .memecard .meme { min-height: 46svh; }
 /* ===== UX expert round 1 (24 Nov 2026): Reels/Shorts feel ===== */
 /* ux3 picker: short skill cards, Start always under the thumb */
 .skill .sk-txt > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.skill .skpill { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--color-paper-2); font: 600 var(--text-xs) var(--font-display); font-style: normal; color: var(--color-muted); vertical-align: 2px; white-space: nowrap; }
+.skill .sk-txt strong { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }   /* the pill lines up with the name when it wraps */
+.skill .skpill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--color-paper-2); font: 600 var(--text-xs) var(--font-display); font-style: normal; color: var(--color-muted); vertical-align: 2px; white-space: nowrap; }
 .picker #pick-go { position: sticky; bottom: 12px; z-index: 5; width: 100%; min-height: 52px; justify-content: center; box-shadow: 0 4px 16px rgb(0 0 0 / .18); }
 .picker #pick-go[hidden] { display: none; }
 /* ux5 action row never overlaps */

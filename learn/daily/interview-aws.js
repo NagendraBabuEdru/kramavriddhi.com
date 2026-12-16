@@ -207,10 +207,10 @@ window.KV_IV["aws"] = [
 "level": "i",
 "kind": "scenario",
 "q": "Your Lambda function processes a large file and sometimes stops with a timeout. What would you do?",
-"answer": "I would check the function timeout setting and CloudWatch logs to see how long it really runs. Lambda's maximum timeout is now 30 minutes; older guides say 15. A job that needs longer should not run on Lambda alone. I would split the file into smaller pieces, or move the work to a service built for long jobs, like AWS Glue or a container task. For example, I split a big file by lines and process each part in a separate invocation.",
+"answer": "I would check the function timeout setting and CloudWatch logs to see how long it really runs. Lambda has a maximum timeout, so I would check the current limit on the Lambda quotas page instead of trusting an old guide. A job that needs longer should not run on Lambda alone. I would split the file into smaller pieces, or move the work to a service built for long jobs, like AWS Glue or a container task. For example, I split a big file by lines and process each part in a separate invocation.",
 "points": [
 "Check timeout setting and logs",
-"Maximum timeout is 30 minutes (1,800 seconds)",
+"Lambda has a maximum timeout (check the quotas page)",
 "Split work into smaller pieces",
 "Use another service for long jobs"
 ],

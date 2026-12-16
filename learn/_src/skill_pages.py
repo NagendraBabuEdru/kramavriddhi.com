@@ -2,10 +2,11 @@
    learn/skills/index.html (hub) + learn/skills/<slug>/index.html for every skill in learn/daily/tracks.js.
    English only (owner decision 6d). Run: python learn/_src/skill_pages.py   (needs node on PATH)"""
 import html, json, pathlib, re, subprocess, sys
+sys.dont_write_bytecode = True   # no __pycache__ folder inside learn/
+from stamp import stamp   # sets every ?v= from the file's contents (learn/_src/stamp.py)
 
 S = pathlib.Path(__file__).parent
 REPO = S.parent.parent
-CSS_V = re.search(r"learn\.css\?v=(\d+)", (S / "compose.py").read_text(encoding="utf-8")).group(1)
 SLUG = {"py": "python", "az": "azure-data-engineering", "de": "data-engineering", "snow": "snowflake", "aws": "aws",
         "gcp": "google-cloud", "git": "git", "lx": "linux", "rh": "red-hat", "sql": "sql", "pbi": "power-bi",
         "dk": "docker", "k8s": "kubernetes", "ans": "ansible", "ops": "devops-ci-cd"}
@@ -28,11 +29,11 @@ def rich(s):
 
 def page(out, title, desc, url, body, jsonld):
     t = top.replace(OLD_T, esc(title)).replace(OLD_D, esc(desc)).replace(OLD_U, url)
-    t = t.replace("</head>", '  <link rel="stylesheet" href="/learn/common/learn.css?v=' + CSS_V + '">\n'
+    t = t.replace("</head>", '  <link rel="stylesheet" href="/learn/common/learn.css?v=auto">\n'
                   '  <script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/") + '</script>\n</head>', 1)
     p = REPO / out
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(t + body + bottom, encoding="utf-8", newline="\n")
+    p.write_text(stamp(t + body + bottom), encoding="utf-8", newline="\n")
     print("wrote", out)
 
 def sample(t):

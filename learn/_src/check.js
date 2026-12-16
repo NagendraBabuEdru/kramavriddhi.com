@@ -1,0 +1,211 @@
+/* Kramavriddhi Learn safety check (audit 7 Dec 2026, item 56). Run it before every Learn commit:
+       python learn/_src/stamp.py && node learn/_src/check.js
+   Plain Node, no packages. It prints every problem it finds and exits with code 1 if there is any.
+   1. every Learn .js file parses
+   2. cards: ids unique and in their unit, known type and code language, the fields each type needs, exactly 3 different
+      wrong options without the answer, the bug line inside the code, the answer not styled unlike every wrong option
+   3. Telugu (te.js): every card has it, same number of options, steps and items, the same `code` as the English
+   4. text: ` and ** come in pairs, no invisible or look-alike characters (they break a copied command)
+   5. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses;
+      the code a learner sees is exactly the code in the card (the colouring must not change it)
+   6. pages: every /link points to a real file, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), cp = require('child_process');
+const REPO = path.resolve(__dirname, '..', '..'), at = p => path.join(REPO, p), read = p => fs.readFileSync(at(p), 'utf8');
+const errs = [], bad = (where, msg) => { errs.push(where + ': ' + msg); };
+
+/* 1. every .js parses; collect the built pages on the way (folders starting with _ are not published) */
+const js = [], pages = [];
+(function walk(d) {
+  for (const e of fs.readdirSync(at(d), { withFileTypes: true })) {
+    const p = d + '/' + e.name;
+    if (e.isDirectory()) { if (e.name !== '_review' && e.name !== 'node_modules') walk(p); }
+    else if (p.endsWith('.js')) js.push(p);
+    else if (e.name === 'index.html' && !/\/_/.test(p)) pages.push(p);
+  }
+})('learn');
+for (const f of js) {
+  const r = cp.spawnSync(process.execPath, ['--check', at(f)], { encoding: 'utf8' });
+  if (r.status !== 0) bad(f, 'JavaScript does not parse: ' + String(r.stderr).trim().split('\n').slice(0, 5).join(' | '));
+}
+
+/* 2. load the data the way the browser does */
+const app = read('learn/daily/app.js');
+const IV_SKILLS = ((app.match(/IV_SKILLS = \[([^\]]*)\]/) || [])[1] || '').match(/[a-z0-9]+/g) || [];
+const box = { window: {} };
+vm.createContext(box);
+for (const f of ['tracks', 'te', 'memes', 'glossary', 'arcade'].concat(IV_SKILLS.map(s => 'interview-' + s))) {
+  try { vm.runInContext(read('learn/daily/' + f + '.js'), box, { filename: f + '.js' }); } catch (e) { bad('learn/daily/' + f + '.js', 'cannot load: ' + e.message); }
+}
+const W = box.window, T = W.KV_TRACKS, TE = W.KV_TE;
+if (!T || !TE) { bad('learn/daily', 'tracks.js or te.js did not set window.KV_TRACKS / window.KV_TE'); finish(); }
+
+const NEED = { learn: ['title', 'body'], choice: ['q', 'a', 'w', 'why'], check: ['a', 'w', 'why'], output: ['code', 'a', 'w', 'why'],
+  bug: ['q', 'code', 'bad', 'why'], order: ['q', 'items', 'why'], pipe: ['q', 'steps', 'extra', 'why'],
+  indent: ['q', 'step', 'lines', 'why'], cmd: ['q', 'parts', 'extra', 'why'] };
+const LANGS = new Set((((app.match(/var FILE = \{([^}]*)\}/) || [])[1] || '').match(/\w+(?=:)/g) || []).concat('text'));
+const RICH = ['q', 'why', 'title', 'body'];               // shown with K.rich: `code` and **bold** work there
+const ODD = /[ ­‐‑​﻿]/;    // look like a space or a hyphen but are not
+const spans = s => (String(s).match(/`[^`]*`/g) || []).sort().join('\u0001');
+const isCode = s => /^`[^`]+`$/.test(String(s));        // the whole option is one piece of `code`
+function text(where, s, rich) {
+  if (typeof s !== 'string' || !s.trim()) return bad(where, 'empty or missing text');
+  if ((s.split('`').length - 1) % 2) bad(where, 'odd number of ` (backticks)');
+  if (rich && (s.replace(/`[^`]*`/g, '').split('**').length - 1) % 2) bad(where, 'odd number of ** (bold)');
+  if (ODD.test(s)) bad(where, 'invisible or look-alike character; use a plain space or hyphen');
+}
+function options(where, o) {
+  text(where + '.a', String(o.a));
+  if (!Array.isArray(o.w) || o.w.length !== 3) return bad(where, 'needs exactly 3 wrong options');
+  o.w.forEach((x, i) => text(where + '.w' + i, String(x)));
+  if (new Set(o.w.map(String)).size !== 3) bad(where, 'two wrong options are the same');
+  if (o.w.map(String).includes(String(o.a))) bad(where, 'the answer is also a wrong option');
+  const ws = new Set(o.w.map(isCode));
+  if (ws.size === 1 && !ws.has(isCode(o.a))) bad(where, (isCode(o.a) ? 'only the answer is written as `code`' : 'every wrong option is `code` but the answer is not') + ', so it stands out');
+}
+
+/* what the browser shows for a line of code: run the real highlighter from app.js, then read each piece between the tags */
+const part = (src, re, name) => { const m = re.exec(src); if (!m) bad('check.js', 'cannot find ' + name + '; update check.js'); return m ? m[0] : ''; };
+const hlLine = vm.runInNewContext('(function () { ' + part(read('learn/common/learn.js'), /function esc\(s\) \{[\s\S]*?\n  \}/, 'esc() in learn.js') + ' var K = { esc: esc }; ' +
+  part(app, /var KW = \/.*\/[a-z]*;/, 'KW in app.js') + part(app, /function hlPy\([\s\S]*?function hlLine\(.*/, 'hlLine() in app.js') + '\nreturn hlLine; })()');
+const CHARS = { lt: '<', gt: '>', quot: '"', '#39': "'", amp: '&' };
+const seenText = html => html.split(/<[^>]+>/).map(t => t.replace(/&(lt|gt|quot|#39|amp);/g, (m, e) => CHARS[e])).join('');
+function shown(where, code, lang) {
+  for (const l of [].concat(code).join('\n').split('\n')) if (seenText(hlLine(l, lang)) !== l) return bad(where, 'the code shows as "' + seenText(hlLine(l, lang)).slice(0, 70) + '"');
+}
+
+/* 3. cards and their Telugu */
+const ids = new Set(), unitIds = new Set(), trackIds = new Set();
+for (const t of T.tracks) {
+  if (trackIds.has(t.id)) bad('track ' + t.id, 'duplicate id');
+  trackIds.add(t.id);
+  if (!(TE.tracks || {})[t.id]) bad('te.js track ' + t.id, 'missing');
+  for (const u of t.units) {
+    const um = /^([a-z0-9]+)\.([bia])\.(\d\d)$/.exec(u.id);
+    if (!um || um[1] !== t.id || um[2] !== u.level) bad('unit ' + u.id, 'id must be <skill>.<level>.<nn> and match its skill and level');
+    if (unitIds.has(u.id)) bad('unit ' + u.id, 'duplicate id');
+    unitIds.add(u.id);
+    if (!(TE.units || {})[u.id]) bad('te.js unit ' + u.id, 'missing');
+    for (const c of u.cards) {
+      const w = c.id || '(a card without id in ' + u.id + ')';
+      if (!String(c.id).startsWith(u.id + '.') || !/^\d+$/.test(String(c.id).slice(u.id.length + 1))) bad(w, 'id must be ' + u.id + '.<n>');
+      if (ids.has(c.id)) bad(w, 'duplicate id (ids must never change or repeat)');
+      ids.add(c.id);
+      if (!NEED[c.t]) { bad(w, 'unknown card type ' + c.t); continue; }
+      for (const f of NEED[c.t].concat('topic')) if (c[f] == null || c[f] === '') bad(w, 'missing ' + f);
+      if (c.lang && !LANGS.has(c.lang)) bad(w, 'unknown code language ' + c.lang + ' (add it to FILE in app.js)');
+      for (const f of RICH) if (c[f] != null) text(w + '.' + f, c[f], true);
+      if (NEED[c.t].includes('w')) options(w, c);
+      if (c.t === 'output' && /^What does (this|the)( \w+)? (print|return)\?$/.test(c.q || '')) bad(w, 'the question only repeats the label above it; leave q out');
+      if (c.code) shown(w, c.code, c.lang);
+      if (c.t === 'bug' && !(Number.isInteger(c.bad) && c.bad >= 0 && c.bad < c.code.length)) bad(w, 'the bad line is not inside the code');
+      if (c.t === 'order' && !(Array.isArray(c.items) && c.items.length >= 3)) bad(w, 'needs 3 or more items');
+      if (c.t === 'pipe' && !(c.steps.length >= 2 && c.steps.concat(c.extra).every(b => Array.isArray(b) && b[0] && b[1]))) bad(w, 'steps and extra must be [label, name] blocks');
+      if (c.t === 'indent' && !(Array.isArray(c.lines) && c.lines.every(l => Number.isInteger(l[0]) && typeof l[1] === 'string'))) bad(w, 'lines must be [spaces, text]');
+      if (c.t === 'cmd' && !(Array.isArray(c.parts) && c.parts.length >= 2)) bad(w, 'needs 2 or more parts');
+      const te = TE.cards[c.id], tw = 'te.js ' + w;
+      if (!te) { bad(tw, 'missing Telugu'); continue; }
+      const teNeed = c.t === 'learn' ? ['title', 'body'] : ['why'].concat(c.q != null ? ['q'] : [], c.t === 'order' ? ['items'] : [], c.t === 'pipe' ? ['steps', 'extra'] : []);
+      for (const f of teNeed) if (te[f] == null || te[f] === '') bad(tw, 'missing ' + f);
+      for (const f of RICH) if (te[f] != null) {
+        text(tw + '.' + f, te[f], true);
+        if (spans(te[f]) !== spans(c[f])) bad(tw + '.' + f, '`code` is not the same as in the English');
+      }
+      if (('a' in te) !== ('w' in te)) bad(tw, 'Telugu needs both a and w, or neither');
+      else if ('a' in te) {
+        options(tw, te);
+        [[te.a, c.a, 'a']].concat((te.w || []).map((x, i) => [x, (c.w || [])[i], 'w' + i])).forEach(([x, e, f]) => {
+          if (spans(x) !== spans(e)) bad(tw + '.' + f, '`code` is not the same as in the English');
+        });
+      }
+      for (const f of ['items', 'steps', 'extra']) if (te[f] && c[f] && te[f].length !== c[f].length) bad(tw, f + ': ' + te[f].length + ' in Telugu but ' + c[f].length + ' in English');
+    }
+  }
+}
+for (const id of Object.keys(TE.cards || {})) if (!ids.has(id)) bad('te.js ' + id, 'Telugu for a card that does not exist');
+const ph = s => (String(s).match(/\{\w+\}/g) || []).sort().join(' ');
+for (const [k, v] of Object.entries(TE.ui || {})) if (ph(k) !== ph(v)) bad('te.js ui "' + k + '"', 'the {placeholders} differ: ' + (ph(v) || 'none'));
+
+/* 4. memes, glossary, Interview Prep */
+const memeIds = new Set();
+for (const m of W.KV_MEMES || []) {
+  if (memeIds.has(m.id)) bad('meme ' + m.id, 'duplicate id');
+  memeIds.add(m.id);
+  if (!trackIds.has(m.tr)) bad('meme ' + m.id, 'unknown skill ' + m.tr);
+  for (const f of ['top', 'bottom', 'lesson']) {
+    text('meme ' + m.id + '.' + f, m[f], f === 'lesson');
+    text('meme ' + m.id + '.te.' + f, (m.te || {})[f], f === 'lesson');
+    if (spans((m.te || {})[f]) !== spans(m[f])) bad('meme ' + m.id + '.te.' + f, '`code` is not the same as in the English');
+  }
+}
+const names = new Map();
+for (const g of W.KV_GLOSS || []) {
+  for (const k of [g.key].concat(g.aliases || [])) {
+    const n = String(k).toLowerCase();
+    if (names.has(n)) bad('glossary ' + g.key, '"' + k + '" is also used by ' + names.get(n)); else names.set(n, g.key);
+  }
+  for (const f of ['term', 'def', 'te']) text('glossary ' + g.key + '.' + f, g[f]);
+}
+let nIv = 0;
+for (const sk of IV_SKILLS) {
+  const qs = (W.KV_IV || {})[sk], seen = new Set();
+  if (!Array.isArray(qs)) { bad('interview-' + sk + '.js', 'missing or empty'); continue; }
+  for (const q of qs) {
+    const w = 'interview ' + q.id, n = String(q.answer || '').split(/\s+/).filter(Boolean).length;
+    nIv++;
+    if (seen.has(q.id) || !String(q.id).startsWith(sk + '.')) bad(w, 'id must be unique and start with ' + sk + '.');
+    seen.add(q.id);
+    if (n < 40 || n > 100) bad(w, 'the answer has ' + n + ' words; keep it 40 to 100');
+    if (!Array.isArray(q.points) || q.points.length < 3 || q.points.length > 5) bad(w, 'needs 3 to 5 points');
+    for (const f of ['q', 'answer']) text(w + '.' + f, q[f]);
+    if (q.code) shown(w, q.code, q.lang);
+    if (ODD.test(JSON.stringify(q))) bad(w, 'invisible or look-alike character');
+  }
+}
+
+/* 5. pages, links and ?v= versions (the same rule as learn/_src/stamp.py) */
+const TEXT_EXT = /\.(js|css|html|json|webmanifest|svg|txt)$/, SITE = ['tokens.css', 'base.css', 'style.css', 'site.js'];
+const md5 = b => crypto.createHash('md5').update(b).digest('hex').slice(0, 8);
+const ver = rel => { let b = fs.readFileSync(at(rel)); if (TEXT_EXT.test(rel)) b = Buffer.from(b.toString('latin1').replace(/\r\n/g, '\n'), 'latin1'); return md5(b); };
+const siteVer = md5(Buffer.concat(SITE.map(n => fs.readFileSync(at('assets/' + n)))));
+const isFile = p => fs.existsSync(at(p)) && fs.statSync(at(p)).isFile();
+const want = p => p.startsWith('/assets/') ? (p.split('/').length === 3 && SITE.includes(p.split('/')[2]) ? siteVer : null) : (isFile(p) ? ver(p) : null);
+const exists = p => { p = decodeURI(p); return p.endsWith('/') ? isFile(p + 'index.html') : isFile(p) || isFile(p + '/index.html'); };
+function stamps(where, src, re) {
+  for (const m of src.matchAll(re)) {
+    const v = want(m[1]);
+    if (v && v !== m[2]) bad(where, m[1] + '?v=' + m[2] + ' is out of date (should be ' + v + '); run python learn/_src/stamp.py');
+  }
+}
+const REF = /(\/(?:learn|assets)\/[A-Za-z0-9_./-]+?)\?v=([0-9A-Za-z]+)/g;
+for (const pg of pages) {
+  const html = read(pg);
+  for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)[^"]*"/g)) if (!m[1].startsWith('//') && !exists(m[1])) bad(pg, 'links to a missing file ' + m[1]);
+  stamps(pg, html, REF);
+}
+const tePre = /[^\w-]te\.js\?v=([0-9A-Za-z]+)/.exec(read('learn/daily/index.html'));   // not "site.js"
+if (!tePre || tePre[1] !== ver('/learn/daily/te.js')) bad('learn/daily/index.html', 'the te.js preload version is out of date; run python learn/_src/stamp.py');
+stamps('learn/daily/app.js', app, REF);
+const ivv = (app.match(/IV_V = \{([^}]*)\}/) || [])[1] || '';
+for (const sk of IV_SKILLS) {
+  const m = new RegExp('\\b' + sk + ": '([0-9A-Za-z]+)'").exec(ivv), v = ver('/learn/daily/interview-' + sk + '.js');
+  if (!m || m[1] !== v) bad('learn/daily/app.js IV_V.' + sk, 'out of date (should be ' + v + '); run python learn/_src/stamp.py');
+}
+const sw = read('learn/sw.js');
+if (!/var CACHE = 'kv-learn-\d+'/.test(sw)) bad('learn/sw.js', "the cache name must look like 'kv-learn-<n>'");
+for (const list of ['PAGES', 'EXTRA']) {
+  const m = new RegExp('var ' + list + ' = \\[([^\\]]*)\\]').exec(sw);
+  if (!m) { bad('learn/sw.js', list + ' list not found'); continue; }
+  for (const u of m[1].match(/'[^']+'/g) || []) if (!exists(u.slice(1, -1))) bad('learn/sw.js ' + list, 'missing ' + u);
+}
+finish();
+
+function finish() {
+  if (errs.length) {
+    console.log('check.js found ' + errs.length + ' problem(s):\n- ' + errs.join('\n- '));
+    process.exit(1);
+  }
+  console.log('check.js OK: ' + js.length + ' JS files, ' + ids.size + ' cards with Telugu, ' + memeIds.size + ' memes, ' + names.size +
+    ' glossary names, ' + nIv + ' interview questions, ' + pages.length + ' pages, links and versions');
+  process.exit(0);
+}

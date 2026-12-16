@@ -248,8 +248,15 @@ function kvLearnMain() {
     if (!m0) return K.esc(text);
     return m0[1] + (m0[2] ? '<span class="d">- </span>' : '') + '<span class="k">' + K.esc(m0[3]) + '</span>:' + (m0[4] ? '<span class="v">' + K.esc(m0[4]) + '</span>' : '');
   }
-  function hlLine(l, lang) { return lang === 'yaml' || lang === 'k8s' || lang === 'ci' || lang === 'compose' ? hlYaml(l) : lang === 'python' || !lang ? hlPy(l) : K.esc(l).replace(/(#.*)$/, '<span class="d">$1</span>'); }
-  var FILE = { python: 'main.py', yaml: 'site.yml', ini: 'inventory.ini', sql: 'query.sql', shell: 'terminal', docker: 'Dockerfile', k8s: 'deployment.yaml', ci: '.github/workflows/ci.yml', compose: 'compose.yaml' };
+  function hlPlain(text) {   /* dim a # comment; split first and escape after, or a quote would show as its code */
+    var m = /^(.*?(?:^|\s))(#.*)$/.exec(text);
+    return m ? K.esc(m[1]) + '<span class="d">' + K.esc(m[2]) + '</span>' : K.esc(text);
+  }
+  function hlLine(l, lang) { return lang === 'yaml' || lang === 'k8s' || lang === 'ci' || lang === 'compose' ? hlYaml(l) : lang === 'python' || !lang ? hlPy(l) : hlPlain(l); }
+  function stdQ(c) { return (c.t === 'output' || c.t === 'check') && !!c.code && !c.q; }
+  function stdText(c) { return tr(c.lang === 'sql' ? 'What does it return?' : 'What does it print?'); }
+  function plain(s) { return String(s).replace(/`|\*\*/g, ''); }   /* for questions only: code may need its ** and ` */
+  var FILE = { python: 'main.py', yaml: 'site.yml', ini: 'inventory.ini', sql: 'query.sql', shell: 'terminal', docker: 'Dockerfile', k8s: 'deployment.yaml', ci: '.github/workflows/ci.yml', compose: 'compose.yaml', hcl: 'main.tf' };
   function codeBlock(lines, asButtons, lang) {
     var file = lang && lang !== 'python' && FILE[lang];
     var copy = asButtons ? '' : '<button type="button" class="cpbtn" data-copy="' + K.esc(lines.join('\n')) + '" aria-label="' + K.esc(tr('Copy this code')) + '">' + tr('⧉ Copy') + '</button>';
@@ -277,13 +284,12 @@ function kvLearnMain() {
       '<div class="prow"><span class="pav big">' + ICON.logo + '</span><div><h1>' + tr('What do you want to learn?') + '</h1>' +
       '<p class="pbio">' + tr('Pick one or more skills. Your feed teaches them step by step: <strong>Basic → Intermediate → Advanced</strong>. You can change this any time.') + '</p></div></div>' + langSwitch() +
       '<div class="skills" role="group" aria-label="Skills">' + T.tracks.map(function (t) {
-        var lu = liveUnits(t).length, on = chosen.indexOf(t.id) >= 0;
+        var lv = liveUnits(t), on = chosen.indexOf(t.id) >= 0, nc = lv.reduce(function (a, u) { return a + u.cards.length; }, 0);
         return '<button type="button" class="skill t-' + tkey(t.topic) + '" data-track="' + t.id + '" aria-pressed="' + on + '">' +
           '<span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span>' +
-          '<span class="sk-txt"><strong>' + K.esc(t.name) + ' <em class="skpill">' + tr('{n} of {m} units ready', { n: lu, m: t.units.length }) + '</em></strong><span>' + K.esc(t.blurb) + '</span></span>' +
+          '<span class="sk-txt"><strong>' + K.esc(t.name) + ' <em class="skpill">' + tr('{m} units · {c} cards', { m: lv.length, c: nc }) + '</em></strong><span>' + K.esc(t.blurb) + '</span></span>' +
           '<span class="sk-tick" aria-hidden="true"></span></button>';
       }).join('') + '</div>' +
-      '<p class="pick-note">' + tr('New units are added in every update. Skills with more units ready are best to start with.') + '</p>' +
       '<button type="button" class="btn go" id="pick-go"' + (chosen.length ? '' : ' hidden') + '>' + (chosen.length ? tr('Start learning ({n}) ↓', { n: chosen.length }) : tr('Pick at least one skill')) + '</button>' +
       '</div></section>';
     var go = document.getElementById('pick-go');
@@ -495,10 +501,9 @@ function kvLearnMain() {
 
   function speedQuestion(sec, k) {
     var g = gbs[k], c = g.qs[g.i], play = sec.querySelector('.gbplay');
-    var codeQ = c.t === 'output' || (c.t === 'check' && c.code && !c.q);
     play.innerHTML = '<div class="gbbar" aria-hidden="true"><i style="width:' + Math.max(0, (g.limit - (Date.now() - g.t0)) / g.limit * 100) + '%"></i></div>' +
       '<p class="gbmeta"><span>' + tr('Question {n} of {m}', { n: g.i + 1, m: g.qs.length }) + '</span><span class="gbtime"></span><span>' + (g.combo > 1 ? '🔥 combo ×' + g.combo : '') + '</span></p>' +
-      (codeQ ? '<p class="gbq">' + tr(c.lang === 'sql' ? 'What does it return?' : 'What does it print?') + '</p>' + codeBlock(c.code.split('\n'), false, c.lang) : '<p class="gbq">' + K.rich(c.q) + '</p>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '')) +
+      '<p class="gbq">' + (stdQ(c) ? stdText(c) : K.rich(c.q)) + '</p>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
       choiceList(c) + '<p class="gbflash" role="status" aria-live="polite"></p>';
   }
 
@@ -538,7 +543,7 @@ function kvLearnMain() {
 
   function levelProgress(t) {
     var lu = liveUnits(t), du = lu.filter(unitDone).length, nu = nextUnit(t);
-    return { live: lu.length, done: du, next: nu, label: nu ? LEVEL[nu.level] + ' · ' + tr('Unit {n}', { n: nu.n }) + ': ' + nu.title : tr(lu.length ? 'All ready units done' : 'Coming soon') };
+    return { live: lu.length, done: du, next: nu, label: nu ? LEVEL[nu.level] + ' · ' + tr('Unit {n}', { n: nu.n }) + ': ' + nu.title : tr(lu.length ? 'All units done' : 'Coming soon') };
   }
 
   function intro() {
@@ -620,8 +625,8 @@ function kvLearnMain() {
     return '<li class="t-' + tkey(t.topic) + '" data-trow="' + t.id + '"><details><summary>' +
       '<span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span>' +
       '<span class="tr-txt"><strong>' + K.esc(t.name) + '</strong><span class="tr-now">' + K.esc(p.label) + '</span>' +
-      '<span class="bar" role="img" aria-label="' + p.done + ' of ' + p.live + ' ready units done"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="tr-count">' + tr('{n} of {m} ready units done · {p} planned', { n: p.done, m: p.live, p: t.units.length }) + '</span></span>' +
+      '<span class="bar" role="img" aria-label="' + K.esc(tr('{n} of {m} units done', { n: p.done, m: p.live })) + '"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="tr-count">' + tr('{n} of {m} units done', { n: p.done, m: p.live }) + '</span></span>' +
       '<span class="tr-open" aria-hidden="true">' + tr('Path') + ' ▾</span></summary><div class="pathbox"></div></details></li>';
   }
 
@@ -684,11 +689,11 @@ function kvLearnMain() {
       '<span class="dcount">' + (rev ? '🔁' : (c.pos + 1) + '/' + u.cards.length) + '</span>' +
       (rev ? '' : '<span class="ubar" aria-hidden="true"><i style="width:' + Math.round((c.pos + 1) / u.cards.length * 100) + '%"></i></span>') + '</header>' +
       (rev ? '<p class="dtype review-type">🔁 ' + tr('Review') + (st.review[c.id] && st.review[c.id].step ? ' ' + tr('{n} of 3', { n: st.review[c.id].step + 1 }) : '') + '</p>' : '') +
-      '<p class="dtype' + (isGame ? ' game-type' : c.t === 'learn' ? ' learn-type' : c.t === 'check' ? ' check-type' : '') + '">' + (isGame ? '🎮 ' : c.t === 'learn' ? '💡 ' : c.t === 'check' ? '✅ ' : '') + (c.t === 'output' && c.lang === 'sql' ? tr('What does it return?') : TYPE[c.t]) + '</p>';
+      '<p class="dtype' + (isGame ? ' game-type' : c.t === 'learn' ? ' learn-type' : c.t === 'check' ? ' check-type' : '') + '">' + (isGame ? '🎮 ' : c.t === 'learn' ? '💡 ' : c.t === 'check' ? '✅ ' : '') + (c.t === 'output' ? (c.q ? TYPE.choice : stdText(c)) : TYPE[c.t]) + '</p>';
     var body = '';
     if (c.t === 'learn') body = '<h2 class="dq">' + K.esc(c.title) + '</h2><p class="lbody">' + gl(K.rich(c.body)) + '</p>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
       '<div class="mbar"><button type="button" class="btn go" data-got>' + tr('Got it ✓') + '</button></div>';
-    else if (c.t === 'output') body = codeBlock(c.code.split('\n'), false, c.lang) + choiceList(c);
+    else if (c.t === 'output') body = (c.q ? '<h2 class="dq' + (c.q.length > 90 ? ' dq-long' : '') + '">' + K.rich(c.q) + '</h2>' : '') + codeBlock(c.code.split('\n'), false, c.lang) + choiceList(c);
     else if (c.t === 'choice') body = '<h2 class="dq">' + K.rich(c.q) + '</h2>' + choiceList(c);
     else if (c.t === 'check') body = '<h2 class="dq">' + K.rich(c.q || tr(c.lang === 'sql' ? 'What does this query return?' : 'What does this print?')) + '</h2>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') + choiceList(c);
     else if (c.t === 'bug') body = '<h2 class="dq">' + K.rich(c.q) + '</h2>' + codeBlock(c.code, true, c.lang);
@@ -716,8 +721,8 @@ function kvLearnMain() {
   }
 
   function shareText(c) {
-    var what = c.t === 'learn' ? c.title + ': ' + c.body : (c.t === 'output' || (c.t === 'check' && c.code && !c.q)) ? tr(c.lang === 'sql' ? 'What does this SQL query return?' : c.lang === 'shell' ? 'What does this command print?' : 'What does this Python code print?') + '\n\n' + c.code : c.q;
-    return tr(c.t === 'learn' ? 'Learn this in 1 minute' : 'Can you solve this?') + ' (' + c.unit.track.name + ')\n' + what.replace(/`|\*\*/g, '') +
+    var what = c.t === 'learn' ? c.title + ': ' + c.body : stdQ(c) ? tr(c.lang === 'sql' ? 'What does this SQL query return?' : c.lang === 'shell' ? 'What does this command print?' : 'What does this Python code print?') : c.q;
+    return tr(c.t === 'learn' ? 'Learn this in 1 minute' : 'Can you solve this?') + ' (' + c.unit.track.name + ')\n' + plain(what) + (c.code && (c.t === 'output' || c.t === 'check') ? '\n\n' + c.code : '') +
       '\n\n' + tr('Try it on Kramavriddhi Learn:') + ' ' + URL + (LANG === 'te' ? '?lang=te' : '') + '#card=' + c.id;
   }
 
@@ -934,8 +939,8 @@ function kvLearnMain() {
       var t = TR[li.getAttribute('data-trow')], p = levelProgress(t), pct = p.live ? Math.round(p.done / p.live * 100) : 0;
       li.querySelector('.tr-now').textContent = p.label;
       li.querySelector('.bar i').style.width = pct + '%';
-      li.querySelector('.bar').setAttribute('aria-label', p.done + ' of ' + p.live + ' ready units done');
-      li.querySelector('.tr-count').textContent = tr('{n} of {m} ready units done · {p} planned', { n: p.done, m: p.live, p: t.units.length });
+      li.querySelector('.bar').setAttribute('aria-label', tr('{n} of {m} units done', { n: p.done, m: p.live }));
+      li.querySelector('.tr-count').textContent = tr('{n} of {m} units done', { n: p.done, m: p.live });
       var box = li.querySelector('.pathbox'); if (li.querySelector('details').open) box.innerHTML = pathHtml(t);
     });
   }
@@ -1203,7 +1208,7 @@ function kvLearnMain() {
     var ids = Object.keys(st.revealed).filter(function (id) { return CARD[id]; }).sort(function (a, b) { return st.revealed[b].d - st.revealed[a].d; });
     if (!ids.length) return '';
     return '<h3 class="pfh">🔓 ' + tr('Solutions I opened') + ' (' + ids.length + ')</h3><p class="nhelp">' + tr('Tap one to open that reel again and read the concept.') + '</p><ul class="savedlist">' + ids.slice(0, 30).map(function (id) {
-      var c = CARD[id], title = c.t === 'learn' ? c.title : (c.t === 'output' || (c.t === 'check' && c.code && !c.q)) ? tr('What does this print?') + ' ' + c.code.split('\n')[0] : c.q.replace(/`|\*\*/g, '');
+      var c = CARD[id], title = c.t === 'learn' ? c.title : stdQ(c) ? stdText(c) + ' ' + c.code.split('\n')[0] : plain(c.q);
       return '<li class="t-' + tkey(c.topic) + '"><a href="#card=' + id + '"><span class="pav" aria-hidden="true">' + K.esc(topicOf(c).ab) + '</span><span><strong>' + K.esc(c.unit.track.name) + ' · ' + K.esc(c.unit.title) + '</strong><br>' + K.esc(title.length > 80 ? title.slice(0, 78) + '…' : title) + '</span></a></li>';
     }).join('') + '</ul>';
   }
@@ -1647,16 +1652,19 @@ function kvLearnMain() {
   function renderEnd() {
     var el = document.getElementById('endin'); if (!el) return;
     var n = todayCount(), s = streakNow(), more = qi < queue.length;
+    var open = st.tracks.some(function (id) { return !!nextUnit(TR[id]); });   /* the last units can be on screen but not answered yet */
     var share = 'I am learning ' + st.tracks.map(function (id) { return TR[id].name; }).join(', ') + ' step by step on Kramavriddhi Learn' + (s > 1 ? ' (' + s + '-day streak 🔥)' : '') + '. Free, in a scrolling feed: ' + URL;
     el.innerHTML =
       '<p class="kicker">' + tr('Today · {n} of {m} cards', { n: Math.min(n, GOAL), m: GOAL }) + '</p>' +
       (n >= GOAL
         ? '<h2>' + tr('Daily goal done!') + ' 🔥 ' + s + '</h2><p>' + (s > 1 ? tr('{n} days in a row.', { n: s }) + ' ' : '') + tr('Come back tomorrow to keep your streak.') + (st.best > s ? ' ' + tr('Your best: {n}.', { n: st.best }) : '') + ' ' + tr('You can also keep going now.') + '</p>'
+        : !more && !open ? '<h2>' + tr('You are all caught up') + '</h2>'
         : '<h2>' + tr('{n} more to reach today’s goal', { n: GOAL - n }) + '</h2><p>' + tr('Finish {n} cards a day to grow your streak.', { n: GOAL }) + (s ? ' (🔥 ' + s + ')' : '') + '</p>') +
       (more ? '<button type="button" class="btn go" data-more>' + tr('Load the next units ↓') + '</button>'
-            : '<p class="alldone">' + tr('🎉 You have finished every ready unit in your skills. New units arrive in every update, or <a href="?pick=1" data-pick>add another skill</a>.') + '</p>') +
+        : '<p class="alldone">' + tr(open ? 'These are the last units in your skills. Scroll up to finish any card you skipped.' : '🎉 You finished every unit in your skills.') + '</p><div class="mbar">' +
+          (open ? '' : '<a class="btn go" href="?interview=1" data-ivopen="" data-from="alldone">' + tr('🎤 Interview Prep') + '</a>') + '<a class="btn ghost" href="?pick=1" data-pick>' + tr('Add another skill') + '</a></div>') +
       '<div class="mbar endnav">' + (BUD ? '<button type="button" class="btn ghost" data-bopen>' + tr('Where next? 🦜') + '</button>' : '') + (drillOpen() ? '<button type="button" class="btn ghost" data-drill>' + tr('⚡ Pocket CLI drill') + '</button>' : '') +
-        (n >= GOAL ? '<a class="btn ghost" href="?interview=1" data-ivopen="" data-from="end">' + tr('🎤 Interview Prep') + '</a>' : '') + '</div>' +
+        (n >= GOAL && (more || open) ? '<a class="btn ghost" href="?interview=1" data-ivopen="" data-from="end">' + tr('🎤 Interview Prep') + '</a>' : '') + '</div>' +
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
       (reviewsOn(today + 1) ? '<p class="revline">🔁 ' + tr(reviewsOn(today + 1) > 1 ? '{n} cards to review tomorrow.' : '1 card to review tomorrow.', { n: reviewsOn(today + 1) }) + '</p>' : '') +
       savedList() + revealedList() +
@@ -1667,7 +1675,7 @@ function kvLearnMain() {
     var ids = Object.keys(st.saved).filter(function (id) { return CARD[id]; });
     if (!ids.length) return '';
     return '<h3>🔖 ' + tr('Saved for later') + ' (' + ids.length + ')</h3><ul class="savedlist">' + ids.slice(0, 20).map(function (id) {
-      var c = CARD[id], title = c.t === 'learn' ? c.title : (c.t === 'output' || (c.t === 'check' && c.code && !c.q)) ? tr('What does this print?') + ' ' + c.code.split('\n')[0] : c.q.replace(/`|\*\*/g, '');
+      var c = CARD[id], title = c.t === 'learn' ? c.title : stdQ(c) ? stdText(c) + ' ' + c.code.split('\n')[0] : plain(c.q);
       return '<li class="t-' + tkey(c.topic) + '"><a href="#card=' + id + '"><span class="pav" aria-hidden="true">' + K.esc(topicOf(c).ab) + '</span><span>' + K.esc(c.unit.track.name) + ' · ' + K.esc(title.length > 70 ? title.slice(0, 68) + '…' : title) + '</span></a></li>';
     }).join('') + '</ul>';
   }
@@ -1719,8 +1727,8 @@ function kvLearnMain() {
     if (!quiet) { sec.querySelector('.nmsg').textContent = v ? tr('Saved ✓') : tr('Note removed'); K.track('note_save', { topic: c.topic }); }
   }
   function askText(c, note) {
-    var what = c.t === 'learn' ? c.title : c.q || tr('What does this print?') + '\n' + (c.code || '');
-    return tr('I have a doubt in this {s} question:', { s: c.unit.track.name }) + '\n' + String(what).replace(/`|\*\*/g, '') +
+    var what = c.t === 'learn' ? c.title : stdQ(c) ? stdText(c) : c.q;
+    return tr('I have a doubt in this {s} question:', { s: c.unit.track.name }) + '\n' + plain(what) + (c.code && c.t !== 'learn' ? '\n' + [].concat(c.code).join('\n') : '') +
       (note && note.trim() ? '\n\n' + tr('My doubt:') + ' ' + note.trim() : '') + '\n\n' + URL + (LANG === 'te' ? '?lang=te' : '') + '#card=' + c.id;
   }
 
@@ -1994,12 +2002,11 @@ function kvLearnMain() {
     }
   }
   function chQuestion() {
-    var c = CH.qs[CH.i], codeQ = c.t === 'output' || (c.t === 'check' && c.code && !c.q);
+    var c = CH.qs[CH.i];
     var html = '<div class="chtop"><button type="button" class="btn ghost chquit" data-chquit>' + tr('✕ Quit') + '</button>' + (CH.practice ? '<span class="chtag">' + tr('Practice') + '</span>' : '') + '</div>' +
       (CH.practice ? '' : '<div class="gbbar" aria-hidden="true"><i style="width:' + ((CH_MS - CH.ms) / CH_MS * 100) + '%"></i></div>') +
       '<p class="gbmeta"><span>' + tr('Question {n} of {m}', { n: CH.i + 1, m: CH.qs.length }) + '</span><span class="gbtime">' + (CH.practice ? '' : mmss(CH_MS - CH.ms)) + '</span><span>' + tr('✓ {n}', { n: CH.right }) + '</span></p>' +
-      (codeQ ? '<h2 class="gbq chq" tabindex="-1">' + tr(c.lang === 'sql' ? 'What does it return?' : 'What does it print?') + '</h2>' + codeBlock(c.code.split('\n'), false, c.lang)
-        : '<h2 class="gbq chq" tabindex="-1">' + K.rich(c.q) + '</h2>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '')) +
+      '<h2 class="gbq chq" tabindex="-1">' + (stdQ(c) ? stdText(c) : K.rich(c.q)) + '</h2>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
       choiceList(c) + '<p class="gbflash" role="status" aria-live="polite"></p>' +
       '<div class="mbar chnextbar" hidden><button type="button" class="btn primary" data-chnext>' + tr('Next →') + '</button></div>' +
       '<div class="chquitbox" hidden><p>' + tr(CH.practice ? 'Stop this practice round? It does not use any of your tries.' : 'Quit this try? It will count as 1 of your 3 tries, with the answers you gave so far.') + '</p>' +
@@ -2515,12 +2522,13 @@ function kvLearnMain() {
      Think and say the answer aloud, see the model answer, tick key points, rate yourself.
      Self-rated practice: no coins, no badges from one session; honest "not a test" line.
      ===================================================================== */
-  var IV_SKILLS = ['py', 'sql', 'lx', 'az', 'aws'], IV_V = 1, IV = null;
+  /* IV_V: one file version per skill, written by learn/_src/stamp.py (never by hand) */
+  var IV_SKILLS = ['py', 'sql', 'lx', 'az', 'aws'], IV_V = { py: 'cfe6bb4c', sql: 'e233439a', lx: 'ef54fabe', az: '661489c9', aws: 'a04ba77f' }, IV = null;
   var IV_BOX = [1, 3, 7, 14];
   function ivStore() { var s = st.iv || (st.iv = {}); s.q = s.q || {}; return s; }
   function ivLoad(sk, cb) {
     if (window.KV_IV && window.KV_IV[sk]) return cb(false);
-    var sc = document.createElement('script'); sc.src = '/learn/daily/interview-' + sk + '.js?v=' + IV_V;
+    var sc = document.createElement('script'); sc.src = '/learn/daily/interview-' + sk + '.js?v=' + IV_V[sk];
     sc.onload = function () { cb(!(window.KV_IV && window.KV_IV[sk])); }; sc.onerror = function () { cb(true); };
     document.head.appendChild(sc);
   }
@@ -2810,6 +2818,9 @@ function kvLearnMain() {
     K.track('skill_link', { track: sk[1] });
     history.replaceState(null, '', location.pathname + location.hash);
   }
+  /* an ?interview=py link (shared by a friend, or on /learn/python/) must open the questions for a brand-new visitor too */
+  var ivm = /[?&]interview=([a-z0-9]+)/.exec(location.search);
+  if (ivm && !st.tracks.length && IV_SKILLS.indexOf(ivm[1]) >= 0) { st.tracks.push(ivm[1]); save(); }
   if (!st.tracks.length || /[?&]pick=1/.test(location.search)) renderPicker();
   else if (/[?&]profile=1/.test(location.search)) renderProfile();
   else if (/[?&]challenge=/.test(location.search)) renderChallenge();
@@ -2823,7 +2834,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=31';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=b77cc196';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

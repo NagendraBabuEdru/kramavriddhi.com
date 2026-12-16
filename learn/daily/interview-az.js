@@ -224,7 +224,7 @@ window.KV_IV["az"] = [
 "q": "What does this query do in a Synapse serverless SQL pool?",
 "code": "SELECT TOP 10 *\nFROM OPENROWSET(\n  BULK 'https://myaccount.dfs.core.windows.net/lake/sales/*.parquet',\n  FORMAT = 'PARQUET'\n) AS rows;",
 "lang": "sql",
-"answer": "It reads up to 10 rows directly from Parquet files in the data lake, without loading them into a table first. OPENROWSET with BULK points to the file path, and FORMAT says the files are Parquet. Serverless SQL pool is good for quick exploration because there is no cluster to manage. For example, I can check a raw folder before building a pipeline. For new warehouse projects, Microsoft now suggests Microsoft Fabric, but this pattern is still common in Synapse.",
+"answer": "It reads up to 10 rows directly from Parquet files in the data lake, without loading them into a table first. OPENROWSET with BULK points to the file path, and FORMAT says the files are Parquet. Serverless SQL pool is good for quick exploration because there is no cluster to manage. For example, I can check a raw folder before building a pipeline. Microsoft Fabric is the newer option for warehouse projects, but this pattern is still common in Synapse.",
 "points": [
 "OPENROWSET reads files in place",
 "FORMAT PARQUET tells the file type",

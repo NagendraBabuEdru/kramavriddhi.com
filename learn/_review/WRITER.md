@@ -23,7 +23,7 @@ Plain JavaScript object literals; double quotes for strings that contain a singl
 ## Card formats
 - `{ t: 'learn', title, body, code?, lang? }` — body 2–3 short sentences, `backticks` for commands/code, **bold** for key words; code 1–5 lines.
 - `{ t: 'choice', q, a, w: [3 wrong], why }`
-- `{ t: 'output', q?, code, lang, a, w, why }` — only when the output is certain (SQL that runs the same in SQLite, or shown in official docs).
+- `{ t: 'output', q?, code, lang, a, w, why }` — only when the output is certain (SQL that runs the same in SQLite, or shown in official docs). `q` shows above the code: use it for table rows or a special condition, and leave it out when it would only say "What does this print?".
 - `{ t: 'bug', q, code: [lines], lang, bad: 0-based index, why, fix: "corrected line" }` — exactly one wrong line; question says what goes wrong.
 - `{ t: 'order', q, items: [3–5 items in the CORRECT order], why }`
 - `{ t: 'pipe', q, steps: [[GLYPH, name], ...] (3–5; glyph max 4 capital letters; first step may add 'src' as 3rd item), extra: [[GLYPH, name]] (exactly 1 block that does not belong), why }`
@@ -33,7 +33,7 @@ Plain JavaScript object literals; double quotes for strings that contain a singl
 `lang`: `'shell'` (aws / gcloud / bq / dnf / systemctl / firewall-cmd / oc / podman commands), `'sql'` (Snowflake, BigQuery, generic SQL), `'yaml'`, `'k8s'` (Kubernetes / OpenShift manifests), `'python'`.
 
 ## Rules
-- `a` not in `w`; the 3 `w` different, believable beginner mistakes, none "also right".
+- `a` not in `w`; the 3 `w` different, believable beginner mistakes, none "also right". All 4 options look alike: the answer is never the only one in `backticks`, or the only one without them.
 - `why`: 1–2 short sentences that teach (and name the common mistake).
 - Simple English. Indian context welcome (Asha, Ravi, Lakshmi; Guntur, Pune; ₹).
 - **Facts exactly as in the official docs.** Put `src: "official page URL"` on every card that states a checkable fact (the reviewer opens them). No made-up flags or output. **No prices, quotas, free-tier amounts or limits** (they change). No preview features.

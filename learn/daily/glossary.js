@@ -674,7 +674,7 @@ window.KV_GLOSS = [
 "te": "Reports, analysis కోసం పెద్ద మొత్తంలో శుభ్రమైన data ని నిల్వ చేసే database.",
 "cloud": {
 "aws": "Amazon Redshift",
-"azure": "Azure Synapse Analytics",
+"azure": "Fabric Data Warehouse or Azure Synapse Analytics",
 "gcp": "BigQuery"
 }
 },

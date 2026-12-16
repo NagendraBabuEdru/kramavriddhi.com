@@ -1,5 +1,9 @@
-"""Builds the learn/ pages: wraps each body_*.html in the site shell (top.html + bottom.html). Run: python learn/_src/compose.py"""
+"""Builds the learn/ pages: wraps each body_*.html in the site shell (top.html + bottom.html).
+   Run python learn/_src/stamp.py (it runs this file too). Every ?v= in a written page is set by stamp.py from the file's
+   contents, so write ?v=auto in top.html and body_*.html and never type a version number by hand."""
 import pathlib, sys, html
+sys.dont_write_bytecode = True   # no __pycache__ folder inside learn/
+from stamp import stamp, ver
 
 S = pathlib.Path(__file__).parent
 REPO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else S.parent.parent  # default: the repo root
@@ -32,7 +36,7 @@ PAGES = [
 for out, body, title, desc in [p for p in PAGES if (S / p[1]).exists()]:
     url = "https://kramavriddhi.com/" + out.replace("index.html", "")
     t = top.replace(OLD_T, html.escape(title, quote=True)).replace(OLD_D, html.escape(desc, quote=True)).replace(OLD_U, url)
-    extra = ('  <link rel="stylesheet" href="/learn/common/learn.css?v=53">\n'
+    extra = ('  <link rel="stylesheet" href="/learn/common/learn.css?v=auto">\n'
              '  <link rel="manifest" href="/learn/manifest.webmanifest">\n'
              '  <meta name="theme-color" content="#a46400">\n'
              '  <link rel="apple-touch-icon" href="/learn/icons/apple-touch-icon.png">\n'
@@ -42,15 +46,13 @@ for out, body, title, desc in [p for p in PAGES if (S / p[1]).exists()]:
     # Telugu font: loaded only in Telugu mode by the daily head script (launch plan 2 Dec 2026)
     t = t.replace("</head>", extra, 1)
     t = t.replace('content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, interactive-widget=resizes-content"', 1)
-    if body == "body_daily.html":   # UX r2-4: preload te.js early for Telugu learners; the version comes from app.js (one source)
-        import re
-        te_ver = re.search(r"/learn/daily/te\.js\?v=(\d+)", (REPO / "learn/daily/app.js").read_text(encoding="utf-8")).group(1)
+    if body == "body_daily.html":   # UX r2-4: preload te.js early for Telugu learners; same version as app.js loads (stamp.py)
         pre = ('  <script>try{var q=location.search,r=localStorage.getItem("kv-learn-feed")||"";'
                'if(/[?&]lang=te/.test(q)||(/"lang":"te"/.test(r)&&!/[?&]lang=en/.test(q))){var l=document.createElement("link");'
-               'l.rel="preload";l.as="script";l.href="/learn/daily/"+"te.js?v=' + te_ver + '";document.head.appendChild(l);'
-               'var f=document.createElement("link");f.rel="stylesheet";f.href="/learn/common/fonts-te.css?v=1";document.head.appendChild(f)}}catch(e){}</script>\n</head>')
+               'l.rel="preload";l.as="script";l.href="/learn/daily/"+"te.js?v=' + ver("learn/daily/te.js") + '";document.head.appendChild(l);'
+               'var f=document.createElement("link");f.rel="stylesheet";f.href="/learn/common/fonts-te.css?v=auto";document.head.appendChild(f)}}catch(e){}</script>\n</head>')
         t = t.replace("</head>", pre, 1)
-    page = t + (S / body).read_text(encoding="utf-8") + bottom
+    page = stamp(t + (S / body).read_text(encoding="utf-8") + bottom)
     p = REPO / out
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(page, encoding="utf-8", newline="\n")
