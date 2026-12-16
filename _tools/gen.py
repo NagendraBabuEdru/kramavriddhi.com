@@ -37,6 +37,8 @@ GUIDE_UPDATED = {
     **dict.fromkeys(["ts-rajiv-yuva-vikasam"], "2026-11-30"),
     # 7 Dec 2026 fact check
     **dict.fromkeys(["ap-deepam-2"], "2026-12-07"),
+    # 16 Dec 2026: AP Rabi non-paddy crop insurance date passed
+    **dict.fromkeys(["pm-fasal-bima-yojana"], "2026-12-16"),
 }
 MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
           "te": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"]}
@@ -184,7 +186,7 @@ SCHEMES = [
          summary="₹1,00,116 once for the marriage of a girl from a poor SC, ST, BC, EBC or minority family, paid to her mother."),
     dict(slug="pm-fasal-bima-yojana", name="PM Fasal Bima Yojana (Crop Insurance)", short="PM Fasal Bima Yojana",
          cat="farmers", cat_label="Farmers & Agriculture", icon="🌦️",
-         summary="Low-cost crop insurance against drought, floods, pests and unseasonal rain. AP Rabi 2026-27: enrol by 15 Dec (paddy 31 Dec)."),
+         summary="Low-cost crop insurance against drought, floods, pests and unseasonal rain. AP Rabi 2026-27: paddy open till 31 Dec; other crops closed on 15 Dec."),
     dict(slug="ap-fee-reimbursement", name="Fee Reimbursement & Post-Matric Scholarships (Andhra Pradesh)", short="AP Fee Reimbursement",
          state="ap", cat="education", cat_label="Education & Skills", icon="🏫",
          summary="Full tuition fee for college students from families earning up to ₹2.5 lakh, plus ₹10,000–₹20,000 a year for food and hostel to the mother."),
@@ -3141,7 +3143,7 @@ s = BY_SLUG["pm-fasal-bima-yojana"]
 write(f"schemes/{s['slug']}/index.html", article(s,
     lede="PM Fasal Bima Yojana (PMFBY) is the Central Government's crop insurance scheme. If your crop is damaged by drought, flood, cyclone, unseasonal rain, pests or disease, you get compensation. Farmers pay a small premium, at most 1.5% of the sum insured for Rabi food and oilseed crops, and the governments pay the rest.",
     description="PM Fasal Bima Yojana explained: premium (1.5% Rabi, 2% Kharif, 5% commercial), what is covered, how to enrol, claims, and Rabi 2026-27 last dates in Andhra Pradesh and Telangana status.",
-    facts=[("Your premium", "1.5% Rabi · 2% Kharif"), ("Commercial / horticulture", "Up to 5%"), ("AP Rabi 2026-27", "Enrol by 15 Dec (paddy 31 Dec)"), ("Helpline", "14447")],
+    facts=[("Your premium", "1.5% Rabi · 2% Kharif"), ("Commercial / horticulture", "Up to 5%"), ("AP Rabi 2026-27", "Paddy: by 31 Dec (other crops closed)"), ("Helpline", "14447")],
     body='''
         <h2>What is PM Fasal Bima Yojana?</h2>
         <p>PMFBY was launched on 18 February 2016. It protects farmers against crop loss from natural calamities, pests and diseases, from sowing to just after harvest. The Centre has allocated <strong>₹12,200 crore</strong> for it in 2026-27, and it is run by 25 states and union territories. Claims are paid directly into the farmer's bank account.</p>
@@ -3150,9 +3152,9 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         <ul>
           <li><strong>Andhra Pradesh</strong> is continuing PMFBY (and the weather-based scheme RWBCIS) for Kharif 2026 and <strong>Rabi 2026-27</strong>. Last dates to enrol:
             <ul>
-              <li>Rabi crops other than paddy: <strong>15 December 2026</strong></li>
+              <li>Rabi crops other than paddy: <strong>closed on 15 December 2026</strong> (we found no official extension as of 16 December)</li>
               <li>Paddy: <strong>31 December 2026</strong></li>
-              <li>RWBCIS: cashew by 15 November, tomato by 15 December</li>
+              <li>RWBCIS: cashew (15 November) and tomato (15 December) dates have passed</li>
             </ul>
           </li>
           <li>In AP the state paid the full premium for farmers in 2023 and 2024, but stopped this in 2025. Farmers now pay their own small share.</li>
@@ -3208,7 +3210,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 ''',
     faqs=[
         ("How much premium do farmers pay under PMFBY?", "At most 2% of the sum insured for Kharif food and oilseed crops, 1.5% for Rabi food and oilseed crops, and 5% for commercial and horticulture crops."),
-        ("What is the last date for PMFBY Rabi 2026-27 in Andhra Pradesh?", "15 December 2026 for notified Rabi crops other than paddy, and 31 December 2026 for paddy."),
+        ("What is the last date for PMFBY Rabi 2026-27 in Andhra Pradesh?", "Paddy: 31 December 2026. Other notified Rabi crops closed on 15 December 2026; we found no official extension as of 16 December."),
         ("Is PM Fasal Bima Yojana available in Telangana?", "Telangana left PMFBY in 2019-20. In September 2026 it said it plans to bring back crop insurance from Yasangi 2026-27, but no official notification had been issued as of 24 October 2026."),
         ("Can tenant farmers get crop insurance?", "Yes. Tenant farmers and sharecroppers can enrol with the documents the state asks for, such as a tenancy agreement or sowing certificate."),
         ("How do I report crop damage?", "For damage on your own field, report within 72 hours to the insurance company through helpline 14447, the Crop Insurance app, your bank or the agriculture officer."),
@@ -4016,7 +4018,7 @@ CHECKER_TEXT = {
             svanidhi="Street vendors get collateral-free loans of ₹15,000, ₹25,000 and ₹50,000 with a 7% interest subsidy.",
             apAuto="AP auto, taxi and maxi-cab owner-drivers got ₹15,000 a year (₹231 crore released on 17 Nov 2026; payment date awaited).",
             pmfby="Farmers can insure notified crops for a small premium: at most 1.5% for Rabi food and oilseed crops.",
-            pmfbyAp="Insure your Rabi crop for a small premium. AP last date: 15 December (paddy 31 December).",
+            pmfbyAp="AP Rabi paddy: insure by 31 December. Other Rabi crops closed on 15 December.",
             pmfbyTs="Telangana plans crop insurance from Yasangi 2026-27, but it is not notified yet. Ask your AEO.",
             apNethanna="BPL handloom weaver families who own a loom get ₹25,000 a year.",
             apMatsya="Sea fishermen families get ₹20,000 during the April–June fishing ban.",
@@ -4120,7 +4122,7 @@ CHECKER_TEXT = {
             svanidhi="వీధి వ్యాపారులకు హామీ లేకుండా ₹15,000, ₹25,000, ₹50,000 రుణాలు, 7% వడ్డీ రాయితీ.",
             apAuto="ఏపీలో సొంత ఆటో, ట్యాక్సీ, మ్యాక్సీ క్యాబ్ నడిపేవారికి ఏడాదికి ₹15,000 (2026 చెల్లింపు తేదీ ఇంకా ప్రకటించలేదు).",
             pmfby="నోటిఫై చేసిన పంటలకు తక్కువ ప్రీమియంతో బీమా: రబీ ఆహార, నూనెగింజల పంటలకు గరిష్ఠంగా 1.5%.",
-            pmfbyAp="తక్కువ ప్రీమియంతో మీ రబీ పంటకు బీమా. ఏపీలో చివరి తేదీ: 15 డిసెంబర్ (వరికి 31 డిసెంబర్).",
+            pmfbyAp="ఏపీ రబీ వరి: 31 డిసెంబర్ లోపు బీమా చేయండి. ఇతర రబీ పంటల గడువు 15 డిసెంబర్‌న ముగిసింది.",
             pmfbyTs="యాసంగి 2026-27 నుంచి పంటల బీమా తెస్తామని తెలంగాణ ప్రకటించింది, కానీ ఇంకా నోటిఫై చేయలేదు. మీ AEOను అడగండి.",
             apNethanna="సొంత మగ్గం ఉన్న BPL చేనేత కుటుంబాలకు ఏడాదికి ₹25,000.",
             apMatsya="సముద్ర వేటపై ఆధారపడిన మత్స్యకార కుటుంబాలకు ఏప్రిల్–జూన్ వేట నిషేధ సమయంలో ₹20,000.",
@@ -4871,9 +4873,9 @@ UPDATES = [
          title="Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed",
          text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara but is not officially confirmed as paid by 14 December.",
          link="/schemes/ap-thalliki-vandanam/"),
-    dict(kind="deadline", date="15 Oct 2026", until="2026-12-31",
-         title="AP crop insurance for Rabi: enrol by 15 December (paddy 31 December)",
-         text="Under PM Fasal Bima Yojana, farmers pay at most 1.5% premium for Rabi food and oilseed crops. Enrol through your bank, CSC or Rythu Seva Kendram; an Agristack farmer ID is needed.",
+    dict(kind="deadline", date="16 Dec 2026", until="2026-12-31",
+         title="AP Rabi crop insurance: only paddy is still open, till 31 December",
+         text="Enrolment for Rabi crops other than paddy closed on 15 December; we found no official extension. Paddy farmers can still enrol under PM Fasal Bima Yojana. Enrol through your bank, CSC or Rythu Seva Kendram; an Agristack farmer ID is needed.",
          link="/schemes/pm-fasal-bima-yojana/"),
     dict(kind="news", date="22 Nov 2026",
          title="AP Auto Drivers Sevalo: ₹231 crore released, payment date awaited",
@@ -4979,8 +4981,8 @@ TE_UPDATES = {
         "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59, ఆధార్‌లోని పుట్టిన తేదీ ప్రకారం) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ప్రణాళికా శాఖ నమోదు మార్గదర్శకాలు ఇచ్చిందని 21 నవంబర్ వార్త చెబుతోంది: గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు, రేషన్ కార్డుకు ఒక్క దరఖాస్తే, ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలి; ఒకరికంటే ఎక్కువ నామినీలను పెట్టవచ్చు. నమోదు 18 డిసెంబర్ వరకు అని వార్తలు, కాబట్టి మీ కుటుంబం అర్హమైతే అంతకుముందే శిబిరానికి వెళ్ళండి, చివరి తేదీని మీ గ్రామ పంచాయతీ లేదా వార్డు కార్యాలయంలో నిర్ధారించుకోండి. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
     "Rythu Bharosa Yasangi 2026-27: no release date yet": ("రైతు భరోసా యాసంగి 2026-27: విడుదల తేదీ ఇంకా లేదు",
         "7 డిసెంబర్‌న డబ్బులు రావచ్చని కొన్ని వార్తా సైట్లు చెప్పాయి, కానీ ప్రభుత్వం ఏ తేదీనీ నిర్ధారించలేదు. 14 డిసెంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు; 27 నవంబర్‌న కూడా ప్రతిపక్ష నాయకులు విడుదల కోసం అడుగుతున్నారు (వార్తలు)."),
-    "AP crop insurance for Rabi: enrol by 15 December (paddy 31 December)": ("ఏపీ రబీ పంటల బీమా: 15 డిసెంబర్ లోపు చేరండి (వరికి 31 డిసెంబర్)",
-        "పీఎం ఫసల్ బీమా యోజన కింద రబీ ఆహార, నూనెగింజల పంటలకు రైతు గరిష్ఠంగా 1.5% ప్రీమియం కడతారు. బ్యాంకు, CSC లేదా రైతు సేవా కేంద్రంలో చేరండి; అగ్రిస్టాక్ రైతు ఐడీ అవసరం."),
+    "AP Rabi crop insurance: only paddy is still open, till 31 December": ("ఏపీ రబీ పంటల బీమా: ఇప్పుడు వరికి మాత్రమే అవకాశం, 31 డిసెంబర్ వరకు",
+        "వరి కాకుండా ఇతర రబీ పంటల గడువు 15 డిసెంబర్‌న ముగిసింది; అధికారిక పొడిగింపు మాకు కనిపించలేదు. వరి రైతులు పీఎం ఫసల్ బీమాలో ఇంకా చేరవచ్చు. బ్యాంకు, CSC లేదా రైతు సేవా కేంద్రంలో చేరండి; అగ్రిస్టాక్ రైతు ఐడీ అవసరం."),
     "Annadata Sukhibhava 2nd instalment paid on 30 October": ("అన్నదాత సుఖీభవ రెండో విడత 30 అక్టోబర్‌న జమ",
         "ఒక్కో కుటుంబానికి ₹7,000 (రాష్ట్రం ₹5,000 + పీఎం కిసాన్ ₹2,000) సుమారు 46.86 లక్షల రైతు కుటుంబాల ఖాతాల్లో జమ అయిందని వార్తలు చెబుతున్నాయి. సాంకేతిక సమస్యల వల్ల సుమారు 17,828 మందికి రాలేదు; రైతు సేవా కేంద్రంలో అడగండి."),
     "Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed": ("తల్లికి వందనం రెండో విడత: కొత్త విద్యార్థులకు ₹13,000 ఆలస్యం",

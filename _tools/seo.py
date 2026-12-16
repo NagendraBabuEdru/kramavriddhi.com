@@ -90,7 +90,7 @@ SEO = {
     "ts-kalyana-lakshmi-shaadi-mubarak": ("Kalyana Lakshmi & Shaadi Mubarak: Apply, Status, Docs",
         "Kalyana Lakshmi & Shaadi Mubarak Telangana: ₹1,00,116 marriage help. Income limits, documents, how to apply and check status on ePASS."),
     "pm-fasal-bima-yojana": ("PM Fasal Bima Yojana: Rabi 2026 Last Date & Premium",
-        "PM Fasal Bima Yojana: crop insurance at 1.5% Rabi, 2% Kharif premium. AP Rabi 2026-27 last date 15 Dec (paddy 31 Dec). How to enrol and claim."),
+        "PM Fasal Bima Yojana: crop insurance at 1.5% Rabi, 2% Kharif premium. AP Rabi 2026-27 paddy last date 31 Dec. How to enrol and claim."),
     "ap-fee-reimbursement": ("AP Fee Reimbursement 2026: Eligibility, MTF, Jnanabhumi",
         "AP fee reimbursement (RTF) and post-matric scholarship (MTF): full tuition fee, ₹10,000–₹20,000 maintenance, ₹2.5 lakh income limit, Jnanabhumi status."),
     "ts-fee-reimbursement": ("Telangana Fee Reimbursement 2026: ePASS Eligibility",
