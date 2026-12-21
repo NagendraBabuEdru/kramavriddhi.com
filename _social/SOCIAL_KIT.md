@@ -61,7 +61,7 @@ Kramavriddhi explains Central, Andhra Pradesh and Telangana government schemes i
 Post them one per day. Put the website link in your bio and say "link in bio" in the caption (Instagram doesn't make caption links clickable).
 
 **Post 1 – Pragati Scholarship** (`post-1-pragati.png`)
-> ⚠️ **Don't post (17 Dec 2026): applications closed on 31 October.**
+> ⚠️ **Don't post: the image says 31 October; the last date is now 31 December (21 Dec 2026).**
 ```
 ⏰ అమ్మాయిలకు ఏడాదికి ₹50,000 స్కాలర్‌షిప్! చివరి తేదీ: 31 అక్టోబర్ 2026
 
@@ -139,7 +139,7 @@ AICTE Pragati Scholarship 🎓
 ```
 
 **Post 6 – Central Sector Scholarship** (`post-6-csss.png`)
-> ⚠️ **Don't post (17 Dec 2026): applications closed on 31 October.**
+> ⚠️ **Don't post: the image says 31 October; the last date is now 31 December (21 Dec 2026).**
 ```
 🎓 కాలేజీ విద్యార్థులకు ఏడాదికి ₹12,000–₹20,000 స్కాలర్‌షిప్! ⏰ చివరి తేదీ 31 అక్టోబర్ 2026
 
@@ -242,7 +242,7 @@ Independent, not govt · Never share OTP 👇
 **Before posting a dated Reel** (2, 5, 6): check the guide first. If the money has already been paid or an official date is out, skip that Reel and ask for an updated video.
 
 **Reel 1 – Pragati Scholarship (Telugu)** (`short-1-pragati.mp4`)
-> ⚠️ Don't post: applications closed on 31 October.
+> ⚠️ Don't post: it says 31 October; the last date is now 31 December. Post Reel 28 instead.
 ```
 🎓 అమ్మాయిలకు ఏడాదికి ₹50,000 స్కాలర్‌షిప్! ⏰ చివరి తేదీ 31 అక్టోబర్
 
@@ -299,7 +299,7 @@ Free scheme eligibility checker, about 1 minute.
 Pinned comment: `Try it: kramavriddhi.com/te/tools/scheme-eligibility-checker/ · మీకు ఏ పథకం వచ్చిందో కామెంట్ చేయండి 👇`
 
 **Reel 4 – Central Sector Scholarship (Telugu)** (`short-4-csss.mp4`)
-> ⚠️ Don't post: applications closed on 31 October.
+> ⚠️ Don't post: it says 31 October; the last date is now 31 December. Post Reel 29 instead.
 ```
 🎓 కాలేజీ విద్యార్థులకు ఏడాదికి ₹12,000–₹20,000! ⏰ చివరి తేదీ 31 అక్టోబర్
 
@@ -358,7 +358,7 @@ Pinned comment: `Telugu guide: kramavriddhi.com/te/schemes/ap-thalliki-vandanam/
 Pinned comment: `Guides: kramavriddhi.com/schemes/pm-kisan/ · kramavriddhi.com/schemes/ap-annadata-sukhibhava/`
 
 **Reel 7 – Pragati Scholarship (English)** (`short-7-pragati-en.mp4`)
-> ⚠️ Don't post: applications closed on 31 October.
+> ⚠️ Don't post: it says 31 October; the last date is now 31 December. Post Reel 28 instead.
 ```
 🎓 Girls get ₹50,000 every year! ⏰ Last date: 31 October
 
@@ -378,7 +378,7 @@ Share with girls who can apply 💛
 Pinned comment: `Full guide: kramavriddhi.com/schemes/aicte-pragati-scholarship/ ⏰ 31 Oct`
 
 **Reel 8 – Central Sector Scholarship (English)** (`short-8-csss-en.mp4`)
-> ⚠️ Don't post: applications closed on 31 October.
+> ⚠️ Don't post: it says 31 October; the last date is now 31 December. Post Reel 29 instead.
 ```
 🎓 College students get ₹12,000–₹20,000 a year! ⏰ Last date: 31 October
 
@@ -726,6 +726,7 @@ Free and independent.
 Pinned comment: `Try 5 cards today (3 minutes): kramavriddhi.com/learn/skills · Did you get it right? 👇`
 
 **Reel 26 – Telangana Indiramma Kutumba Jeevitha Bima, register by 18 Dec (reported), English** (`short-26-indiramma-bima-18dec-en.mp4`)
+> ⚠️ Don't post: the camps ended on 18 December.
 ```
 ⏰ Telangana: ₹5 lakh free life insurance. News says register by 18 December!
 
@@ -744,3 +745,80 @@ Independent page, not the government.
 #IndirammaBima #Telangana #TelanganaSchemes #LifeInsurance #Kramavriddhi
 ```
 Pinned comment: `Check the last date at your Gram Panchayat. Latest: kramavriddhi.com/updates/ 🛡️`
+
+**Reel 27 – AP Auto Driver Sevalo 2026-27, apply by 24 Dec (reported), English** (`short-27-auto-drivers-en.mp4`)
+```
+🛺 AP auto, taxi and maxi-cab drivers: ₹15,000. News says apply by 24 December!
+
+✅ You own the vehicle and drive it yourself
+📝 Apply 17–24 Dec at your village / ward secretariat
+🪪 e-KYC 1–5 Jan · launch planned 10 Jan
+🗂️ Licence, RC, Aadhaar, linked bank account
+⚠️ From news reports, not an official notice
+❌ Free: never pay anyone, never share your OTP
+
+ఆటో డ్రైవర్లకు ₹15,000: 24 డిసెంబర్ లోపు దరఖాస్తు (వార్తల ప్రకారం).
+Full details 👉 link in bio
+
+Independent page, not the government.
+
+#AutoDriverSevalo #AutoDrivers #APSchemes #AndhraPradesh #Kramavriddhi
+```
+Pinned comment: `Details: kramavriddhi.com/schemes/ap-auto-drivers-sevalo/ · Apply at your secretariat 🛺`
+
+**Reel 28 – Pragati Scholarship, last date 31 Dec, English** (`short-28-pragati-31dec-en.mp4`)
+```
+🎓 Girls get ₹50,000 every year! ⏰ Last date: 31 December
+
+✅ AICTE-approved degree or diploma: engineering, pharmacy, polytechnic
+✅ Family income below ₹8 lakh a year
+✅ Up to two girls per family
+📝 Apply free on scholarships.gov.in
+🏫 College verifies by 15 January 2027
+
+అమ్మాయిలకు ఏడాదికి ₹50,000. చివరి తేదీ 31 డిసెంబర్.
+Full details 👉 link in bio
+
+⚠️ Independent page, not the government. Apply only on official portals. We never ask for Aadhaar, OTP or money.
+
+#PragatiScholarship #AICTE #ScholarshipForGirls #NSP #Kramavriddhi
+```
+Pinned comment: `Full guide: kramavriddhi.com/schemes/aicte-pragati-scholarship/ ⏰ 31 Dec`
+
+**Reel 29 – Central Sector Scholarship, last date 31 Dec, English** (`short-29-csss-31dec-en.mp4`)
+```
+🎓 College students get ₹12,000–₹20,000 a year! ⏰ Last date: 31 December
+
+✅ Top 20% in your Class 12 board
+✅ Family income up to ₹4.5 lakh
+✅ Regular degree course, no other scholarship
+👦 50% boys · 👧 50% girls
+📝 Apply on scholarships.gov.in
+
+కాలేజీ విద్యార్థులకు ఏడాదికి ₹12,000–₹20,000. చివరి తేదీ 31 డిసెంబర్.
+Full details 👉 link in bio
+
+⚠️ Independent page, not the government. Apply only on official portals. We never ask for Aadhaar, OTP or money.
+
+#CentralSectorScholarship #CSSS #Scholarship2026 #CollegeStudents #Kramavriddhi
+```
+Pinned comment: `Full guide: kramavriddhi.com/schemes/central-sector-scholarship/ ⏰ 31 Dec`
+
+**Reel 30 – AP Rabi paddy crop insurance, by 31 Dec, English** (`short-30-paddy-insurance-en.mp4`)
+```
+🌾 AP paddy farmers: insure your Rabi crop by 31 December!
+
+💰 Premium at most 1.5% of the sum insured
+📝 Bank, CSC, Rythu Seva Kendram or pmfby.gov.in
+🪪 Agristack farmer ID needed
+🌧️ Damage? Report within 72 hours on 14447
+⚠️ Other Rabi crops closed on 15 December
+
+ఏపీ వరి రైతులు: 31 డిసెంబర్ లోపు పంట బీమా చేసుకోండి.
+Full details 👉 link in bio
+
+Independent page, not the government. We never ask for Aadhaar, OTP or money.
+
+#PMFBY #CropInsurance #PaddyFarmers #APFarmers #Kramavriddhi
+```
+Pinned comment: `Guide: kramavriddhi.com/schemes/pm-fasal-bima-yojana/ · Paddy till 31 Dec 🌾`

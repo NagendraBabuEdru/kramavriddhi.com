@@ -12,11 +12,11 @@ kit = open(os.path.join(ROOT, 'SOCIAL_KIT.md'), encoding='utf-8').read()
 kit = kit[kit.index('## 6. Instagram Reels'):]
 F = '`' * 3
 
-DEADLINE = {'23': '31 Mar', '26': '18 Dec (reported)'}
+DEADLINE = {'23': '31 Mar', '27': '24 Dec (reported)', '28': '31 Dec', '29': '31 Dec', '30': '31 Dec'}
 CHECK = {'5'}  # date-sensitive: check the guide before posting
-APPROVAL = {'24', '25'}  # waiting for the owner's yes
-SKIP = {'10': 'closed 15 Dec', '1': 'closed 31 Oct', '2': 'outdated', '4': 'closed 31 Oct', '6': 'outdated',
-        '7': 'closed 31 Oct', '8': 'closed 31 Oct', '14': 'paid 30 Oct',
+APPROVAL = {'24', '25', '27', '28', '29', '30'}  # waiting for the owner's yes
+SKIP = {'26': 'camps ended 18 Dec', '10': 'closed 15 Dec', '1': 'old date', '2': 'outdated', '4': 'old date', '6': 'outdated',
+        '7': 'old date', '8': 'old date', '14': 'paid 30 Oct',
         '15': 'period ended', '19': 'not confirmed', '22': 'launched, rules changed'}  # don't post
 TOPIC = {
     '1': 'Pragati Scholarship', '2': 'PM-KISAN 24th instalment', '3': 'Eligibility checker',
@@ -28,7 +28,9 @@ TOPIC = {
     '21': 'PM-KISAN + Annadata paid: not received?', '22': 'Indiramma Bima (Telangana, reported)',
     '23': 'Deepam-2 Dec–Mar free cylinder',
     '24': 'Kramavriddhi Learn: free tech skills', '25': 'Kramavriddhi Learn: try a card',
-    '26': 'Indiramma Bima: register by 18 Dec (reported)'}
+    '26': 'Indiramma Bima: register by 18 Dec (reported)',
+    '27': 'AP Auto Driver Sevalo: apply by 24 Dec (reported)', '28': 'Pragati: last date 31 Dec',
+    '29': 'Central Sector Scholarship: last date 31 Dec', '30': 'AP paddy insurance: by 31 Dec'}
 
 shorts = []
 for m in re.finditer(r'^## Short (\d+): (.*?) \(`(.*?)`\)\n(.*?)(?=^## |^# |\Z)', up, re.S | re.M):

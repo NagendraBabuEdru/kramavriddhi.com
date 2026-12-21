@@ -1060,6 +1060,95 @@ const SHORTS = {
   },
 };
 
+// ================= Batch of 21 Dec 2026 (facts from the live guides that day), awaiting owner approval
+// ---------------------------------------------------------------- Short 27: AP Auto Driver Sevalo 2026-27 (dates reported)
+SHORTS[27] = {
+  file: 'short-27-auto-drivers-en', lang: 'en', duration: 35, tag: '⏰ Reported: apply by 24 Dec', tagColor: '#d97706', music: { root: 57, seed: 1 },
+  scenes: [
+    { start: 0, dark: true, html: `
+      <div class="kicker" data-in="0" data-dur="0.4">AP auto, taxi and maxi-cab drivers</div>
+      <div class="mega gold" data-in="0.3" data-fx="count" data-count="15000" data-prefix="₹" data-pulse>₹15,000</div>
+      <div class="h1" data-in="0.9">News says: apply by 24 December</div>
+      <div class="sub te" data-in="1.2">ఆటో డ్రైవర్ల సేవలో: ₹15,000, 24 డిసెంబర్ లోపు దరఖాస్తు (వార్తల ప్రకారం)</div>` },
+    { start: 4.5, cls: 'compact', html: `
+      <div class="label" data-in="0.1">Auto Driver Sevalo 2026-27</div>
+      <div class="h2" data-in="0.2">Who can get it?</div>
+      ${point('✓', 'You own the vehicle and drive it yourself', 'సొంత వాహనం, మీరే నడపాలి', 1.0)}
+      ${point('✓', 'Auto-rickshaw, taxi or maxi cab', 'ఆటో, టాక్సీ, మాక్సీ క్యాబ్', 2.4)}
+      ${point('✓', 'Valid licence and AP registration', 'డ్రైవింగ్ లైసెన్స్, ఏపీ రిజిస్ట్రేషన్', 3.8)}
+      <div class="sub" data-in="5.0" style="font-size:36px">Other household and income checks apply.</div>` },
+    { start: 11.5, dark: true, cls: 'compact', html: `
+      <div class="label" data-in="0.1">Dates reported by the news (16 Dec)</div>
+      <div class="h2" data-in="0.2">Apply, e-KYC, launch</div>
+      <div class="chips">
+        ${chip('📝', 'Apply: 17 – 24 December', 'At your village / ward secretariat · సచివాలయంలో', 0.8)}
+        ${chip('🪪', 'e-KYC: 1 – 5 January 2027', 'For eligible drivers · అర్హులకు ఈకేవైసీ', 1.8)}
+        ${chip('📅', 'Launch planned: 10 January', 'A plan, not a confirmed payment · 10 జనవరి (ప్రణాళిక)', 2.8)}
+      </div>
+      <div class="warn" data-in="4.2" data-fx="pop">These are news reports, not an official notice<div class="e te">ఇవి వార్తల సమాచారం, అధికారిక నోటీసు కాదు</div></div>` },
+    { start: 19, cls: 'compact', html: `
+      <div class="label" data-in="0.1">Take to the secretariat</div>
+      <div class="h2" data-in="0.2">Keep these ready</div>
+      ${point(1, 'Driving licence and vehicle RC in your name', 'లైసెన్స్, మీ పేరుతో ఆర్‌సీ', 1.0)}
+      ${point(2, 'Aadhaar and Aadhaar-linked bank account', 'ఆధార్, ఆధార్ లింక్ అయిన ఖాతా', 2.4)}
+      ${point(3, 'Ask: must last year\'s drivers apply again?', 'గత ఏడాది పొందినవారు మళ్ళీ దరఖాస్తు చేయాలా అని అడగండి', 3.8)}
+      <div class="warn" data-in="5.4" data-fx="pop">Applying is free. Never pay anyone or share your OTP.<div class="e te">దరఖాస్తు ఉచితం, OTP చెప్పకండి</div></div>` },
+    { start: 28, cls: 'end', html: endCardEn('Share with driver friends today! 🛺', 'డ్రైవర్ మిత్రులకు ఈరోజే షేర్ చేయండి') },
+  ],
+};
+
+// ---------------------------------------------------------------- Shorts 28, 29: scholarships, last date now 31 December
+// Same scenes as Shorts 7 and 8 with the new date.
+function until31Dec(src, file, extra = []) {
+  const swaps = [['31 October', '31 December'], ['31 Oct', '31 Dec'], ['October 2026', 'December 2026'], ['31 అక్టోబర్', '31 డిసెంబర్'], ...extra];
+  const redate = text => swaps.reduce((t, [a, b]) => t.split(a).join(b), text);
+  return { ...src, file, tag: redate(src.tag), scenes: src.scenes.map(s => ({ ...s, html: redate(s.html) })) };
+}
+SHORTS[28] = until31Dec(SHORTS[7], 'short-28-pragati-31dec-en',
+  [['✔ Apply only on the official portal<br>', '✔ Apply only on the official portal. College verifies by 15 January 2027.<br>']]);
+SHORTS[29] = until31Dec(SHORTS[8], 'short-29-csss-31dec-en');
+
+// ---------------------------------------------------------------- Short 30: AP Rabi paddy crop insurance, by 31 December
+SHORTS[30] = {
+  file: 'short-30-paddy-insurance-en', lang: 'en', duration: 35, tag: '⏰ Paddy: by 31 Dec', tagColor: '#d97706', music: { root: 55, seed: 2 },
+  scenes: [
+    { start: 0, dark: true, html: `
+      <div class="kicker" data-in="0" data-dur="0.4">AP paddy farmers: insure your Rabi crop</div>
+      <div class="row">
+        <div class="datecard" data-in="0.3" data-fx="pop" data-pulse><div class="top">ENROL BY</div><div class="day">31</div><div class="mon">December</div></div>
+      </div>
+      <div class="sub te mt" data-in="1.2">ఏపీ వరి రైతులు: రబీ పంట బీమాకు 31 డిసెంబర్ లోపు నమోదు</div>
+      <div class="pill" data-in="1.9" data-fx="pop">🌾 Only paddy is still open</div>` },
+    { start: 4.5, html: `
+      <div class="label" data-in="0.1">PM Fasal Bima Yojana · Rabi 2026-27</div>
+      <div class="h2" data-in="0.2">What does it cost?</div>
+      <div class="mega teal" data-in="0.5" data-fx="pop">1.5%</div>
+      <div class="para" data-in="1.0" style="margin-top:0">of the sum insured, at most</div>
+      <div class="para" data-in="2.0">Sum insured ₹50,000 a hectare? You pay at most ₹750.</div>
+      <div class="sub te" data-in="2.4">హెక్టారుకు ₹50,000 బీమా అయితే గరిష్ఠంగా ₹750</div>` },
+    { start: 11.5, dark: true, cls: 'compact', html: `
+      <div class="label" data-in="0.1">How to enrol</div>
+      <div class="h2" data-in="0.2">Don't wait for the last week</div>
+      ${point(1, 'Bank, CSC or Rythu Seva Kendram', 'Or pmfby.gov.in · బ్యాంకు, CSC లేదా RSK', 1.0)}
+      ${point(2, 'Agristack farmer ID is needed in AP', 'అగ్రిస్టాక్ రైతు ఐడీ తప్పనిసరి', 2.4)}
+      ${point(3, 'Land record, Aadhaar, bank passbook', 'భూమి పత్రం, ఆధార్, బ్యాంకు పాస్‌బుక్', 3.8)}` },
+    { start: 19, cls: 'compact', html: `
+      <div class="label" data-in="0.1">Good to know</div>
+      <div class="h2" data-in="0.2">After you enrol</div>
+      ${point('✓', 'Keep your receipt or application number', 'రసీదు / దరఖాస్తు నంబర్ దాచుకోండి', 1.0)}
+      ${point('!', 'Crop damaged? Report within 72 hours', 'Helpline 14447 · 72 గంటల్లో చెప్పండి', 2.6)}
+      <div class="warn" data-in="4.4" data-fx="pop">Other Rabi crops closed on 15 December<div class="e te">మిగతా రబీ పంటలకు గడువు 15 డిసెంబర్‌న ముగిసింది</div></div>` },
+    { start: 28, cls: 'end', html: endCardEn('Share with paddy farmers! 🌾', 'వరి రైతులకు షేర్ చేయండి') },
+  ],
+};
+
+// Shorts 27 and 30 are not applied for on a portal only, so their end-card safety line says where to go
+for (const [id, en, te] of [[27, 'Apply only at your village or ward secretariat.', 'సచివాలయంలో మాత్రమే దరఖాస్తు చేయండి'],
+  [30, 'Enrol only at a bank, CSC, RSK or pmfby.gov.in.', 'అధికారిక కేంద్రాల్లో మాత్రమే నమోదు చేయండి']]) {
+  const end = SHORTS[id].scenes[SHORTS[id].scenes.length - 1];
+  end.html = end.html.replace('Apply only on the official portal.', en).replace('అధికారిక పోర్టల్‌లో మాత్రమే దరఖాస్తు చేయండి', te);
+}
+
 // Step 2 of the checker demo: fields fill in after each tap, then the button is pressed.
 function phoneFrame(lt, root) {
   const on = (id, t) => { const v = lt >= t; root.querySelector('#v' + id).style.opacity = v ? 1 : 0; root.querySelector('#ph' + id).style.opacity = v ? 0 : 1; };
