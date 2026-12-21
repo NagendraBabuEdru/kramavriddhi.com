@@ -634,7 +634,12 @@ details[open] .tr-open { color: var(--color-ink); }
 .lbody { font-size: 1.0625rem; line-height: 1.55; margin-bottom: var(--space-md); color: var(--cink, var(--color-ink)); font-family: var(--cfont, inherit); }
 .dcard[data-j] .lbody code { background: color-mix(in oklab, var(--chead) 10%, var(--cbox)); color: var(--cink); border-radius: 3px; }
 .unitdone { font: 700 1.0625rem var(--font-display); color: var(--color-ink); margin-top: var(--space-sm); }
-.sharedhead { min-height: 0 !important; padding-block: var(--space-lg) 0 !important; }
+/* strip above a shared or saved card: its name and the button side by side, the sentence on its own line below them */
+.sharedhead { min-height: 0 !important; padding-block: var(--space-lg) 0 !important; flex-wrap: wrap; gap: 8px 12px; }
+.sharedhead .kicker { flex: 1 1 140px; margin: 0; align-self: center; }
+.sharedhead .small { order: 3; flex: 1 1 100%; margin: 0; }
+/* Reels mode has a black background: the same paper box as the end card keeps the strip's text and button readable */
+html.reels-mode .daily .dcard.sharedhead { background: var(--color-paper); border-radius: 18px; border-bottom: 0; padding: 12px 16px !important; margin-block: 6px; scroll-margin-top: 8px; }
 .alldone { font-size: 1rem; margin: var(--space-md) 0; }
 
 /* Learn feed v9: checkpoints and test-out */
@@ -1423,7 +1428,7 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .pfdel { margin-top: 16px; }
 .kverr { bottom: calc(12px + env(safe-area-inset-bottom)); }
 .kverr .kverrx { min-width: 44px; padding: 6px; background: transparent; color: #fff; }
-.sharedhead .shpick { min-height: 44px; margin-top: 4px; }
+.sharedhead .shpick { min-height: 44px; margin-top: 0; }
 
 /* ===== Batch 1 (audit 7 Dec 2026): message bar with "Fix Learn" help, lessons-could-not-load card ===== */
 .kverr { flex-wrap: wrap; justify-content: flex-start; padding-right: 54px; max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; }

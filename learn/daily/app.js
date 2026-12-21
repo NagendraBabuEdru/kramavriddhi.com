@@ -331,7 +331,9 @@ function kvLearnMain() {
     queue = buildQueue(); qi = 0;
     var html = intro();
     var hm = /card=([\w.]+)/.exec(location.hash), shared = hm && CARD[hm[1]];
-    if (shared) html += '<section class="dcard sharedhead" aria-label="Shared card"><p class="kicker">' + tr(st.revealed[shared.id] || st.notes[shared.id] || st.saved[shared.id] ? 'Your card' : 'Shared with you') + ' · ' + K.esc(shared.unit.track.name) + ' · ' + K.esc(shared.unit.title) + '</p><p class="small">' + tr('A friend shared this card. You can keep learning below, or pick other skills.') + '</p><a class="btn ghost shpick" href="?pick=1" data-pick>' + tr('Change skills') + '</a></section>' + cardHtml(shared);
+    var mine = shared && (st.revealed[shared.id] || st.notes[shared.id] || st.saved[shared.id]);      /* opened from the learner's own lists: no friend */
+    if (shared) html += '<section class="dcard sharedhead" aria-label="' + (mine ? 'Your card' : 'Shared card') + '"><p class="kicker">' + tr(mine ? 'Your card' : 'Shared with you') + '</p>' +      /* the card right below already names its skill and unit */
+      (mine ? '' : '<p class="small">' + tr('A friend shared this card. You can keep learning below, or pick other skills.') + '</p>') + '<a class="btn ghost shpick" href="?pick=1" data-pick>' + tr('Change skills') + '</a></section>' + cardHtml(shared);
     var due = dueReviews();
     if (due.length) {
       html += '<section class="dcard reviewhead" aria-label="Review time"><div class="dinner post">' +
@@ -2834,7 +2836,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=b77cc196';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=7c9f9643';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

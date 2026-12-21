@@ -4,7 +4,8 @@
    1. every Learn .js file parses
    2. cards: ids unique and in their unit, known type and code language, the fields each type needs, exactly 3 different
       wrong options without the answer, the bug line inside the code, the answer not styled unlike every wrong option
-   3. Telugu (te.js): every card has it, same number of options, steps and items, the same `code` as the English
+   3. Telugu (te.js): every card has it, same number of options, steps and items, the same `code` as the English;
+      no screen text whose English was changed later (learners would see English there)
    4. text: ` and ** come in pairs, no invisible or look-alike characters (they break a copied command)
    5. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses;
       the code a learner sees is exactly the code in the card (the colouring must not change it)
@@ -125,6 +126,9 @@ for (const t of T.tracks) {
 for (const id of Object.keys(TE.cards || {})) if (!ids.has(id)) bad('te.js ' + id, 'Telugu for a card that does not exist');
 const ph = s => (String(s).match(/\{\w+\}/g) || []).sort().join(' ');
 for (const [k, v] of Object.entries(TE.ui || {})) if (ph(k) !== ph(v)) bad('te.js ui "' + k + '"', 'the {placeholders} differ: ' + (ph(v) || 'none'));
+const prog = ['daily/app.js', 'daily/buddy.js', 'daily/arcade.js', 'common/learn.js'].map(f => read('learn/' + f)).join('\n')
+  .replace(/\\(u[0-9a-f]{4}|.)/gi, (m, e) => e.length === 5 ? String.fromCharCode(parseInt(e.slice(1), 16)) : e === 'n' ? '\n' : e);
+for (const k of Object.keys(TE.ui || {})) if (!prog.includes("'" + k + "'") && !prog.includes('"' + k + '"')) bad('te.js ui "' + k + '"', 'this English text is not in the program any more: give the new English text its Telugu, then delete this line');
 
 /* 4. memes, glossary, Interview Prep */
 const memeIds = new Set();
