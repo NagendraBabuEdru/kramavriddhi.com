@@ -42,6 +42,7 @@ GUIDE_UPDATED = {
 }
 GUIDE_UPDATED.update(dict.fromkeys(["ts-rythu-bharosa", "ts-rajiv-yuva-vikasam"], "2026-12-17"))
 GUIDE_UPDATED.update(dict.fromkeys(["aicte-pragati-scholarship", "central-sector-scholarship"], "2026-12-17"))
+GUIDE_UPDATED.update(dict.fromkeys(["ap-auto-drivers-sevalo"], "2026-12-21"))
 MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
           "te": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"]}
 # Link preview images (rendered by og.py at the end of this script)
@@ -176,7 +177,7 @@ SCHEMES = [
          summary="Collateral-free loans of ₹15,000, ₹25,000 and ₹50,000 for street vendors, with a 7% interest subsidy. Open until 2030."),
     dict(slug="ap-auto-drivers-sevalo", name="Auto Drivers Sevalo (Andhra Pradesh)", short="Auto Drivers Sevalo",
          state="ap", cat="business", cat_label="Business & Self-employment", icon="🛺",
-         summary="₹15,000 a year for auto, taxi and maxi-cab owner-drivers in AP. ₹231 crore released on 17 Nov 2026; payment date awaited."),
+         summary="₹15,000 a year for auto, taxi and maxi-cab owner-drivers in AP. New applications 17–24 Dec 2026; launch planned 10 Jan 2027 (reported)."),
     dict(slug="ap-nethanna-sevalo", name="Nethanna Sevalo for Handloom Weavers (Andhra Pradesh)", short="Nethanna Sevalo",
          state="ap", cat="business", cat_label="Business & Self-employment", icon="🧵",
          summary="₹25,000 a year for BPL handloom weaver families who own a loom. 2nd phase payment date not yet announced."),
@@ -2882,12 +2883,12 @@ s = BY_SLUG["ap-auto-drivers-sevalo"]
 write(f"schemes/{s['slug']}/index.html", article(s,
     lede="Auto Drivers Sevalo is an Andhra Pradesh scheme that gives ₹15,000 a year to auto-rickshaw, taxi (motor cab) and maxi-cab drivers who own and drive their own vehicle. It was started in October 2025 to support drivers after free bus travel for women began.",
     description="Auto Drivers Sevalo (Andhra Pradesh) explained: ₹15,000 a year for auto, taxi and maxi-cab owner-drivers, eligibility, and 2026-27 status.",
-    facts=[("Per year", "₹15,000"), ("Launched", "4 October 2025"), ("Drivers paid (2025)", "About 2.9 lakh"), ("2026 payment", "Funds released, date awaited")],
+    facts=[("Per year", "₹15,000"), ("Launched", "4 October 2025"), ("Drivers paid (2025)", "About 2.9 lakh"), ("2026-27 money", "From 10 Jan 2027 (planned, reported)")],
     body='''
         <h2>What is Auto Drivers Sevalo?</h2>
         <p>The Andhra Pradesh government launched <strong>Auto Drivers Sevalo</strong> on <strong>4 October 2025</strong> in Vijayawada. About <strong>2.9 lakh drivers</strong> received <strong>₹15,000 each</strong> (about ₹436 crore in total) directly in their bank accounts. The government said the scheme supports drivers whose income was affected by <a href="/schemes/ap-stree-shakti/">Stree Shakti</a> free bus travel for women.</p>
 
-        <div class="note"><strong>2026-27 status (22 November 2026):</strong> news reports say the government issued an order (G.O.Rt.No.142, dated 17 November 2026) releasing <strong>₹231.13 crore</strong> for the second year, ₹15,000 per driver. Reports say the money will be credited "soon", but <strong>no payment date has been announced</strong> and we have not seen confirmation that it has been paid. We will update this page when it is.</div>
+        <div class="note"><strong>2026-27 status (21 December 2026):</strong> an order (G.O.Rt.No.142, dated 17 November 2026) released <strong>₹231.13 crore</strong> for the second year, ₹15,000 per driver. On 16 December the Transport Minister announced this plan (news reports): <strong>new applications from 17 to 24 December 2026</strong>, checking of applications till 27 December, data verification 28 to 31 December, <strong>e-KYC for eligible drivers 1 to 5 January 2027</strong>, final list 6 to 7 January, and <strong>launch of the scheme on 10 January 2027</strong>. Ask at your village or ward secretariat how to apply and whether last year's beneficiaries must apply again; reports do not say. The 10 January date is a plan, not a confirmed payment. Applying is free: never pay anyone or share your OTP.</div>
 
         <h2>Who is eligible?</h2>
         <ul>
@@ -2916,7 +2917,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
     faqs=[
         ("How much do auto drivers get in Andhra Pradesh?", "₹15,000 a year under Auto Drivers Sevalo, paid directly to the bank account."),
         ("Who is eligible for Auto Drivers Sevalo?", "Auto, taxi and maxi-cab drivers who own and drive their own vehicle, with a valid licence and AP registration."),
-        ("When will the 2026 Auto Drivers Sevalo money come?", "As of 22 November 2026, the government has released ₹231.13 crore for 2026-27 (order dated 17 November), but no payment date has been announced and we have not seen confirmation that drivers have been paid."),
+        ("When will the 2026 Auto Drivers Sevalo money come?", "News reports of 16 December 2026 say the scheme for 2026-27 will be launched on 10 January 2027, after new applications (17 to 24 December), verification and e-KYC (1 to 5 January). ₹231.13 crore was released by an order dated 17 November. The payment is not yet confirmed."),
         ("Can I apply if I drive someone else's auto?", "According to the government's clarification, the scheme is only for drivers who own and personally drive their vehicle."),
         ("I didn't get the money last year. What can I do?", "Contact your village or ward secretariat with your licence, RC and Aadhaar to have your eligibility checked."),
     ],
@@ -2925,6 +2926,8 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         ("The Hans India: AP govt launches Auto Drivers Sevalo", "https://www.thehansindia.com/andhra-pradesh/ap-govt-launches-auto-drivers-sevalo-scheme-1011877"),
         ("Siasat: Andhra cabinet approves ₹15,000 aid for auto, cab drivers", "https://www.siasat.com/andhra-cabinet-approves-rs-15000-financial-aid-for-auto-cab-drivers-3279468/"),
         ("The Hans India: Welfare and development balanced (2026-27 allocations)", "https://www.thehansindia.com/andhra-pradesh/welfare-development-balanced-amid-fiscal-challenges-ramanaidu-1062119"),
+        ("Deccan Chronicle: AP to launch Auto Driver Sevalo scheme on January 10 (16 Dec 2026)", "https://www.deccanchronicle.com/southern-states/andhra-pradesh/ap-to-launch-auto-driver-sevalo-scheme-on-january-10-2014654"),
+        ("The Hans India: AP govt to implement Auto-Driver Sevalo scheme (16 Dec 2026)", "https://www.thehansindia.com/andhra-pradesh/ap-govt-to-implement-auto-driver-sevalo-scheme-for-auto-drivers-1152186"),
     ]))
 
 # ---------------------------------------------------------------- batch A: weavers, fishermen, marriage aid, crop insurance (added 15 Oct 2026)
@@ -4020,7 +4023,7 @@ CHECKER_TEXT = {
             eshram="Free e-Shram card for unorganised workers aged 16–59, linking you to welfare schemes.",
             pmsym="Workers earning up to ₹15,000 a month can get a ₹3,000 pension at 60; the government matches your payment.",
             svanidhi="Street vendors get collateral-free loans of ₹15,000, ₹25,000 and ₹50,000 with a 7% interest subsidy.",
-            apAuto="AP auto, taxi and maxi-cab owner-drivers got ₹15,000 a year (₹231 crore released on 17 Nov 2026; payment date awaited).",
+            apAuto="AP auto, taxi and maxi-cab owner-drivers get ₹15,000 a year (2026-27: new applications 17–24 Dec 2026, launch planned 10 Jan 2027, reported).",
             pmfby="Farmers can insure notified crops for a small premium: at most 1.5% for Rabi food and oilseed crops.",
             pmfbyAp="AP Rabi paddy: insure by 31 December. Other Rabi crops closed on 15 December.",
             pmfbyTs="Telangana plans crop insurance from Yasangi 2026-27, but it is not notified yet. Ask your AEO.",
@@ -4124,7 +4127,7 @@ CHECKER_TEXT = {
             eshram="16–59 ఏళ్ళ అసంఘటిత కార్మికులకు ఉచిత ఈ-శ్రమ్ కార్డు: సంక్షేమ పథకాలకు లింక్.",
             pmsym="నెలకు ₹15,000 లోపు సంపాదించే కార్మికులకు 60 ఏళ్ళ తర్వాత నెలకు ₹3,000 పింఛన్; మీరు కట్టినంత ప్రభుత్వం కలుపుతుంది.",
             svanidhi="వీధి వ్యాపారులకు హామీ లేకుండా ₹15,000, ₹25,000, ₹50,000 రుణాలు, 7% వడ్డీ రాయితీ.",
-            apAuto="ఏపీలో సొంత ఆటో, ట్యాక్సీ, మ్యాక్సీ క్యాబ్ నడిపేవారికి ఏడాదికి ₹15,000 (2026 చెల్లింపు తేదీ ఇంకా ప్రకటించలేదు).",
+            apAuto="ఏపీలో సొంత ఆటో, ట్యాక్సీ, మ్యాక్సీ క్యాబ్ నడిపేవారికి ఏడాదికి ₹15,000 (2026-27: కొత్త దరఖాస్తులు 17–24 డిసెంబర్ 2026, 10 జనవరి 2027న ప్రారంభం అని వార్తలు).",
             pmfby="నోటిఫై చేసిన పంటలకు తక్కువ ప్రీమియంతో బీమా: రబీ ఆహార, నూనెగింజల పంటలకు గరిష్ఠంగా 1.5%.",
             pmfbyAp="ఏపీ రబీ వరి: 31 డిసెంబర్ లోపు బీమా చేయండి. ఇతర రబీ పంటల గడువు 15 డిసెంబర్‌న ముగిసింది.",
             pmfbyTs="యాసంగి 2026-27 నుంచి పంటల బీమా తెస్తామని తెలంగాణ ప్రకటించింది, కానీ ఇంకా నోటిఫై చేయలేదు. మీ AEOను అడగండి.",
@@ -4853,6 +4856,10 @@ write("games/index.html",
 # ---------------------------------------------------------------- latest updates & deadlines (added 8 Oct 2026)
 # Newest first. kind: "deadline" | "expected" | "news" | "rate". until = last useful day (YYYY-MM-DD) for deadlines.
 UPDATES = [
+    dict(kind="deadline", date="21 Dec 2026", until="2026-12-24",
+         title="AP Auto Driver Sevalo 2026-27: new applications 17–24 December, money from 10 January",
+         text="The Transport Minister said on 16 December that new applications for ₹15,000 under Auto Driver Sevalo are taken from 17 to 24 December 2026 (news reports). Eligible drivers then do e-KYC from 1 to 5 January 2027, and the scheme is to be launched on 10 January 2027. ₹231.13 crore was released by an order of 17 November. Ask at your village or ward secretariat; applying is free.",
+         link="/schemes/ap-auto-drivers-sevalo/"),
     dict(kind="deadline", date="17 Dec 2026", until="2026-12-31",
          title="Scholarships reopened: Pragati and Central Sector, apply by 31 December",
          text="The National Scholarship Portal now shows 31 December 2026 as the last date for the Central Sector Scholarship (college students) and the AICTE Pragati (girls), Saksham (students with disabilities) and Swanath scholarships. It was 31 October earlier. Colleges must verify applications by 15 January 2027.",
@@ -4861,9 +4868,9 @@ UPDATES = [
          title="Telangana: one crore Indiramma sarees for women, distribution under way",
          text="News reports say distribution of one crore sarees began on 19 November. The village phase was reported to end on 9 December; towns and cities get theirs in a second phase planned for 1 to 8 March. Collect yours from your ward or village distribution point; it is free, so never pay anyone. Details are from news reports, not an official notice.",
          link="/schemes/telangana/"),
-    dict(kind="news", date="17 Dec 2026",
+    dict(kind="news", date="21 Dec 2026",
          title="Telangana: ₹5 lakh family life insurance launched on 19 November",
-         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (age 18 to 59, checked against the date of birth on Aadhaar), with the premium paid by the government. A 21 November report says the Planning Department issued enrolment guidelines: month-long camps at gram panchayats and urban wards, one application per ration card, and you need Aadhaar, ration card and mobile number; you can name more than one nominee. Reports give 18 December as the last date to register, and as of 17 December we found no official extension. If your family is eligible and not yet registered, go to your camp now; after 18 December, ask at your Gram Panchayat or ward office. Applying is free: never pay anyone. We have not found the official order, so details may change.",
+         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (age 18 to 59, checked against the date of birth on Aadhaar), with the premium paid by the government. A 21 November report says the Planning Department issued enrolment guidelines: month-long camps at gram panchayats and urban wards, one application per ration card, and you need Aadhaar, ration card and mobile number; you can name more than one nominee. The camps were to end on 18 December, and as of 21 December we found no report of an extension. If your family is eligible and not registered, ask at your Gram Panchayat or ward office whether you can still enrol. A news report says the government is also thinking of covering families without a ration card; nothing is decided yet. Applying is free: never pay anyone. We have not found the official order, so details may change.",
          link="/schemes/telangana/"),
     dict(kind="news", date="17 Dec 2026",
          title="Rythu Bharosa Yasangi 2026-27: no release date yet",
@@ -4885,10 +4892,6 @@ UPDATES = [
          title="AP Rabi crop insurance: only paddy is still open, till 31 December",
          text="Enrolment for Rabi crops other than paddy closed on 15 December; we found no official extension. Paddy farmers can still enrol under PM Fasal Bima Yojana. Enrol through your bank, CSC or Rythu Seva Kendram; an Agristack farmer ID is needed.",
          link="/schemes/pm-fasal-bima-yojana/"),
-    dict(kind="news", date="22 Nov 2026",
-         title="AP Auto Drivers Sevalo: ₹231 crore released, payment date awaited",
-         text="An order dated 17 November releases ₹231.13 crore for auto, taxi and maxi-cab owner-drivers, ₹15,000 each (G.O.Rt.No.142). Reports say the money will be credited soon, but no payment date is announced and payment is not yet confirmed.",
-         link="/schemes/ap-auto-drivers-sevalo/"),
     dict(kind="expected", date="15 Oct 2026",
          title="Nethanna Sevalo 2nd phase: ₹25,000 for weavers, date awaited",
          text="36,632 handloom weavers applied for the 2nd phase and the list was to be finalised by 3 October. No payment date has been announced yet.",
@@ -4934,7 +4937,7 @@ UPDATES = [
          text="Final-year UG and PG students aged 18–25 can apply with an NOC from their college. Interns get at least ₹9,000 a month.",
          link="/schemes/pm-internship-scheme/"),
 ]
-UPDATES_CHECKED = "17 December 2026"  # change when you re-check the list
+UPDATES_CHECKED = "21 December 2026"  # change when you re-check the list
 KIND_LABEL = {"deadline": "Deadline", "expected": "Expected", "news": "News", "rate": "Rate"}
 
 def update_item(u):
@@ -4988,7 +4991,7 @@ TE_UPDATES = {
     "Telangana: one crore Indiramma sarees for women, distribution under way": ("తెలంగాణ: మహిళలకు కోటి ఇందిరమ్మ చీరలు, పంపిణీ జరుగుతోంది",
         "వార్తల ప్రకారం కోటి చీరల పంపిణీ 19 నవంబర్‌న మొదలైంది: గ్రామాల దశ 9 డిసెంబర్‌తో ముగిసినట్లు వార్తలు; పట్టణాలు, నగరాల్లో రెండో దశ మార్చి 1–8న. మీ వార్డు లేదా గ్రామ పంపిణీ కేంద్రంలో తీసుకోండి; ఉచితం, ఎవరికీ డబ్బు ఇవ్వకండి. వివరాలు వార్తల నుంచి, అధికారిక ప్రకటన కాదు."),
     "Telangana: ₹5 lakh family life insurance launched on 19 November": ("తెలంగాణ: కుటుంబానికి ₹5 లక్షల జీవిత బీమా 19 నవంబర్‌న ప్రారంభం",
-        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59, ఆధార్‌లోని పుట్టిన తేదీ ప్రకారం) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ప్రణాళికా శాఖ నమోదు మార్గదర్శకాలు ఇచ్చిందని 21 నవంబర్ వార్త చెబుతోంది: గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు, రేషన్ కార్డుకు ఒక్క దరఖాస్తే, ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలి; ఒకరికంటే ఎక్కువ నామినీలను పెట్టవచ్చు. నమోదుకు చివరి తేదీ 18 డిసెంబర్ అని వార్తలు; 17 డిసెంబర్ నాటికి అధికారిక పొడిగింపు మాకు కనిపించలేదు. మీ కుటుంబం అర్హమై ఇంకా నమోదు కాకపోతే ఇప్పుడే శిబిరానికి వెళ్ళండి; 18 డిసెంబర్ తర్వాత అయితే మీ గ్రామ పంచాయతీ లేదా వార్డు కార్యాలయంలో అడగండి. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
+        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59, ఆధార్‌లోని పుట్టిన తేదీ ప్రకారం) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ప్రణాళికా శాఖ నమోదు మార్గదర్శకాలు ఇచ్చిందని 21 నవంబర్ వార్త చెబుతోంది: గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు, రేషన్ కార్డుకు ఒక్క దరఖాస్తే, ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలి; ఒకరికంటే ఎక్కువ నామినీలను పెట్టవచ్చు. శిబిరాలు 18 డిసెంబర్‌తో ముగియాల్సి ఉంది; 21 డిసెంబర్ నాటికి పొడిగింపు వార్త మాకు కనిపించలేదు. మీ కుటుంబం అర్హమై నమోదు కాకపోతే, ఇంకా చేరవచ్చా అని మీ గ్రామ పంచాయతీ లేదా వార్డు కార్యాలయంలో అడగండి. రేషన్ కార్డు లేని కుటుంబాలకు కూడా ఇవ్వాలని ప్రభుత్వం ఆలోచిస్తోందని ఒక వార్త; ఇంకా నిర్ణయం కాలేదు. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
     "Rythu Bharosa Yasangi 2026-27: no release date yet": ("రైతు భరోసా యాసంగి 2026-27: విడుదల తేదీ ఇంకా లేదు",
         "7 డిసెంబర్‌న డబ్బులు రావచ్చని కొన్ని వార్తా సైట్లు చెప్పాయి, కానీ ప్రభుత్వం ఏ తేదీనీ నిర్ధారించలేదు. 17 డిసెంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు; 27 నవంబర్‌న కూడా ప్రతిపక్ష నాయకులు విడుదల కోసం అడిగారు. ఫార్మర్ రిజిస్ట్రీ నమోదును షరతుగా పెడుతున్నారని, దాన్ని తీసేయాలని BRS కోరిందని 14 డిసెంబర్ వార్త చెబుతోంది; నమోదు గురించి మీ వ్యవసాయ విస్తరణ అధికారిని అడగండి (వార్తలు)."),
     "AP Rabi crop insurance: only paddy is still open, till 31 December": ("ఏపీ రబీ పంటల బీమా: ఇప్పుడు వరికి మాత్రమే అవకాశం, 31 డిసెంబర్ వరకు",
@@ -4999,8 +5002,8 @@ TE_UPDATES = {
         "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నా, 17 డిసెంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
     "PM-KISAN 24th instalment paid on 30 October": ("పీఎం కిసాన్ 24వ విడత 30 అక్టోబర్‌న జమ",
         "PIB ప్రకారం 9.34 కోట్ల రైతులకు ఒక్కొక్కరికి ₹2,000 చొప్పున సుమారు ₹18,690 కోట్లు జమ అయ్యాయి. రాలేదా? pmkisan.gov.in లో Know Your Status చూడండి (ఈకేవైసీ, ల్యాండ్ సీడింగ్, ఆధార్ బ్యాంకు లింక్). 25వ విడత తేదీ ఇంకా ప్రకటించలేదు."),
-    "AP Auto Drivers Sevalo: ₹231 crore released, payment date awaited": ("ఏపీ ఆటో డ్రైవర్ల సేవలో: ₹231 కోట్లు విడుదల, చెల్లింపు తేదీ రాలేదు",
-        "సొంత ఆటో, ట్యాక్సీ, మ్యాక్సీ క్యాబ్ డ్రైవర్లకు ఒక్కొక్కరికి ₹15,000 చొప్పున ₹231.13 కోట్లు విడుదల చేస్తూ 17 నవంబర్‌న ఉత్తర్వు (G.O.Rt.No.142) వచ్చింది. డబ్బు త్వరలో జమ అవుతుందని వార్తలు చెబుతున్నాయి, కానీ చెల్లింపు తేదీ ప్రకటించలేదు, జమ అయినట్లు నిర్ధారణ లేదు."),
+    "AP Auto Driver Sevalo 2026-27: new applications 17–24 December, money from 10 January": ("ఏపీ ఆటో డ్రైవర్ సేవలో 2026-27: కొత్త దరఖాస్తులు 17–24 డిసెంబర్, 10 జనవరి నుంచి డబ్బు",
+        "ఆటో డ్రైవర్ సేవలో కింద ₹15,000 కోసం కొత్త దరఖాస్తులు 17 నుంచి 24 డిసెంబర్ 2026 వరకు తీసుకుంటారని రవాణా మంత్రి 16 డిసెంబర్‌న చెప్పారు (వార్తలు). అర్హులైన డ్రైవర్లు 1 నుంచి 5 జనవరి 2027 మధ్య ఈకేవైసీ చేయాలి, పథకాన్ని 10 జనవరి 2027న ప్రారంభిస్తారు. 17 నవంబర్ ఉత్తర్వుతో ₹231.13 కోట్లు విడుదలయ్యాయి. మీ గ్రామ లేదా వార్డు సచివాలయంలో అడగండి; దరఖాస్తు ఉచితం."),
     "Nethanna Sevalo 2nd phase: ₹25,000 for weavers, date awaited": ("నేతన్నల సేవలో రెండో విడత: నేతన్నలకు ₹25,000, తేదీ కోసం ఎదురుచూపు",
         "రెండో విడతకు 36,632 మంది చేనేత కార్మికులు దరఖాస్తు చేశారు, జాబితా 3 అక్టోబర్ నాటికి ఖరారు కావాలి. చెల్లింపు తేదీ ఇంకా ప్రకటించలేదు."),
     "Deepam-2: December–March free cylinder, book by 31 March": ("దీపం-2: డిసెంబర్–మార్చి ఉచిత సిలిండర్, 31 మార్చి లోపు బుక్ చేయండి",
