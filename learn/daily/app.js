@@ -174,6 +174,20 @@ function kvLearnMain() {
   }
   function reviewsOn(day) { return Object.keys(st.review).filter(function (id) { return st.review[id].due === day && st.tracks.indexOf(CARD[id].unit.track.id) >= 0; }).length; }
   function save() { K.save(STORE, st); }
+  /* who is driving: a finger or a mouse, or a keyboard or screen reader? Focus moves by itself only for the second group. On a phone it
+     drew a ring round answer A after every Next, which looked like a tap that did nothing (audit item 18).
+     A screen reader's tap arrives as a pointer without a size or without pressure */
+  var byTouch = false;
+  document.addEventListener('pointerdown', function (e) { byTouch = !(e.width === 0 && e.height === 0) && !(e.pointerType === 'mouse' && !e.pressure); }, { passive: true, capture: true });
+  document.addEventListener('keydown', function () { byTouch = false; }, { passive: true, capture: true });
+  function focusSoon(el, ms) {
+    if (!el || byTouch) return;
+    setTimeout(function () {
+      if (!el.isConnected || byTouch) return;
+      if (!el.matches('button, a[href], input, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+    }, ms);
+  }
   function streakNow() { return st.streak.last >= today - 1 ? st.streak.n : 0; }
   function todayCount() { return st.days[today] || 0; }
   function isDone(c) { return !!st.done[c.id]; }
@@ -256,6 +270,14 @@ function kvLearnMain() {
   function stdQ(c) { return (c.t === 'output' || c.t === 'check') && !!c.code && !c.q; }
   function stdText(c) { return tr(c.lang === 'sql' ? 'What does it return?' : 'What does it print?'); }
   function plain(s) { return String(s).replace(/`|\*\*/g, ''); }   /* for questions only: code may need its ** and ` */
+  /* answer options show no backticks. `code` inside a sentence gets a light box, but not when only one option has some or only the answer
+     has none: the look would point at one option (audit Batch 3). raw: 1 on a card keeps the ` because they are part of the code (az.a.14.7) */
+  function optBare(c, o) { return c.raw ? String(o) : String(o).replace(/`/g, ''); }
+  function optBoxed(c) {
+    var part = function (o) { return /`/.test(o) && !/^`[^`]+`$/.test(o); }, a = part(c.a), n = c.w.filter(part).length;
+    return !c.raw && (a ? n > 0 : n > 1 && n < c.w.length);
+  }
+  function optHtml(c, o, boxed) { return boxed ? K.esc(o).replace(/`([^`]+)`/g, '<code>$1</code>') : K.esc(optBare(c, o)); }
   var FILE = { python: 'main.py', yaml: 'site.yml', ini: 'inventory.ini', sql: 'query.sql', shell: 'terminal', docker: 'Dockerfile', k8s: 'deployment.yaml', ci: '.github/workflows/ci.yml', compose: 'compose.yaml', hcl: 'main.tf' };
   function codeBlock(lines, asButtons, lang) {
     var file = lang && lang !== 'python' && FILE[lang];
@@ -276,24 +298,31 @@ function kvLearnMain() {
   /* =====================================================================
      1. Skill picker
      ===================================================================== */
+  var POPULAR = ['py', 'sql', 'az', 'aws', 'git'], FIRST = 'py';      /* the picker shows these first; the feed keeps the order of tracks.js */
   function renderPicker() {
     if (window.KVBuddy) window.KVBuddy.setInert(true);
     var chosen = st.tracks.slice();
     pill.hidden = true;
-    feed.innerHTML = '<section class="dcard picker" aria-label="Pick your skills"><div class="dinner post profile">' +
-      '<div class="prow"><span class="pav big">' + ICON.logo + '</span><div><h1>' + tr('What do you want to learn?') + '</h1>' +
-      '<p class="pbio">' + tr('Pick one or more skills. Your feed teaches them step by step: <strong>Basic → Intermediate → Advanced</strong>. You can change this any time.') + '</p></div></div>' + langSwitch() +
-      '<div class="skills" role="group" aria-label="Skills">' + T.tracks.map(function (t) {
-        var lv = liveUnits(t), on = chosen.indexOf(t.id) >= 0, nc = lv.reduce(function (a, u) { return a + u.cards.length; }, 0);
-        return '<button type="button" class="skill t-' + tkey(t.topic) + '" data-track="' + t.id + '" aria-pressed="' + on + '">' +
-          '<span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span>' +
-          '<span class="sk-txt"><strong>' + K.esc(t.name) + ' <em class="skpill">' + tr('{m} units · {c} cards', { m: lv.length, c: nc }) + '</em></strong><span>' + K.esc(t.blurb) + '</span></span>' +
-          '<span class="sk-tick" aria-hidden="true"></span></button>';
-      }).join('') + '</div>' +
+    function skillBtn(t) {
+      var lv = liveUnits(t), on = chosen.indexOf(t.id) >= 0, nc = lv.reduce(function (a, u) { return a + u.cards.length; }, 0);
+      return '<button type="button" class="skill t-' + tkey(t.topic) + '" data-track="' + t.id + '" aria-pressed="' + on + '">' +
+        '<span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span>' +
+        '<span class="sk-txt"><strong>' + K.esc(t.name) + ' <em class="skpill">' + tr('{m} units · {c} cards', { m: lv.length, c: nc }) + '</em></strong><span>' + K.esc(t.blurb) + '</span></span>' +
+        '<span class="sk-tick" aria-hidden="true"></span></button>';
+    }
+    function group(title, list) { return '<h2 class="skh">' + tr(title) + '</h2><div class="skills" role="group" aria-label="' + K.esc(tr(title)) + '">' + list.map(skillBtn).join('') + '</div>'; }
+    var pop = POPULAR.map(function (id) { return TR[id]; }).filter(Boolean), rest = T.tracks.filter(function (t) { return pop.indexOf(t) < 0; }), first = TR[FIRST];
+    feed.innerHTML = '<section class="dcard picker" aria-label="' + K.esc(tr('What do you want to learn?')) + '"><div class="dinner post profile">' +
+      '<h1>' + tr('What do you want to learn?') + '</h1>' +
+      '<p class="pbio">' + tr('Pick one or more skills. Your feed teaches them step by step: <strong>Basic → Intermediate → Advanced</strong>. You can change this any time.') + '</p>' + langSwitch() +
+      (chosen.length || !first ? '' : '<button type="button" class="qstart t-' + tkey(first.topic) + '" id="pick-first"><span class="pav" aria-hidden="true">' + K.esc(TOPIC[tkey(first.topic)].ab) + '</span>' +
+        '<span class="qs-txt"><strong>' + tr('Not sure? Start with {s}', { s: K.esc(first.name) }) + '</strong><span>' + tr('One tap. No experience needed.') + '</span></span><span class="qs-go" aria-hidden="true">→</span></button>') +
+      group('Popular skills', pop) + group('More skills', rest) +
       '<button type="button" class="btn go" id="pick-go"' + (chosen.length ? '' : ' hidden') + '>' + (chosen.length ? tr('Start learning ({n}) ↓', { n: chosen.length }) : tr('Pick at least one skill')) + '</button>' +
       '</div></section>';
-    var go = document.getElementById('pick-go');
-    feed.querySelector('.skills').addEventListener('click', function (e) {
+    var go = document.getElementById('pick-go'), quick = document.getElementById('pick-first');
+    if (quick) quick.addEventListener('click', function () { if (chosen.indexOf(FIRST) < 0) chosen.push(FIRST); start(1); });      /* keeps a skill that was ticked before */
+    feed.querySelector('.picker').addEventListener('click', function (e) {
       var b = e.target.closest('.skill'); if (!b) return;
       var id = b.getAttribute('data-track'), i = chosen.indexOf(id);
       if (i >= 0) chosen.splice(i, 1); else chosen.push(id);
@@ -301,13 +330,14 @@ function kvLearnMain() {
       go.hidden = !chosen.length;
       go.textContent = chosen.length ? tr('Start learning ({n}) ↓', { n: chosen.length }) : tr('Pick at least one skill');
     });
-    go.addEventListener('click', function () {
+    go.addEventListener('click', function () { start(0); });
+    function start(quickStart) {
       st.tracks = T.tracks.map(function (t) { return t.id; }).filter(function (id) { return chosen.indexOf(id) >= 0; });
       save();
-      K.track('track_select', { tracks: st.tracks.join(',') });
+      K.track('track_select', { tracks: st.tracks.join(','), quick: quickStart });
       if (location.search) history.replaceState(null, '', location.pathname + (/card=/.test(location.hash) ? location.hash : ''));
       renderFeed(true);
-    });
+    }
   }
 
   /* =====================================================================
@@ -333,7 +363,7 @@ function kvLearnMain() {
     var hm = /card=([\w.]+)/.exec(location.hash), shared = hm && CARD[hm[1]];
     var mine = shared && (st.revealed[shared.id] || st.notes[shared.id] || st.saved[shared.id]);      /* opened from the learner's own lists: no friend */
     if (shared) html += '<section class="dcard sharedhead" aria-label="' + (mine ? 'Your card' : 'Shared card') + '"><p class="kicker">' + tr(mine ? 'Your card' : 'Shared with you') + '</p>' +      /* the card right below already names its skill and unit */
-      (mine ? '' : '<p class="small">' + tr('A friend shared this card. You can keep learning below, or pick other skills.') + '</p>') + '<a class="btn ghost shpick" href="?pick=1" data-pick>' + tr('Change skills') + '</a></section>' + cardHtml(shared);
+      (mine ? '' : '<p class="small"><span class="notreels">' + tr('A friend shared this card. You can keep learning below, or pick other skills.') + '</span><span class="inreels">' + tr('A friend shared this card. Swipe up to keep learning, or pick other skills.') + '</span></p>') + '<a class="btn ghost shpick" href="?pick=1" data-pick>' + tr('Change skills') + '</a></section>' + cardHtml(shared);
     var due = dueReviews();
     if (due.length) {
       html += '<section class="dcard reviewhead" aria-label="Review time"><div class="dinner post">' +
@@ -514,7 +544,7 @@ function kvLearnMain() {
     var c = g.qs[g.i], ok = opt === c.a, play = sec.querySelector('.gbplay');
     markChoices(play, c, opt);
     if (ok) { g.right++; g.combo++; g.best = Math.max(g.best, g.combo); } else { g.combo = 0; g.wrong.push(c); }
-    play.querySelector('.gbflash').textContent = ok ? (g.combo > 1 ? tr('✓ Right!') + ' 🔥 combo ×' + g.combo : tr('✓ Right!')) : tr('✗ It was:') + ' ' + c.a.replace(/\n/g, ' / ');
+    play.querySelector('.gbflash').textContent = ok ? (g.combo > 1 ? tr('✓ Right!') + ' 🔥 combo ×' + g.combo : tr('✓ Right!')) : tr('✗ It was:') + ' ' + optBare(c, c.a).replace(/\n/g, ' / ');
     setTimeout(function () {
       if (g.over) return;
       g.i++;
@@ -537,7 +567,7 @@ function kvLearnMain() {
       (g.gain ? '<p class="revnote"><span class="earn">+' + g.gain + ' 🪙</span></p>' : '') +
       (g.best > 1 ? '<p class="revnote">🔥 ' + tr('Best combo') + ' ×' + g.best + '</p>' : '') +
       (g.wrong.length ? '<p class="small">' + tr('Remember:') + '</p><ul class="gbwrong">' + g.wrong.map(function (c) {
-        return '<li>' + K.esc(c.q ? c.q.replace(/`|\*\*/g, '') : c.code.split('\n')[0]) + ' → <strong>' + K.esc(c.a.replace(/\n/g, ' / ')) + '</strong></li>';
+        return '<li>' + K.esc(c.q ? c.q.replace(/`|\*\*/g, '') : c.code.split('\n')[0]) + ' → <strong>' + K.esc(optBare(c, c.a).replace(/\n/g, ' / ')) + '</strong></li>';
       }).join('') + '</ul>' : '') +
       '<p class="revnote">' + tr('🎮 Game break done · it counts for today') + '</p>' +
       '<div class="mbar"><button type="button" class="btn ghost" data-gbagain>' + tr('Play again') + '</button><button type="button" class="btn primary" data-gbnext>' + tr('Back to learning ↓') + '</button></div>';
@@ -683,6 +713,7 @@ function kvLearnMain() {
   }
 
   /* ---------- one card */
+  function qHead(q) { return '<h2 class="dq' + (q.length > 90 ? ' dq-long' : '') + '">' + K.rich(q) + '</h2>'; }      /* a long question gets a smaller heading, so the answers stay on screen */
   function cardHtml(c, mode) {
     var j = feedCards.push(c) - 1, isGame = c.t === 'pipe' || c.t === 'indent' || c.t === 'cmd', u = c.unit, rev = mode === 'review';
     feedModes[j] = mode || '';
@@ -695,11 +726,11 @@ function kvLearnMain() {
     var body = '';
     if (c.t === 'learn') body = '<h2 class="dq">' + K.esc(c.title) + '</h2><p class="lbody">' + gl(K.rich(c.body)) + '</p>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
       '<div class="mbar"><button type="button" class="btn go" data-got>' + tr('Got it ✓') + '</button></div>';
-    else if (c.t === 'output') body = (c.q ? '<h2 class="dq' + (c.q.length > 90 ? ' dq-long' : '') + '">' + K.rich(c.q) + '</h2>' : '') + codeBlock(c.code.split('\n'), false, c.lang) + choiceList(c);
-    else if (c.t === 'choice') body = '<h2 class="dq">' + K.rich(c.q) + '</h2>' + choiceList(c);
-    else if (c.t === 'check') body = '<h2 class="dq">' + K.rich(c.q || tr(c.lang === 'sql' ? 'What does this query return?' : 'What does this print?')) + '</h2>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') + choiceList(c);
-    else if (c.t === 'bug') body = '<h2 class="dq">' + K.rich(c.q) + '</h2>' + codeBlock(c.code, true, c.lang);
-    else if (c.t === 'order') body = '<h2 class="dq">' + K.rich(c.q) + '</h2><div class="order-list">' + shuffleDiff(c.items).map(function (it) {
+    else if (c.t === 'output') body = (c.q ? qHead(c.q) : '') + codeBlock(c.code.split('\n'), false, c.lang) + choiceList(c);
+    else if (c.t === 'choice') body = qHead(c.q) + choiceList(c);
+    else if (c.t === 'check') body = qHead(c.q || tr(c.lang === 'sql' ? 'What does this query return?' : 'What does this print?')) + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') + choiceList(c);
+    else if (c.t === 'bug') body = qHead(c.q) + codeBlock(c.code, true, c.lang);
+    else if (c.t === 'order') body = qHead(c.q) + '<div class="order-list">' + shuffleDiff(c.items).map(function (it) {
         return '<button type="button" class="ord" data-item="' + K.esc(it) + '"><span class="ordn" aria-hidden="true"></span><span>' + K.esc(it) + '</span></button>';
       }).join('') + '</div><button type="button" class="btn ghost ord-reset" hidden>' + tr('Start again') + '</button>';
     else if (c.t === 'pipe') body = pipeBody(c);
@@ -707,19 +738,20 @@ function kvLearnMain() {
     else if (c.t === 'cmd') body = cmdBody(c);
     if (c.t !== 'learn' && c.t !== 'check' && mode !== 'play') body += helpBar(c);
     var liked = !!st.likes[c.id], saved = !!st.saved[c.id];
+    /* before an answer only share and save show (learn.css); like, notes and learn more come with the answer, on the left, so nothing moves */
     var actions = '<div class="pactions">' +
-      '<button type="button" class="pact like" data-like aria-pressed="' + liked + '" aria-label="Like">' + ICON.heart + '</button>' +
-      '<a class="pact" href="' + K.wa(shareText(c)) + '" target="_blank" rel="noopener" aria-label="Share on WhatsApp">' + ICON.share + '</a>' +
+      '<button type="button" class="pact like" data-like aria-pressed="' + liked + '" aria-label="' + tr('Like') + '">' + ICON.heart + '</button>' +
       '<button type="button" class="pact pnote" data-note aria-expanded="false" aria-pressed="' + !!st.notes[c.id] + '" aria-controls="nb-' + j + '" aria-label="' + tr('My notes') + '">' + ICON.note + '</button>' +
       '<button type="button" class="pact plearn" data-learn aria-expanded="false" aria-controls="lb-' + j + '" aria-label="' + K.esc(tr('Learn more')) + '">' + ICON.book + '<span>' + tr('Learn more') + '</span></button>' +
-      '<button type="button" class="pact save" data-save aria-pressed="' + saved + '" aria-label="Save for later">' + ICON.save + '</button>' +
+      '<a class="pact pshare" href="' + K.wa(shareText(c)) + '" target="_blank" rel="noopener" aria-label="' + tr('Share on WhatsApp') + '">' + ICON.share + '</a>' +
+      '<button type="button" class="pact save" data-save aria-pressed="' + saved + '" aria-label="' + tr('Save for later') + '">' + ICON.save + '</button>' +
       '</div>' +
       '<div class="plearnbox" id="lb-' + j + '" hidden><p>' + tr('Read and practise more:') + '</p><ul>' + learnLinks(c).map(function (l) {
         return '<li><a href="' + K.esc(l.href) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : '') + '>' + K.esc(tr(l.label)) + (l.ext ? ' ↗' : '') + '</a></li>';
       }).join('') + '</ul></div>' + noteBox(c, j);
-    return '<section class="dcard t-' + tkey(c.topic) + (isGame ? ' gamecard' : '') + (rev ? ' reviewcard' : '') + (mode === 'play' ? ' playcard' : '') + '" id="c-' + j + '" data-j="' + j + '" aria-label="' + K.esc((rev ? 'Review: ' : mode === 'play' ? 'Game break: ' : '') + u.track.name + ', ' + u.title + ', card ' + (c.pos + 1) + ' of ' + u.cards.length) + '">' +
+    return '<section class="dcard t-' + tkey(c.topic) + (isGame ? ' gamecard' : '') + (c.t === 'learn' ? ' learncard' : '') + (rev ? ' reviewcard' : '') + (mode === 'play' ? ' playcard' : '') + '" id="c-' + j + '" data-j="' + j + '" aria-label="' + K.esc((rev ? 'Review: ' : mode === 'play' ? 'Game break: ' : '') + u.track.name + ', ' + u.title + ', card ' + (c.pos + 1) + ' of ' + u.cards.length) + '">' +
       '<div class="dinner post">' + head + '<div class="pbody">' + body + '</div>' +
-      '<div class="dres" role="status" aria-live="polite" hidden></div>' + actions + '<span class="bigheart" aria-hidden="true">' + ICON.heart + '</span></div></section>';
+      '<div class="dres" hidden></div>' + actions + '<span class="bigheart" aria-hidden="true">' + ICON.heart + '</span></div></section>';
   }
 
   function shareText(c) {
@@ -729,16 +761,16 @@ function kvLearnMain() {
   }
 
   function choiceList(c) {
-    var short = [c.a].concat(c.w).every(function (o) { return String(o).length <= 10 && String(o).indexOf('\n') < 0; });
+    var short = [c.a].concat(c.w).every(function (o) { return optBare(c, o).length <= 10 && String(o).indexOf('\n') < 0; }), boxed = optBoxed(c);
     return '<div class="choices' + (short ? ' short' : '') + '">' + K.shuffle([c.a].concat(c.w)).map(function (o, n) {
-      return '<button type="button" class="choice" data-opt="' + K.esc(o) + '"><span class="key" aria-hidden="true">' + 'ABCD'.charAt(n) + '</span><pre>' + K.esc(o) + '</pre></button>';
+      return '<button type="button" class="choice" data-opt="' + K.esc(o) + '"><span class="key" aria-hidden="true">' + 'ABCD'.charAt(n) + '</span><pre>' + optHtml(c, o, boxed) + '</pre></button>';
     }).join('') + '</div>';
   }
 
   /* mini game 3: build the command from word chips (parts in order + extra words that do not belong) */
   function cmdBody(c) {
     var all = c.parts.concat(c.extra || []);
-    return '<h2 class="dq">' + K.rich(c.q) + '</h2>' +
+    return qHead(c.q) +
       '<div class="cmdline" aria-live="polite"><span class="cprompt" aria-hidden="true">$</span><span class="cbuilt"></span><span class="ccur" aria-hidden="true"></span></div>' +
       '<p class="mhint">' + tr('Tap the words in order to build the command. Tap a word in the command to take it back.') + (c.extra && c.extra.length ? ' ' + tr('{n} words do not belong.', { n: c.extra.length }) : '') + '</p>' +
       '<div class="ctray">' + shuffleDiff(all.map(function (w, n) { return n; })).map(function (n) {
@@ -798,7 +830,7 @@ function kvLearnMain() {
   }
   function pipeBody(c) {
     var all = c.steps.map(function (b, n) { return { b: b, id: 's' + n }; }).concat((c.extra || []).map(function (b, n) { return { b: b, id: 'x' + n }; }));
-    return '<h2 class="dq">' + K.rich(c.q) + '</h2>' +
+    return qHead(c.q) +
       '<ol class="mpipe" aria-label="Pipeline steps">' + c.steps.map(function (_, n) { return '<li><button type="button" class="mslot" data-slot="' + n + '" aria-label="Step ' + (n + 1) + ', empty"><span class="mno">' + (n + 1) + '</span></button></li>'; }).join('') + '</ol>' +
       '<p class="mhint">' + tr('Tap a block to add it to the next empty step. Tap a step to take its block back.') + (c.extra && c.extra.length ? ' ' + tr('One block does not belong.') : '') + '</p>' +
       '<div class="mtray">' + K.shuffle(all).map(function (x) { return block(x.b, x.id); }).join('') + '</div>' +
@@ -808,7 +840,7 @@ function kvLearnMain() {
   /* mini game 2: fix the indentation (lines: [spaces, text]) */
   function indentBody(c) {
     var yaml = c.step === 2;
-    return '<h2 class="dq">' + K.rich(c.q) + '</h2>' +
+    return qHead(c.q) +
       '<div class="editor dcode"><div class="ed-bar"><span class="file">' + (FILE[c.lang] || (yaml ? 'site.yml' : 'main.py')) + '</span><span>' + tr('Tap a line to add {n} spaces', { n: c.step }) + '</span></div>' +
       '<ol class="bug-lines">' + c.lines.map(function (l, n) {
         return '<li><button type="button" class="bugline iline" data-line="' + n + '" data-ind="0" aria-label="Line ' + (n + 1) + ', 0 spaces: ' + K.esc(l[1]) + '"><span class="num" aria-hidden="true">' + (n + 1) + '</span><span class="ws" aria-hidden="true"></span><span class="src">' + (yaml ? hlYaml(l[1]) : hlPy(l[1])) + '</span></button></li>';
@@ -836,23 +868,32 @@ function kvLearnMain() {
     if (feedModes[j] === 'review') { extra = reviewNote[j] || ''; finished = false; last = false; }
     if (feedModes[j] === 'play') { extra = '<p class="revnote">' + tr('🎮 Game break done · it counts for today') + '</p>'; finished = false; last = false; }
     var gain = earned[j]; delete earned[j];
-    res.innerHTML = '<p class="verdict">' + (verdict || tr(ok ? '✓ Correct!' : '✗ Not quite.')) + (restoring ? ' <span class="muted">' + tr('(done before)') + '</span>' : '') + (gain ? ' <span class="earn">+' + gain + ' 🪙</span>' : '') + '</p>' + right +
+    res.innerHTML = '<p class="verdict">' + (verdict || tr(ok ? '✓ Correct!' : '✗ Not quite.')) + (!ok && c.w ? '<span class="vh"> ' + tr('Correct answer') + ': ' + K.esc(optBare(c, c.a)) + '.</span>' : '') + (restoring ? ' <span class="muted">' + tr('(done before)') + '</span>' : '') + (gain ? ' <span class="earn">+' + gain + ' 🪙</span>' : '') + '</p>' + right +
       (c.why ? '<p>' + gl(K.rich(c.why)) + '</p>' : '') +
       (extra || (finished && !restoring ? '<p class="unitdone">' + tr('🎉 Unit complete:') + ' ' + K.esc(u.title) + '</p>' + cleanupBox(u) : '')) +
       '<button type="button" class="btn primary" data-next>' + tr(last || finished ? 'Next unit ↓' : 'Next ↓') + '</button>';
     res.hidden = false;
     if (!restoring) {
       res.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-      setTimeout(function () { var nb = res.querySelector('[data-next]'); if (nb && nb.isConnected) nb.focus({ preventScroll: true }); }, 350);
+      sayVerdict(res.querySelector('.verdict'));
     }
+  }
+  /* a screen reader hears right or wrong exactly once: the focus goes to the verdict, or, when we think a finger tapped, the text goes to a
+     live region that is always on the page (text that appears together with its box is often missed) */
+  var sayT = null;
+  function sayVerdict(v) {
+    var say = document.getElementById('srsay');
+    if (!byTouch || !say) return focusSoon(v, 350);
+    clearTimeout(sayT); say.textContent = '';
+    sayT = setTimeout(function () { say.textContent = v.textContent; sayT = setTimeout(function () { say.textContent = ''; }, 5000); }, 60);
   }
 
   function markChoices(sec, c, picked) {
     sec.querySelectorAll('.choice').forEach(function (b) {
       b.disabled = true;
       var o = b.getAttribute('data-opt');
-      if (o === c.a) { b.classList.add('right'); b.setAttribute('aria-label', tr('Correct answer') + ': ' + o); }
-      else if (o === picked) { b.classList.add('wrong'); b.setAttribute('aria-label', tr('Your answer, wrong') + ': ' + o); }
+      if (o === c.a) { b.classList.add('right'); b.setAttribute('aria-label', tr('Correct answer') + ': ' + optBare(c, o)); }
+      else if (o === picked) { b.classList.add('wrong'); b.setAttribute('aria-label', tr('Your answer, wrong') + ': ' + optBare(c, o)); }
     });
   }
   function markBug(sec, c, picked) {
@@ -1138,7 +1179,7 @@ function kvLearnMain() {
 
   function scrollToCard(el) {
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    var f = el.querySelector('button:not([disabled]):not([hidden]), a'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 400);
+    focusSoon(el.querySelector('.dtype, .kicker, .dq, .uh-title, h2') || el.querySelector('button:not([disabled]):not([hidden]), a'), 400);   /* the card's first words, not answer A */
   }
 
   /* show cards that were done before (only a shared card can be) as answered */
@@ -1237,7 +1278,7 @@ function kvLearnMain() {
       '<figure class="meme"><p class="mtop">' + K.esc(x.top) + '</p><div class="mface" aria-hidden="true">' + m.face + '</div><p class="mbot">' + K.esc(x.bottom) + '</p><figcaption class="mbrand">kramavriddhi.learn</figcaption></figure>' +
       '<p class="mlesson">📚 <strong>' + tr('Lesson:') + '</strong> ' + K.rich(x.lesson) + '</p>' +
       '<div class="pactions"><button type="button" class="pact mlaugh" data-laugh aria-pressed="' + !!st.laughs[m.id] + '">😂 <span>' + tr('Haha') + '</span></button>' +
-      '<a class="pact" href="' + K.wa(share) + '" target="_blank" rel="noopener" data-memeshare aria-label="Share on WhatsApp">' + ICON.share + '</a>' +
+      '<a class="pact" href="' + K.wa(share) + '" target="_blank" rel="noopener" data-memeshare aria-label="' + tr('Share on WhatsApp') + '">' + ICON.share + '</a>' +
       '<button type="button" class="pact moff" data-memeoff>' + tr('Turn off memes') + '</button></div>' +
       '</div></section>';
   }
@@ -1665,7 +1706,7 @@ function kvLearnMain() {
       (more ? '<button type="button" class="btn go" data-more>' + tr('Load the next units ↓') + '</button>'
         : '<p class="alldone">' + tr(open ? 'These are the last units in your skills. Scroll up to finish any card you skipped.' : '🎉 You finished every unit in your skills.') + '</p><div class="mbar">' +
           (open ? '' : '<a class="btn go" href="?interview=1" data-ivopen="" data-from="alldone">' + tr('🎤 Interview Prep') + '</a>') + '<a class="btn ghost" href="?pick=1" data-pick>' + tr('Add another skill') + '</a></div>') +
-      '<div class="mbar endnav">' + (BUD ? '<button type="button" class="btn ghost" data-bopen>' + tr('Where next? 🦜') + '</button>' : '') + (drillOpen() ? '<button type="button" class="btn ghost" data-drill>' + tr('⚡ Pocket CLI drill') + '</button>' : '') +
+      '<div class="mbar endnav">' + (BUD && (more || open) ? '<button type="button" class="btn ghost" data-bopen>' + tr('Where next? 🦜') + '</button>' : '') + (drillOpen() ? '<button type="button" class="btn ghost" data-drill>' + tr('⚡ Pocket CLI drill') + '</button>' : '') +
         (n >= GOAL && (more || open) ? '<a class="btn ghost" href="?interview=1" data-ivopen="" data-from="end">' + tr('🎤 Interview Prep') + '</a>' : '') + '</div>' +
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
       (reviewsOn(today + 1) ? '<p class="revline">🔁 ' + tr(reviewsOn(today + 1) > 1 ? '{n} cards to review tomorrow.' : '1 card to review tomorrow.', { n: reviewsOn(today + 1) }) + '</p>' : '') +
@@ -1687,7 +1728,11 @@ function kvLearnMain() {
     var bnode = document.getElementById('buddy'); if (bnode) bnode.remove();
     var n = todayCount(), segs = '';
     for (var i = 0; i < GOAL; i++) segs += '<i class="' + (i < n ? 'ok' : '') + '"></i>';
-    pill.innerHTML = '<span class="ibrand">kramavriddhi.learn</span><span class="iright"><span class="istreak" role="status" aria-label="' + Math.min(n, GOAL) + ' of ' + GOAL + ' cards done today, streak ' + streakNow() + ' days">' + Math.min(n, GOAL) + '/' + GOAL + ' · 🔥 ' + streakNow() + '</span><span class="icr" title="' + K.esc(tr('Credits')) + '">🪙 ' + st.cr + '</span>' +
+    var s = streakNow(), did = Math.min(n, GOAL), cr = st.cr < 1000 ? st.cr : Math.floor(st.cr / 100) / 10 + 'k';
+    function item(v, label) { return '<span class="ist"><b>' + v + '</b><small>' + tr(label) + '</small></span>'; }
+    pill.classList.toggle('lbl', Object.keys(st.days).filter(function (d) { return st.days[d] > 0; }).length <= 3);      /* a new learner sees what the numbers mean */
+    pill.innerHTML = '<span class="ibrand">kramavriddhi<span class="ibl">.learn</span></span><span class="iright"><span class="istats" role="img" aria-label="' +
+      K.esc(tr('Today: {n} of {m} cards. Streak: {s} days. Credits: {c}.', { n: did, m: GOAL, s: s, c: st.cr })) + '">' + item(did + '/' + GOAL, 'today') + item('🔥 ' + s, 'streak') + item('🪙 ' + cr, 'credits') + '</span>' +
       '<button type="button" class="ibtn" data-reels aria-pressed="' + !!st.reels + '" aria-label="' + tr(st.reels ? 'Exit reels' : 'Reels mode') + '">' + (st.reels ? '✕' : ICON.reels) + '</button>' +
       (budOn() ? buddySlot() : '<a class="ibtn" href="?profile=1" data-profile aria-label="' + tr('My profile') + '">' + ICON.user + '</a>') + '</span><span class="isegs" aria-hidden="true">' + segs + '</span>';
     if (BUD) BUD.place();
@@ -1767,12 +1812,18 @@ function kvLearnMain() {
     ['📝', 'Note taker', 'Write 5 notes', function (x) { return x.notes >= 5; }],
     ['🧹', 'Cloud cleaner', 'Finish 3 clean-up checklists after cloud units', function () { return Object.keys(st.cleaned || {}).length >= 3; }]
   ];
+  /* "7 Dec 2026", in Telugu the full month name, "7 డిసెంబర్ 2026" (short Telugu months are not clear); always day, month, year */
+  var MONTH_FMT = null;
+  function niceDate(d, noYear) {
+    var dt = new Date(d * DAY_MS);
+    try { MONTH_FMT = MONTH_FMT || new Intl.DateTimeFormat(LANG === 'te' ? 'te-IN' : 'en-IN', { month: LANG === 'te' ? 'long' : 'short', timeZone: 'UTC' }); } catch (e) { return chDate(d); }
+    return dt.getUTCDate() + ' ' + MONTH_FMT.format(dt) + (noYear ? '' : ' ' + dt.getUTCFullYear());
+  }
   function calendarHtml() {
     var start = today - 77 - ((today + 4) % 7), cells = '';       /* 12 weeks, columns start on Sunday */
     for (var d = start; d < start + 84; d++) {
       var n = st.days[d] || 0, lv = d > today ? 'f' : n >= GOAL ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : n ? 1 : 0;
-      var dt = new Date(d * DAY_MS);
-      cells += '<i class="c' + lv + '" title="' + dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1) + ': ' + n + '"></i>';
+      cells += '<i class="c' + lv + '" title="' + niceDate(d, true) + ': ' + n + '"></i>';
     }
     return '<div class="pcal" role="img" aria-label="' + K.esc(tr('Cards done each day, last 12 weeks')) + '">' + cells + '</div>' +
       '<p class="pcal-key"><span>' + tr('Less') + '</span><i class="c0"></i><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span>' + tr('More') + '</span></p>';
@@ -1796,7 +1847,6 @@ function kvLearnMain() {
     pill.hidden = true;
     var x = totals(), s = streakNow(), mine = T.tracks.filter(function (t) { return st.tracks.indexOf(t.id) >= 0 || t.units.some(function (u) { return u.cards.some(isDone); }); });
     var first = Object.keys(st.days).map(Number).filter(function (d) { return st.days[d] > 0; }).sort()[0];
-    var since = first ? new Date(first * DAY_MS) : null;
     var earned = BADGES.filter(function (b) { return b[3](x); }).length;
     var share = tr('I have done {n} cards on Kramavriddhi Learn', { n: x.cards }) + (st.best > 1 ? ' (🔥 ' + st.best + ')' : '') + ': ' + mine.map(function (t) { return t.name; }).join(', ') + '. ' + URL;
     var notes = Object.keys(st.notes).filter(function (id) { return CARD[id]; });
@@ -1804,7 +1854,7 @@ function kvLearnMain() {
       '<p class="pfback"><a href="' + location.pathname + '" data-back>← ' + tr('Back to my feed') + '</a></p>' +
       '<div class="prow"><span class="pav big" id="pf-av">' + avatar() + '</span><div class="pfname"><label for="pf-name">' + tr('Your name') + '</label>' +
       '<input id="pf-name" data-name type="text" maxlength="40" autocomplete="name" value="' + K.esc(st.name || '') + '" placeholder="' + K.esc(tr('Type your name')) + '">' +
-      '<p class="pfsince">' + (since ? tr('Learning since {d}', { d: since.getUTCDate() + '/' + (since.getUTCMonth() + 1) + '/' + since.getUTCFullYear() }) : tr('Start your first card today!')) + '</p></div></div>' +
+      '<p class="pfsince">' + (first ? tr('Learning since {d}', { d: niceDate(first) }) : tr('Start your first card today!')) + '</p></div></div>' +
       '<div class="pfstats">' + [[s ? '🔥' + s : '0', tr('streak')], [st.best || 0, tr('best streak')], [x.cards, tr('cards done')], [x.units, tr('units done')], ['🪙 ' + st.cr, tr('credits')], [x.days, tr('days active')]]
         .map(function (v) { return '<div><strong>' + v[0] + '</strong><span>' + v[1] + '</span></div>'; }).join('') + '</div>' +
       '<div class="crbox"><h2 class="pfh">🪙 ' + tr('Credits') + ': ' + st.cr + '</h2><p><strong>' + tr('Earn:') + '</strong> ' + tr('+1 right answer · +2 checkpoint · +3 unit complete · +5 daily goal · +1 each right answer in a speed round') + '</p>' +
@@ -2032,7 +2082,7 @@ function kvLearnMain() {
     if (CH.answered === 1 && !CH.practice) { chEntry(CH.key).tries++; }  /* a try counts at its first answer */
     markChoices(sec, c, opt);
     if (ok) CH.right++; else CH.wrong.push(c);
-    sec.querySelector('.gbflash').textContent = ok ? tr('✓ Right!') : tr('✗ It was: {a}', { a: c.a.replace(/\n/g, ' / ') });
+    sec.querySelector('.gbflash').textContent = ok ? tr('✓ Right!') : tr('✗ It was: {a}', { a: optBare(c, c.a).replace(/\n/g, ' / ') });
     var meta = sec.querySelector('.gbmeta span:last-child'); if (meta) meta.textContent = tr('✓ {n}', { n: CH.right });
     CH.i++;
     chSaveRun();
@@ -2086,7 +2136,7 @@ function kvLearnMain() {
       (practice || isBest || medalOf(res.s) === 'n' ? '' : newBest ? '<p class="chtag ok">' + tr('New best! ✓') + '</p>' : '<p class="muted">' + tr('Your best stays: {badge} {s}/10', { badge: MEDAL[medalOf(b.s)].e + ' ' + tr(MEDAL[medalOf(b.s)].short), s: b.s }) + '</p>') +
       (gain ? '<p class="revnote"><span class="earn">' + tr('+{n} 🪙 for your challenge badge', { n: gain }) + '</span></p>' : '') +
       (isBest ? '' : '<details class="chreview"><summary>' + tr('Review your answers') + '</summary>' + (wrong.length ? '<ul class="gbwrong">' + wrong.map(function (c) {
-        return '<li>' + K.esc(c.q ? c.q.replace(/`|\*\*/g, '') : c.code.split('\n')[0]) + ' → <strong>' + K.esc(c.a.replace(/\n/g, ' / ')) + '</strong></li>';
+        return '<li>' + K.esc(c.q ? c.q.replace(/`|\*\*/g, '') : c.code.split('\n')[0]) + ' → <strong>' + K.esc(optBare(c, c.a).replace(/\n/g, ' / ')) + '</strong></li>';
       }).join('') + '</ul>' : '<p>' + tr('All answers right. Well done!') + '</p>') + '</details>') +
       (!practice && medalOf(res.s) === 'n' && units.length ? '<div class="chagain"><p class="small">' + tr('Look again at:') + '</p><ul>' + units.sort(function (a, b) { return a.n - b.n; }).slice(0, 3).map(function (u) {
         var first = wrong.filter(function (c) { return c.unit === u; })[0];
@@ -2462,9 +2512,9 @@ function kvLearnMain() {
   }, 30000);
   var TIPS = [
     ['tip_5050', 'Tip: stuck on a question? 💡 50/50 removes two wrong choices.', function () { return true; }],
+    ['tip_reels', 'Tip: try Reels mode for one card per swipe.', function () { return !st.reels; }],
     ['tip_save', 'Tip: tap the save icon to keep a card for later.', function () { return !Object.keys(st.saved).length; }],
-    ['tip_notes', 'Tip: write a note on any card. It stays on this phone.', function () { return !Object.keys(st.notes).length; }],
-    ['tip_reels', 'Tip: try Reels mode for one card per swipe.', function () { return !st.reels; }]
+    ['tip_notes', 'Tip: write a note on any card. It stays on this phone.', function () { return !Object.keys(st.notes).length; }]
   ];
   function buddyAfterAnswer() {
     if (!BUD) return;
@@ -2589,7 +2639,7 @@ function kvLearnMain() {
   function ivSetup() {
     var sk = IV.sk, t = TR[sk], s = ivStore(), rd = ivReady(sk), due = ivDue(sk);
     var mine = IV_SKILLS.filter(function (x) { return st.tracks.indexOf(x) >= 0; }), rest = IV_SKILLS.filter(function (x) { return mine.indexOf(x) < 0; });
-    ivShell(t, ivHead(t) + '<h2 class="uh-title">' + tr('Interview Prep') + '</h2><p class="uh-sub">' + tr('Practise saying answers aloud. Interviews are usually in English, so try English.') + '</p>' +
+    ivShell(t, ivHead(t) + '<h2 class="vh">' + tr('Interview Prep') + '</h2><p class="uh-sub">' + tr('Practise saying answers aloud. Interviews are usually in English, so try English.') + '</p>' +
       '<p class="ivlab">' + tr('Skill') + '</p><div class="ivchips" role="group" aria-label="' + K.esc(tr('Skill')) + '">' + mine.concat(rest).map(function (x) {
         return '<button type="button" class="ppchip' + (x === sk ? ' cur' : '') + '" data-ivskill="' + x + '" aria-pressed="' + (x === sk) + '">' + K.esc(ivName(x)) + '</button>'; }).join('') + '</div>' +
       '<p class="ivlab">' + tr('Level') + '</p><div class="ivchips" role="group" aria-label="' + K.esc(tr('Level')) + '">' + ['b', 'i', 'a'].map(function (L) {
@@ -2597,10 +2647,10 @@ function kvLearnMain() {
       (due ? '<p class="chtries">' + tr('Due to revisit: {n}', { n: due }) + '</p>' : '') +
       '<label class="ivtoggle"><input type="checkbox" data-ivtimer' + (s.timer ? ' checked' : '') + '> ' + tr('Thinking timer (60 s)') + '</label>' +
       ivReadyHtml(sk, rd) +
-      '<div class="ivbar ivbar2"><button type="button" class="btn go" data-ivstart>' + tr('Start 5 questions') + '</button>' +
-      '<button type="button" class="btn ghost" data-ivmock>' + tr('Mock interview') + '</button></div>' +
       (Object.keys(s.q).length < 10 ? '<p class="nhelp">' + tr('Mock is more useful after some practice, but you can try it now.') + '</p>' : '') +
-      '<p class="nhelp">' + tr('Based on how you rate yourself. It is practice, not a test, and no guarantee of a job.') + '</p>');
+      '<p class="nhelp">' + tr('Based on how you rate yourself. It is practice, not a test, and no guarantee of a job.') + '</p>' +
+      '<div class="ivbar ivbar2"><button type="button" class="btn go" data-ivstart>' + tr('Start 5 questions') + '</button>' +
+      '<button type="button" class="btn ghost" data-ivmock>' + tr('Mock interview') + '</button></div>');
   }
   function ivReadyHtml(sk, rd) {
     rd = rd || ivReady(sk);
@@ -2773,7 +2823,7 @@ function kvLearnMain() {
       if (!d) { if (m) m.textContent = tr('That file is not a Kramavriddhi Learn backup.'); return; }
       pendingRestore = d;
       var box = document.querySelector('.pfresask');
-      box.querySelector('.pfresq').textContent = tr('Replace the progress on this phone with the backup from {date}?', { date: d.saved });
+      box.querySelector('.pfresq').textContent = tr('Replace the progress on this phone with the backup from {date}?', { date: /^\d{4}-\d\d-\d\d$/.test(d.saved) ? niceDate(dayNo(new Date(+d.saved.slice(0, 4), d.saved.slice(5, 7) - 1, +d.saved.slice(8)))) : d.saved });
       box.hidden = false; box.querySelector('[data-resno]').focus();
       if (m) m.textContent = '';
     };
@@ -2836,7 +2886,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=7c9f9643';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=e1c13749';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

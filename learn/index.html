@@ -11,10 +11,10 @@
     gtag('config', 'G-S6RF0STQM2');
   </script>
   <title>Learn by Playing: Free Puzzle Games for Tech Skills | Kramavriddhi</title>
-  <meta name="description" content="Learn tech skills by playing short puzzle games. Start with Cloud &amp; DevOps: build Azure data pipelines and fix Ansible playbooks, free and in your browser.">
+  <meta name="description" content="Learn Python, SQL, Azure, AWS and 11 more tech skills on your phone in short cards, with quizzes, puzzles and games. From Basic to Advanced, free, no sign-up.">
   <link rel="canonical" href="https://kramavriddhi.com/learn/">
   <meta property="og:title" content="Learn by Playing: Free Puzzle Games for Tech Skills | Kramavriddhi">
-  <meta property="og:description" content="Learn tech skills by playing short puzzle games. Start with Cloud &amp; DevOps: build Azure data pipelines and fix Ansible playbooks, free and in your browser.">
+  <meta property="og:description" content="Learn Python, SQL, Azure, AWS and 11 more tech skills on your phone in short cards, with quizzes, puzzles and games. From Basic to Advanced, free, no sign-up.">
   <meta property="og:url" content="https://kramavriddhi.com/learn/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://kramavriddhi.com/assets/og/default.png?v=bc62885c">
@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/assets/base.css?v=02a98478">
   <link rel="stylesheet" href="/assets/style.css?v=02a98478">
   <script src="/assets/site.js?v=02a98478" defer></script>
-  <link rel="stylesheet" href="/learn/common/learn.css?v=08a0820d">
+  <link rel="stylesheet" href="/learn/common/learn.css?v=191c9842">
   <link rel="manifest" href="/learn/manifest.webmanifest">
   <meta name="theme-color" content="#a46400">
   <link rel="apple-touch-icon" href="/learn/icons/apple-touch-icon.png">
@@ -56,22 +56,29 @@
       </ul>
     </nav>
 
-    <main class="learn">
+    <main class="learn hub">
       <p class="crumbs"><a href="/">Home</a> › Learn by Playing</p>
       <header class="page-head">
-        <p class="kicker">Free · No sign-up · Works on phones</p>
+        <p class="kicker">Free · No sign-up</p>
         <h1>Learn by Playing</h1>
-        <p>Learn real tech skills on your phone in short cards, like reels: 15 skills from Basic to Advanced, with quizzes, code puzzles, games, challenges and interview practice. Free, no login.</p>
+        <p>Learn tech skills on your phone in short cards, like reels, with quizzes, puzzles and games.</p>
+        <p class="hubgo"><a class="btn go" href="/learn/daily/">Start learning, free →</a></p>
+        <p class="hubte"><a lang="te" href="/learn/daily/?lang=te">తెలుగులో నేర్చుకోండి →</a></p>
       </header>
 
-      <a class="daily-cta" href="/learn/daily/">
-        <span class="kicker">Learn step by step</span>
-        <strong>Kramavriddhi Learn</strong>
-        <span>Pick your skills: Python, Azure, AWS, Google Cloud, Data Engineering, Snowflake, Power BI, SQL, Red Hat, Docker and more. Learn them unit by unit, from basics to advanced, in a scrolling feed. Keep your 🔥 streak going.</span>
-        <span class="btn go">Pick my skills →</span>
-      </a>
-      <p class="skhublink"><a href="/learn/skills/">See all 15 skills and their full syllabus →</a></p>
+      <h2 class="sub">15 skills, from Basic to Advanced</h2>
+      <p class="sub-note">Tap one to start with it now:</p>
+      <ul class="skchips">
+        <li><a class="t-python" href="/learn/daily/?skill=py">Python</a></li>
+        <li><a class="t-sql" href="/learn/daily/?skill=sql">SQL</a></li>
+        <li><a class="t-azure" href="/learn/daily/?skill=az">Azure</a></li>
+        <li><a class="t-aws" href="/learn/daily/?skill=aws">AWS</a></li>
+        <li><a class="t-git" href="/learn/daily/?skill=git">Git</a></li>
+      </ul>
+      <p class="hubmore"><a href="/learn/skills/">See all 15 skills and what each one teaches →</a></p>
 
+      <h2 class="sub">Quick games</h2>
+      <p class="sub-note">Puzzle games with 5 short levels each.</p>
       <div class="grid">
         <a class="card" href="/learn/devops/">
           <div class="thumb"><div class="thumb-big">Cloud <span>&amp;</span><br>DevOps</div></div>
@@ -94,9 +101,9 @@
     <script>
       (function () {
         var keys = ['kv-learn-pipeline', 'kv-learn-playbook', 'kv-learn-py-fix', 'kv-learn-py-output'];
-        function sum(p) { return p && p.stars ? p.stars.reduce(function (s, n) { return s + (n || 0); }, 0) : 0; }
+        function sum(p) { return p && Array.isArray(p.stars) ? p.stars.slice(0, 5).reduce(function (s, n) { return s + KVLearn.num(n, 0, 3); }, 0) : 0; }
         var total = keys.reduce(function (s, k) { return s + sum(KVLearn.load(k, null)); }, 0);
-        if (total > 0) { var el = document.querySelector('[data-best]'); el.hidden = false; el.innerHTML = KVLearn.stars(1, 1) + ' You have ' + total + ' of 60 stars across all games'; }
+        if (total > 0) { var el = document.querySelector('[data-best]'); el.hidden = false; el.innerHTML = KVLearn.stars(1, 1) + ' Your stars in these games: ' + total; }
       })();
     </script>
 

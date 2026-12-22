@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/assets/base.css?v=02a98478">
   <link rel="stylesheet" href="/assets/style.css?v=02a98478">
   <script src="/assets/site.js?v=02a98478" defer></script>
-  <link rel="stylesheet" href="/learn/common/learn.css?v=08a0820d">
+  <link rel="stylesheet" href="/learn/common/learn.css?v=191c9842">
   <link rel="manifest" href="/learn/manifest.webmanifest">
   <meta name="theme-color" content="#a46400">
   <link rel="apple-touch-icon" href="/learn/icons/apple-touch-icon.png">
@@ -89,8 +89,8 @@ C  3.5 4    D  <span class="q">?</span></div></div>
 
       <h2 class="sub">More Python practice</h2>
       <div class="grid">
-        <a class="card" href="/learn/daily/?skill=py"><span class="tag">Learn feed</span><h3>Python step by step →</h3><p>Short cards from your first line of code to Advanced: predict the output, find the bug, fix the indentation.</p></a>
-        <a class="card" href="/learn/daily/?interview=py"><span class="tag">Interview Prep</span><h3>Python interview questions →</h3><p>Say your answer aloud, see a model answer, and tick the points you covered.</p></a>
+        <a class="card" href="/learn/daily/?skill=py"><span class="tag">Learn feed</span><h3>Python step by step</h3><p>Short cards from your first line of code to Advanced: predict the output, find the bug, fix the indentation.</p></a>
+        <a class="card" href="/learn/daily/?interview=py"><span class="tag">Interview Prep</span><h3>Python interview questions</h3><p>Say your answer aloud, see a model answer, and tick the points you covered.</p></a>
       </div>
 
       <h2 class="sub">More games</h2>
@@ -103,7 +103,7 @@ C  3.5 4    D  <span class="q">?</span></div></div>
       (function () {
         document.querySelectorAll('[data-best]').forEach(function (el) {
           var p = KVLearn.load(el.getAttribute('data-best'), null);
-          var n = p && p.stars ? p.stars.reduce(function (s, x) { return s + (x || 0); }, 0) : 0;
+          var n = p && Array.isArray(p.stars) ? p.stars.slice(0, 5).reduce(function (s, x) { return s + KVLearn.num(x, 0, 3); }, 0) : 0;
           if (n > 0) { el.hidden = false; el.innerHTML = KVLearn.stars(1, 1) + ' Your stars: ' + n + ' of 15'; }
         });
       })();

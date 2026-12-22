@@ -7,9 +7,10 @@
    3. Telugu (te.js): every card has it, same number of options, steps and items, the same `code` as the English;
       no screen text whose English was changed later (learners would see English there)
    4. text: ` and ** come in pairs, no invisible or look-alike characters (they break a copied command)
-   5. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses;
+   5. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses; no backticks in the big meme text;
       the code a learner sees is exactly the code in the card (the colouring must not change it)
-   6. pages: every /link points to a real file, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages */
+   6. pages: every /link points to a real file, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages;
+      the number of skills on the hub is right; every :hover in learn.css is inside @media (hover: hover) (on a phone it looks like a chosen answer) */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), cp = require('child_process');
 const REPO = path.resolve(__dirname, '..', '..'), at = p => path.join(REPO, p), read = p => fs.readFileSync(at(p), 'utf8');
@@ -140,6 +141,7 @@ for (const m of W.KV_MEMES || []) {
     text('meme ' + m.id + '.' + f, m[f], f === 'lesson');
     text('meme ' + m.id + '.te.' + f, (m.te || {})[f], f === 'lesson');
     if (spans((m.te || {})[f]) !== spans(m[f])) bad('meme ' + m.id + '.te.' + f, '`code` is not the same as in the English');
+    if (f !== 'lesson' && /`/.test(m[f] + (m.te || {})[f])) bad('meme ' + m.id + '.' + f, 'the big meme text shows its backticks; leave them out');
   }
 }
 const names = new Map();
@@ -202,6 +204,9 @@ for (const list of ['PAGES', 'EXTRA']) {
   if (!m) { bad('learn/sw.js', list + ' list not found'); continue; }
   for (const u of m[1].match(/'[^']+'/g) || []) if (!exists(u.slice(1, -1))) bad('learn/sw.js ' + list, 'missing ' + u);
 }
+const hubN = (read('learn/index.html').match(/\b\d+(?= skills\b)/g) || []);
+if (!hubN.length || hubN.some(n => +n !== T.tracks.length)) bad('learn/_src/body_hub.html', 'says ' + (hubN.join(', ') || 'nothing about the number of') + ' skills; there are ' + T.tracks.length);
+if (/:hover/.test(read('learn/common/learn.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media \(hover: hover\) \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ''))) bad('learn/common/learn.css', 'a :hover rule is outside @media (hover: hover)');
 finish();
 
 function finish() {

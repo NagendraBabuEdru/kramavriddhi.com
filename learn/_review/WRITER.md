@@ -33,7 +33,7 @@ Plain JavaScript object literals; double quotes for strings that contain a singl
 `lang`: `'shell'` (aws / gcloud / bq / dnf / systemctl / firewall-cmd / oc / podman commands), `'sql'` (Snowflake, BigQuery, generic SQL), `'yaml'`, `'k8s'` (Kubernetes / OpenShift manifests), `'python'`.
 
 ## Rules
-- `a` not in `w`; the 3 `w` different, believable beginner mistakes, none "also right". All 4 options look alike: the answer is never the only one in `backticks`, or the only one without them.
+- `a` not in `w`; the 3 `w` different, believable beginner mistakes, none "also right". All 4 options look alike: the answer is never the only one in `backticks`, or the only one without them. The screen hides the backticks: `code` inside a sentence gets a light box (none if the box would point at one option), a whole command is plain. If the backticks are part of the code itself (a quoted SQL name), add `raw: 1` to the card.
 - `why`: 1–2 short sentences that teach (and name the common mistake).
 - Simple English. Indian context welcome (Asha, Ravi, Lakshmi; Guntur, Pune; ₹).
 - **Facts exactly as in the official docs.** Put `src: "official page URL"` on every card that states a checkable fact (the reviewer opens them). No made-up flags or output. **No prices, quotas, free-tier amounts or limits** (they change). No preview features.

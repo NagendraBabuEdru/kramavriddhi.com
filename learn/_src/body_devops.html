@@ -48,7 +48,7 @@
       (function () {
         document.querySelectorAll('[data-best]').forEach(function (el) {
           var p = KVLearn.load(el.getAttribute('data-best'), null);
-          var n = p && p.stars ? p.stars.reduce(function (s, x) { return s + (x || 0); }, 0) : 0;
+          var n = p && Array.isArray(p.stars) ? p.stars.slice(0, 5).reduce(function (s, x) { return s + KVLearn.num(x, 0, 3); }, 0) : 0;
           if (n > 0) { el.hidden = false; el.innerHTML = KVLearn.stars(1, 1) + ' Your stars: ' + n + ' of 15'; }
         });
       })();

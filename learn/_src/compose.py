@@ -16,7 +16,7 @@ OLD_U = "https://kramavriddhi.com/courses/azure-data-engineering/"
 
 PAGES = [
     ("learn/index.html", "body_hub.html", "Learn by Playing: Free Puzzle Games for Tech Skills | Kramavriddhi",
-     "Learn tech skills by playing short puzzle games. Start with Cloud & DevOps: build Azure data pipelines and fix Ansible playbooks, free and in your browser."),
+     "Learn Python, SQL, Azure, AWS and 11 more tech skills on your phone in short cards, with quizzes, puzzles and games. From Basic to Advanced, free, no sign-up."),
     ("learn/devops/index.html", "body_devops.html", "Cloud & DevOps Games: Learn Azure and Ansible by Playing | Kramavriddhi",
      "Free browser puzzle games that teach Azure data engineering and Ansible: build a data pipeline, fix a playbook, and earn stars. Works on phones."),
     ("learn/devops/azure-data-pipeline/index.html", "body_pipeline.html", "Build the Data Pipeline: Azure Puzzle Game | Kramavriddhi",
