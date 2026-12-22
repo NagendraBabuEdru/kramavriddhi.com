@@ -1177,8 +1177,33 @@ function kvLearnMain() {
     setLike(sec, feedCards[+sec.getAttribute('data-j')], true, true);
   });
 
+  /* slide to a card in a quarter of a second. The browser's own smooth scroll took about 0.7 s, and a quick tap on an answer during that time
+     hit whatever was passing under the finger (audit item 18). Snapping is off while the page moves; a touch or the wheel stops the slide */
+  var SLIDE_MS = 250, slide = null;
+  function slideStop(wait) {
+    if (!slide) return;
+    slide = null;
+    setTimeout(function () { if (!slide) document.documentElement.style.scrollSnapType = ''; }, wait);
+  }
+  ['pointerdown', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { slideStop(400); }, { passive: true, capture: true }); });      /* snap again only after the tap has landed */
+  function slideTo(el) {
+    var html = document.documentElement, box = getComputedStyle(html), from = window.scrollY, screen = window.innerHeight,
+      to = from + el.getBoundingClientRect().top - (parseFloat(box.scrollPaddingTop) || 0) - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+    if (reduce || document.hidden) { el.scrollIntoView({ block: 'start' }); return; }
+    to = Math.max(0, Math.min(to, html.scrollHeight - screen));
+    if (Math.abs(to - from) > 2 * screen) from = to - (to > from ? screen : -screen);        /* far away: jump close, then slide the last screen */
+    var me = slide = { t0: 0 };
+    html.style.scrollSnapType = 'none';
+    requestAnimationFrame(function step(t) {
+      if (slide !== me) return;
+      me.t0 = me.t0 || t;
+      var k = Math.min(1, (t - me.t0) / SLIDE_MS);
+      window.scrollTo(0, from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step); else slideStop(0);
+    });
+  }
   function scrollToCard(el) {
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    slideTo(el);
     focusSoon(el.querySelector('.dtype, .kicker, .dq, .uh-title, h2') || el.querySelector('button:not([disabled]):not([hidden]), a'), 400);   /* the card's first words, not answer A */
   }
 
