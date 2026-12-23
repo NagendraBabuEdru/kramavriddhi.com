@@ -94,7 +94,7 @@ for t in T["tracks"]:
             '      <p class="crumbs"><a href="/">Home</a> › <a href="/learn/">Learn by Playing</a> › <a href="/learn/skills/">Skills</a> › ' + esc(t["name"]) + '</p>\n'
             '      <h1>Learn ' + esc(t["name"]) + ' free, step by step</h1>\n'
             '      <p class="lede">' + esc(t["blurb"]) + '</p>\n'
-            '      <p class="skstats"><strong>' + str(len(units)) + '</strong> units · <strong>' + str(n_cards) + '</strong> cards · Basic → Intermediate → Advanced · free, no login</p>\n'
+            '      <p class="skstats"><strong>' + str(len(units)) + '</strong> units · <strong>' + str(n_cards) + '</strong> cards · Basic → Intermediate → Advanced · free, no login, works offline</p>\n'
             '      <p><a class="btn go skgo" href="' + start + '">Start learning ' + esc(t["name"]) + ' ▶</a></p>\n'
             + ('      <p><a class="skmore" href="/learn/daily/?interview=' + t["id"] + '">🎤 Practise ' + esc(t["name"]) + ' interview questions</a></p>\n' if t["id"] in IV10 else '') +
             '      ' + try_box(t) + '\n'
