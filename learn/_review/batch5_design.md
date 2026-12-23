@@ -17,3 +17,11 @@ Decided before building. Audit items in brackets. Build order: 1) public pages, 
 Watch: 360 px, Telugu, dark mode, Reels; the page must not move after it opened; goal bonus once a day; voices arrive late on Android; the picture falls back to Download.
 
 **Step 2 is built (23 Dec 2026).** Where: `learn/daily/app.js` (keepStreak, countGoal, goalCard, goalSwitch, backStrip, mixCards, dayCheck). Test: `node learn/_src/habit_test.js`. It moves the page's own calendar, so a week passes in seconds. Fixed on the way: with the app left open overnight, the next morning's cards were counted for the day before.
+
+**Step 3, decided while building step 2 (not built yet):**
+- Challenge link: `/learn/daily/#duel=py-b.01.3-b.01.4-b.02.1-b.02.5-b.03.2&s=4`. After `#`, so no server sees it. The page head (`compose.py`) moves it into `history.state` before Analytics loads, so it is gone from the address but a reload still works; the ready-made skill list must not show for it. Look every id up strictly.
+- Questions: the 5 answered last in one skill (choice, output, check; not skipped, no opened solution). Fewer than 5: keep "Share on WhatsApp".
+- Chiku's menu: a real link (`href`) in the list, because `window.open` after the sheet closes can be blocked.
+- The page reuses `.chalpage` looks with its own class and its own click handler before `chalClick`.
+- `app.js` needs the skill address list (SLUG) for share links; `check.js` compares it with `skills_info.py`.
+- Events: `duel_make`, `duel_open`, `duel_done`, `listen`, never with card ids or a score.
