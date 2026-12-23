@@ -83,7 +83,14 @@
     if (sleeping) { sleeping = false; setState(''); }
   }
   ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, onInput, { passive: true, capture: true }); });
-  window.addEventListener('scroll', function () { lastScroll = Date.now(); onInput(); if (bubble && !bubble.hidden && Date.now() - shownAt > 600 && Math.abs(window.scrollY - yAtShow) > 24) closeBubble(false); }, { passive: true });
+  /* a message goes away when the page moves on; in its first moment a little later, so a small move does not swallow it */
+  var movedT = 0;
+  function pageMoved() { movedT = 0; if (bubble && !bubble.hidden && Math.abs(window.scrollY - yAtShow) > 24) closeBubble(false); }
+  window.addEventListener('scroll', function () {
+    lastScroll = Date.now(); onInput();
+    if (!bubble || bubble.hidden) return;
+    if (Date.now() - shownAt > 600) pageMoved(); else if (!movedT) movedT = setTimeout(pageMoved, 700);
+  }, { passive: true });
   setInterval(function () {
     if (!el || inert || document.hidden || mode() === 'off') return;
     if (!sleeping && Date.now() - lastInput > 60000 && !(bubble && !bubble.hidden)) { sleeping = true; setState('sleep'); }
@@ -143,6 +150,8 @@
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false;
     if (document.querySelector('.bsheet:not([hidden]), .ivpage, .chalpage')) return false;
     if (document.querySelector('.gpop:not([hidden])')) return false;
+    var own = document.querySelector('.goalcard, .backstrip'), at = own && own.getBoundingClientRect();
+    if (at && at.bottom > 0 && at.top < window.innerHeight) return false;                          /* these two speak for themselves; a message would cover them */
     if (!el || !el.isConnected || el.offsetParent === null || inert || document.hidden) return false;
     return true;
   }
@@ -306,7 +315,6 @@
       else { streak = 0; wrongRow++; if (Date.now() - lastThink > 20000) { lastThink = Date.now(); setState('think'); } if (wrongRow >= 2) say('stuck', tr('Tricky ones. Read the card again, or try 💡 50/50.'), { prio: 3, tip: true, anim: 'think' }); }
     },
     open: openSheet,
-    closeSheet: closeSheet,
-    lastVisit: function () { var b = bs(), v = b.lastVisit; b.lastVisit = today(); A.save(); return v; }
+    closeSheet: closeSheet
   };
 })();

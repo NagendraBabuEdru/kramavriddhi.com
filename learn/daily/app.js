@@ -43,7 +43,7 @@ function kvLearnMain() {
     return '<div class="langsw" role="group" aria-label="Language / భాష"><button type="button" data-lang="en" aria-pressed="' + (lang === 'en') + '">English</button><button type="button" data-lang="te" lang="te" aria-pressed="' + (lang === 'te') + '">తెలుగు</button></div>';
   } /* langSwitch */
   var URL = 'https://kramavriddhi.com/learn/daily/';
-  var DAY_MS = 86400000, GOAL = T.goal || 6;
+  var DAY_MS = 86400000, FULL_DAY = T.goal || 6, GOAL = FULL_DAY;      /* GOAL: cards a day, 1, 3 or 6, the learner's own choice */
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LEVEL = { b: tr('Basic'), i: tr('Intermediate'), a: tr('Advanced') };
 
@@ -86,7 +86,13 @@ function kvLearnMain() {
     s = obj(walk(s, 0, ''));
     s.tracks = ids(s.tracks).filter(function (id, i, a) { return TR[id] && a.indexOf(id) === i; });
     s.streak = nums(obj(s.streak), ['n', 'last']); s.streak.n = s.streak.n || 0; s.streak.last = s.streak.last || 0;
-    nums(s, ['best', 'mastered', 'firstSeen', 'firstAns', 'drillDay']);
+    nums(s, ['best', 'mastered', 'firstSeen', 'firstAns', 'drillDay', 'goalDays', 'remAsk']);
+    if (s.goal !== 1 && s.goal !== 3) delete s.goal;                                        /* 6 cards a day unless the learner chose less */
+    if (s.shield !== undefined) s.shield = N(s.shield, 0, 2);
+    if (s.shUsed !== undefined) s.shUsed = nums(obj(s.shUsed), ['d', 'n', 'k']);
+    ['rem', 'appAsk', 'shSeen'].forEach(function (k) { if (s[k]) s[k] = 1; else delete s[k]; });
+    if (s.back !== undefined) s.back = nums(obj(s.back), ['d', 'a']);
+    s.mix = each(s.mix, function (v) { v = obj(v); return { d: N(v.d, 0, BIG), n: N(v.n, 0, 99) }; });
     if (typeof s.cr !== 'number') delete s.cr; else s.cr = N(s.cr, 0, BIG);                 /* missing credits are worked out again below */
     s.done = each(s.done, function (v) { if (!v) return undefined; v = obj(v); v.ok = v.ok === undefined ? true : !!v.ok; return nums(v, ['d', 'tries']); });
     s.days = each(s.days, function (v, k) { return /^\d{1,7}$/.test(k) ? N(v, 0, 100000) : undefined; });
@@ -121,7 +127,7 @@ function kvLearnMain() {
       if (b.badges !== undefined && b.badges !== null) b.badges = ids(b.badges);
       if (b.day !== undefined) b.day = nums(obj(b.day), ['d', 'n', 'tips', 'quiet']);
       if (b.chRem !== undefined) b.chRem = nums(obj(b.chRem), ['d', 'n']);
-      nums(b, ['memeDay', 'lastVisit']);
+      nums(b, ['memeDay']); delete b.lastVisit;
     }
     if (typeof s.name === 'string') s.name = s.name.slice(0, 40); else delete s.name;
     if (!/^\d\d:\d\d$/.test(s.remTime)) delete s.remTime;
@@ -141,7 +147,7 @@ function kvLearnMain() {
     }
   }
   st = cleanState(st);
-  ['done', 'likes', 'saved', 'days', 'review', 'notes'].forEach(function (k) { st[k] = st[k] || {}; });
+  ['done', 'likes', 'saved', 'days', 'review', 'notes', 'mix'].forEach(function (k) { st[k] = st[k] || {}; });
   st.tracks = (st.tracks || []).filter(function (id) { return TR[id]; });
   st.mastered = st.mastered || 0;
   /* credits (🪙): earned by answering, spent to see a hint or the solution. Start with 10, plus 1 for every card already answered right */
@@ -150,6 +156,7 @@ function kvLearnMain() {
   st.revealed = st.revealed || {};
   var earned = {};
   st.streak = st.streak && typeof st.streak === 'object' ? st.streak : { n: 0, last: 0 }; st.best = st.best || 0;
+  if (st.goal === 1 || st.goal === 3) GOAL = st.goal;
 
   /* ---------- spaced review: a missed card comes back after 1 day, then 3, then 7; right 3 times = mastered */
   var GAPS = [1, 3, 7], MAX_REVIEWS = 10;
@@ -172,12 +179,41 @@ function kvLearnMain() {
     st.review[id] = { due: today + GAPS[r.step + 1], step: r.step + 1 };
     return '<p class="revnote">' + tr('🔁 Well remembered. Next review in {n} days.', { n: GAPS[r.step + 1] }) + '</p>';
   }
+  /* ---------- mixed practice (audit Batch 5, 23 Dec 2026): a question answered right comes back after 7, 21 and 45 days, between the new cards.
+     st.mix[card id] = { d: the day it came back last, n: how often it was right }. After a wrong answer (n: 0) it belongs to the reviews, until it is mastered there */
+  var MIX_GAPS = [7, 21, 45], MIX_A_DAY = 2, MIX_TYPES = { choice: 1, check: 1, output: 1, bug: 1 };
+  function mixAnswer(id, ok) {
+    var n = (st.mix[id] || { n: 0 }).n;
+    K.track('mix_answer', { ok: ok ? 1 : 0, step: n + 1 });
+    st.mix[id] = { d: today, n: ok ? n + 1 : 0 };
+    if (!ok) scheduleMiss(id);
+    return '<p class="revnote">' + tr(ok ? '🔀 Still in your memory.' : '🔀 We will show it again tomorrow.') + '</p>';
+  }
+  /* the questions for now. Two a day at most, the longest forgotten first and from different units, and none on a day with 4 or more reviews.
+     Someone who finished every unit gets as many as today's goal needs, so the streak can go on */
+  function mixCards(dueN) {
+    var over = !st.tracks.some(function (id) { return nextUnit(TR[id]); }), had = Object.keys(st.mix).filter(function (id) { return st.mix[id].d === today; }).length;
+    var want = over ? GOAL - todayCount() - dueN : dueN < 4 ? MIX_A_DAY - had : 0, out = [], units = {};
+    if (want <= 0) return out;
+    function last(c) { return st.mix[c.id] ? st.mix[c.id].d : st.done[c.id].d || 0; }
+    function wait(c) { return last(c) + MIX_GAPS[Math.min((st.mix[c.id] || { n: 0 }).n, 2)] - today; }
+    var pool = chosenCards(function (c) {
+      var d = st.done[c.id], m = st.mix[c.id];
+      return MIX_TYPES[c.t] && d && d.ok && !d.skip && !st.review[c.id] && (!m || m.n) && last(c) < today && (over || wait(c) <= 0) && unitDone(c.unit);
+    }).map(function (c) { return { c: c, w: wait(c), r: (c.id.charCodeAt(c.id.length - 1) * 7 + c.unit.n * 13 + today * 31) % 97 }; })
+      .sort(function (a, b) { return a.w - b.w || a.r - b.r || (a.c.id < b.c.id ? -1 : 1); }).map(function (x) { return x.c; });
+    [1, 0].forEach(function (fresh) {                                /* first one question from each unit, then the rest */
+      pool.forEach(function (c) { if (out.length < want && out.indexOf(c) < 0 && !(fresh && units[c.unit.id])) { out.push(c); units[c.unit.id] = 1; } });
+    });
+    return out;
+  }
   function reviewsOn(day) { return Object.keys(st.review).filter(function (id) { return st.review[id].due === day && st.tracks.indexOf(CARD[id].unit.track.id) >= 0; }).length; }
   function save() { K.save(STORE, st); }
   /* who is driving: a finger or a mouse, or a keyboard or screen reader? Focus moves by itself only for the second group. On a phone it
      drew a ring round answer A after every Next, which looked like a tap that did nothing (audit item 18).
      A screen reader's tap arrives as a pointer without a size or without pressure */
-  var byTouch = false;
+  var byTouch = false, handAt = 0;                                      /* handAt: when a finger, the wheel or a key was used last */
+  ['pointerdown', 'wheel', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { handAt = Date.now(); }, { passive: true, capture: true }); });
   document.addEventListener('pointerdown', function (e) { byTouch = !(e.width === 0 && e.height === 0) && !(e.pointerType === 'mouse' && !e.pressure); }, { passive: true, capture: true });
   document.addEventListener('keydown', function () { byTouch = false; }, { passive: true, capture: true });
   function focusSoon(el, ms) {
@@ -190,6 +226,39 @@ function kvLearnMain() {
   }
   function streakNow() { return st.streak.last >= today - 1 ? st.streak.n : 0; }
   function todayCount() { return st.days[today] || 0; }
+
+  /* ---------- daily goal and streak shields (audit Batch 5, 23 Dec 2026)
+     A shield keeps the streak when a day is missed, by itself. Everybody starts with one and gets one more for every 7 days in a row, two at most.
+     st.streak.last is the last day that counts; st.shUsed = { d: the day shields were used, n: the streak they kept, k: how many } */
+  var BONUS = { 1: 1, 3: 3 };
+  function shields() { return st.shield === undefined ? 1 : st.shield; }
+  function goalDays() {      /* how many days the goal was reached so far */
+    return st.goalDays === undefined ? Object.keys(st.days).filter(function (d) { return +d < today && st.days[d] >= FULL_DAY; }).length : st.goalDays;
+  }
+  /* when the app starts and when a new day begins. More missed days than shields: the streak ends, but the shields stay */
+  function keepStreak() {
+    var s = st.streak, missed = today - 1 - s.last;
+    if (!s.n || !s.last) return;
+    if (missed < -2) { s.last = today - 1; return save(); }                /* the phone's clock was far ahead then: the streak simply goes on */
+    if (missed <= 0 || missed > shields()) return;                        /* also when the date went back by a day: nothing happens */
+    st.shield = shields() - missed; s.last = today - 1; st.shUsed = { d: today, n: s.n, k: missed };
+    save(); K.track('shield_used', { streak: s.n });
+  }
+  /* today's goal is reached: the streak grows. Returns the bonus credits, once a day, otherwise 0 */
+  var newShield = false;
+  function countGoal() {
+    var s = st.streak;
+    if (todayCount() < GOAL || s.last >= today) return 0;
+    st.goalDays = goalDays() + 1;
+    s.n = s.last === today - 1 ? s.n + 1 : 1; s.last = today;
+    st.best = Math.max(st.best || 0, s.n);
+    newShield = s.n % 7 === 0 && shields() < 2;
+    if (newShield) st.shield = shields() + 1;
+    K.track('daily_goal', { streak: s.n, goal: GOAL });
+    return BONUS[GOAL] || 5;
+  }
+  /* one more card (or game break) done today */
+  function bumpDay() { st.days[today] = todayCount() + 1; return countGoal(); }
   function isDone(c) { return !!st.done[c.id]; }
   function live(u) { return u.cards.length > 0; }
   function unitDone(u) { return live(u) && u.cards.every(isDone); }
@@ -351,7 +420,7 @@ function kvLearnMain() {
      2. The feed: units from the chosen skills, in order, taking turns
      ===================================================================== */
   var feedCards = [], feedModes = [], reviewNote = {}, queue = [], qi = 0, tries = {}, started = false;
-  var gbs = [], sinceBreak = 0, sinceMeme = 0;
+  var gbs = [], sinceBreak = 0, sinceMeme = 0, sinceMix = 0, mixQ = [];
   var laterIn = false, gaps = [];      /* memes, games and the glossary arrive after the first card; gaps: [card number, 'game' | 'meme'] still to fill */
 
   function buildQueue() {
@@ -365,7 +434,7 @@ function kvLearnMain() {
     pill.hidden = false;
     if (/[?&](profile=1|challenge=|interview=)/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
     feedCards = []; feedModes = []; reviewNote = {}; tries = {};
-    gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); }); gbs = []; sinceBreak = 0; sinceMeme = 0; gaps = [];
+    gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); }); gbs = []; sinceBreak = 0; sinceMeme = 0; sinceMix = 0; gaps = [];
     queue = buildQueue(); qi = 0;
     var html = intro();
     var hm = /card=([\w.]+)/.exec(location.hash), shared = hm && CARD[hm[1]];
@@ -380,29 +449,46 @@ function kvLearnMain() {
         '</div></section>' + due.map(function (c) { return cardHtml(c, 'review'); }).join('');
     }
     html += cleanupReminder();
-    html += nextBlocks() + '<section class="dcard end" id="c-end" aria-label="Today"><div class="dinner" id="endin"></div></section>';
+    mixQ = mixCards(due.length);
+    html += (queue.length ? nextBlocks() : mixQ.splice(0).map(function (c) { return cardHtml(c, 'mix'); }).join('')) + '<section class="dcard end" id="c-end" aria-label="Today"><div class="dinner" id="endin"></div></section>';
     feed.innerHTML = html;
     restoreAll();
     document.documentElement.classList.add('snap-feed'); applyReels();
     updatePill(); renderEnd(); refreshStats();
     if (!st.firstSeen && feed.querySelector('.dcard[data-j]')) { st.firstSeen = today; save(); K.track('first_card_seen', {}); }
     if (BUD) BUD.setInert(false);
-    buddyOnFeed();
-    /* open at the right card: at once, so nobody sees the page jump, and again a moment later, because after a reload the browser may put back its old place */
-    var top = shared ? '.sharedhead' : scroll || Object.keys(st.done).length ? '.dcard.reviewhead, .dcard.cleanhead, .dcard.unithead, .dcard[data-j]' : '';
+    /* open where the learning goes on: reviews first, then the first card that is not done; a unit that has not begun opens at its header.
+       At once, so nobody sees the page jump; a moment later again (some browsers put back the old place after a reload), unless a finger or key came first */
+    var first = feed.querySelector(OPEN_AT), strip = !shared && first ? backStrip(first) : '', t0 = Date.now();
+    if (strip) first.insertAdjacentHTML('beforebegin', strip);
+    var top = shared ? '.sharedhead' : strip ? '.backstrip' : scroll || Object.keys(st.done).length ? OPEN_AT : '';
     function open() { var f = feed.querySelector(top); if (f) f.scrollIntoView({ block: 'start' }); else if (scroll) feed.scrollIntoView({ block: 'start' }); }
-    if (top) { open(); setTimeout(open, 60); }
+    if (top) { open(); setTimeout(function () { if (handAt < t0) open(); }, 60); }
+    if (!strip) buddyOnFeed();                      /* the welcome-back strip speaks alone: a message from Chiku would cover it */
+  }
+  var OPEN_AT = '.dcard.reviewhead, .dcard.cleanhead, .dcard.unithead:not(.cont), .dcard[data-j]';
+  /* after 2 or more days away, or when a shield was used: one quiet strip above the place where the feed opens, until something is done today */
+  function backStrip(first) {
+    var last = Object.keys(st.days).reduce(function (m, d) { return st.days[d] > 0 && +d < today && +d > m ? +d : m; }, 0), away = last ? today - last : 0, used = st.shUsed && st.shUsed.d === today && st.shUsed.n;
+    if (todayCount() || away < 2 && !used) return '';
+    var b = st.back && st.back.a === last ? st.back : null, less = away >= 3 && GOAL > 3 && (!b || b.d === today);      /* the smaller goal is offered on the first day back only */
+    if (less && !b) { st.back = { d: today, a: last }; save(); }
+    return '<section class="dcard sharedhead backstrip" aria-label="' + K.esc(tr('Welcome back!')) + '">' +
+      (away < 2 ? '' : '<p class="kicker">' + tr('Welcome back!') + (first.classList.contains('reviewhead') ? ' ' + tr('Reviews first, then your lesson.') : first.hasAttribute('data-j') && !feedModes[+first.getAttribute('data-j')] ? ' ' + tr('You stopped here.') : '') + '</p>') +
+      (used ? '<p class="small">' + tr(used < 2 ? '🛡️ A shield kept your streak.' : st.shUsed.k > 1 ? '🛡️ {k} shields kept your {n}-day streak.' : '🛡️ A shield kept your {n}-day streak.', { n: used, k: st.shUsed.k }) + '</p>' : '') +
+      (less ? '<button type="button" class="txtlink" data-less>' + tr('Short on time? Do 3 cards today.') + '</button>' : '') + '</section>';
   }
 
   /* add unit blocks until there are about two days' worth of cards */
   function nextBlocks() {
     var html = '', count = 0;
-    while (qi < queue.length && (count < GOAL * 2 || html === '')) {
+    while (qi < queue.length && (count < FULL_DAY * 2 || html === '')) {
       var u = queue[qi++], rest = u.cards.filter(function (c) { return !isDone(c); });
       html += unitHead(u) + rest.map(function (c) {
         var h = cardHtml(c), at = feedCards.length - 1;
         var gbNow = false;
-        if (++sinceBreak >= (todayCount() >= GOAL ? 4 : 6)) { var b = laterIn ? gameBreakHtml() : gap(at, 'game'); if (b) { h += b; sinceBreak = 0; gbNow = true; } }
+        if (++sinceBreak >= (todayCount() >= FULL_DAY ? 4 : 6)) { var b = laterIn ? gameBreakHtml() : gap(at, 'game'); if (b) { h += b; sinceBreak = 0; gbNow = true; } }
+        if (++sinceMix === 2 || sinceMix === 4) { var mc = mixQ.shift(); if (mc) h += cardHtml(mc, 'mix'); }
         if (!gbNow && ++sinceMeme >= 10) { var mm = laterIn ? memeHtml() : gap(at, 'meme'); if (mm) { h += mm; sinceMeme = 0; } }
         return h;
       }).join('');
@@ -587,7 +673,7 @@ function kvLearnMain() {
     for (var i = g.i; i < g.qs.length; i++) if (g.wrong.indexOf(g.qs[i]) < 0 && timeout) g.wrong.push(g.qs[i]);
     var secs = Math.round(Math.min(g.limit, Date.now() - g.t0) / 1000), n = g.qs.length;
     var stars = g.right === n && !timeout ? 3 : g.right >= n - 1 ? 2 : g.right ? 1 : 0;
-    if (!g.counted) { g.counted = true; gstat('speed').p++; st.cr += g.right; g.gain = g.right; bumpDay(); save(); updatePill(); refreshStats(); renderEnd(); }
+    if (!g.counted) { g.counted = true; gstat('speed').p++; g.gain = g.right; gameCounts(sec, g.right); }
     K.track('game_break', { kind: 'speed', action: 'done', right: g.right, seconds: secs });
     sec.querySelector('.gbplay').innerHTML =
       '<p class="verdict">' + (timeout ? tr('⏰ Time up!') + ' ' : '⚡ ') + tr(timeout ? '{n} of {m} right' : '{n} of {m} right in {s} s', { n: g.right, m: n, s: secs }) + '</p>' +
@@ -617,7 +703,7 @@ function kvLearnMain() {
       '<p class="revline" id="s-review">' + reviewLine() + '</p>' +
       '<h2 class="mysk">' + tr('My skills') + '</h2><ul class="mytracks">' + st.tracks.map(function (id) { return trackRow(TR[id]); }).join('') + '</ul>' +
       '<div class="introbtns"><button type="button" class="btn go" data-start>' + tr(todayCount() ? 'Continue ↓' : 'Start today ↓') + '</button><a class="btn ghost" href="?pick=1" data-pick>' + tr('Change skills') + '</a></div>' +
-      '<details class="intromore"><summary>' + tr('More: app, reminder, credits') + '</summary>' +
+      '<details class="intromore"><summary>' + tr('More: daily goal, reminder, app') + '</summary>' + goalSwitch() +
       '<p class="crline">🪙 <strong id="s-cr">' + st.cr + '</strong> ' + tr('credits') + ' · <a href="?profile=1" data-profile>' + tr('how to earn and use them') + '</a></p>' +
       '<div class="introbtns two"><a class="btn ghost" href="?profile=1" data-profile>👤 ' + tr('My profile') + '</a><button type="button" class="btn ghost" data-reels>' + (st.reels ? '✕ ' + tr('Exit reels') : '▶ ' + tr('Reels mode')) + '</button></div>' +
       appBox() + '</details></div></section>';
@@ -663,14 +749,14 @@ function kvLearnMain() {
     var g = feed.querySelector('[data-remg]'); if (g) g.href = K.reminderGoogle(ti.value);
   });
   function appClick(e) {
-    if (e.target.closest('[data-install]')) { K.install().then(refreshAppBox); return true; }
+    if (e.target.closest('[data-install]')) { st.appAsk = 1; save(); K.install().then(refreshAppBox); return true; }
     var h = e.target.closest('[data-installhelp]');
     if (h) { var box = document.getElementById('installhelp'), open = box.hidden; box.hidden = !open; h.setAttribute('aria-expanded', open); if (open) K.track('app_install_help', { how: K.installState() }); return true; }
     var r = e.target.closest('[data-rem]');
     if (r) { var rb = document.getElementById('rembox'), o = rb.hidden; rb.hidden = !o; r.setAttribute('aria-expanded', o); return true; }
-    if (e.target.closest('[data-remg]')) { K.track('reminder_add', { cal: 'google' }); return false; }
+    if (e.target.closest('[data-remg]')) { st.rem = 1; save(); K.track('reminder_add', { cal: 'google' }); return false; }
     var ic = e.target.closest('[data-remics]');
-    if (ic) { ic.href = K.reminderIcs(st.remTime || '19:00'); K.track('reminder_add', { cal: 'ics' }); return false; }
+    if (ic) { ic.href = K.reminderIcs(st.remTime || '19:00'); st.rem = 1; save(); K.track('reminder_add', { cal: 'ics' }); return false; }
     return false;
   }
 
@@ -705,10 +791,10 @@ function kvLearnMain() {
 
   function unitHead(u) {
     var t = u.track, dn = u.cards.filter(isDone).length;
-    return '<section class="dcard unithead t-' + tkey(t.topic) + '" aria-label="' + K.esc(t.name + ', unit ' + u.n + ': ' + u.title) + '"><div class="dinner post">' +
+    return '<section class="dcard unithead' + (dn ? ' cont' : '') + ' t-' + tkey(t.topic) + '" aria-label="' + K.esc(t.name + ', unit ' + u.n + ': ' + u.title) + '"><div class="dinner post">' +
       '<header class="phead"><span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span>' +
       '<span class="pwho"><strong>' + K.esc(t.name) + '</strong><span>' + LEVEL[u.level] + ' · ' + tr('Unit {n} of {m}', { n: u.n, m: t.units.length }) + '</span></span></header>' +
-      '<p class="kicker">' + tr('New unit') + '</p><h2 class="uh-title">' + K.esc(u.title) + '</h2>' +
+      '<p class="kicker">' + tr(dn ? 'Continue unit' : 'New unit') + '</p><h2 class="uh-title">' + K.esc(u.title) + '</h2>' +
       '<p class="uh-sub">' + tr('{n} cards', { n: u.cards.length }) + (dn ? ' · ' + tr('{n} done already', { n: dn }) : '') + ': ' + countTypes(u) + '</p>' +
       (LANG === 'te' && !u.te ? '<p class="uh-sub enonly">' + tr('This unit is in English.') + '</p>' : '') +
       (checksOf(u).length && !dn ? '<div class="uh-test"><button type="button" class="btn ghost" data-testout="' + u.id + '">' + tr('I know this: take the checkpoint ↓') + '</button>' +
@@ -743,13 +829,13 @@ function kvLearnMain() {
   /* ---------- one card */
   function qHead(q) { return '<h2 class="dq' + (q.length > 90 ? ' dq-long' : '') + '">' + K.rich(q) + '</h2>'; }      /* a long question gets a smaller heading, so the answers stay on screen */
   function cardHtml(c, mode) {
-    var j = feedCards.push(c) - 1, isGame = c.t === 'pipe' || c.t === 'indent' || c.t === 'cmd', u = c.unit, rev = mode === 'review';
+    var j = feedCards.push(c) - 1, isGame = c.t === 'pipe' || c.t === 'indent' || c.t === 'cmd', u = c.unit, rev = mode === 'review', mix = mode === 'mix';
     feedModes[j] = mode || '';
     var head = '<header class="phead"><span class="pav" aria-hidden="true">' + K.esc(topicOf(c).ab) + '</span>' +
       '<span class="pwho"><strong>' + K.esc(u.track.name) + '</strong><span>' + tr('Unit {n}', { n: u.n }) + ' · ' + K.esc(u.title) + '</span></span>' +
-      '<span class="dcount">' + (rev ? '🔁' : (c.pos + 1) + '/' + u.cards.length) + '</span>' +
-      (rev ? '' : '<span class="ubar" aria-hidden="true"><i style="width:' + Math.round((c.pos + 1) / u.cards.length * 100) + '%"></i></span>') + '</header>' +
-      (rev ? '<p class="dtype review-type">🔁 ' + tr('Review') + (st.review[c.id] && st.review[c.id].step ? ' ' + tr('{n} of 3', { n: st.review[c.id].step + 1 }) : '') + '</p>' : '') +
+      '<span class="dcount">' + (rev ? '🔁' : mix ? '🔀' : (c.pos + 1) + '/' + u.cards.length) + '</span>' +
+      (rev || mix ? '' : '<span class="ubar" aria-hidden="true"><i style="width:' + Math.round((c.pos + 1) / u.cards.length * 100) + '%"></i></span>') + '</header>' +
+      (rev ? '<p class="dtype review-type">🔁 ' + tr('Review') + (st.review[c.id] && st.review[c.id].step ? ' ' + tr('{n} of 3', { n: st.review[c.id].step + 1 }) : '') + '</p>' : mix ? '<p class="dtype review-type">🔀 ' + tr('Mixed practice') + ' · ' + tr('Unit {n}', { n: u.n }) + '</p>' : '') +
       '<p class="dtype' + (isGame ? ' game-type' : c.t === 'learn' ? ' learn-type' : c.t === 'check' ? ' check-type' : '') + '">' + (isGame ? '🎮 ' : c.t === 'learn' ? '💡 ' : c.t === 'check' ? '✅ ' : '') + (c.t === 'output' ? (c.q ? TYPE.choice : stdText(c)) : TYPE[c.t]) + '</p>';
     var body = '';
     if (c.t === 'learn') body = '<h2 class="dq">' + K.esc(c.title) + '</h2><p class="lbody">' + gl(K.rich(c.body)) + '</p>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
@@ -777,7 +863,7 @@ function kvLearnMain() {
       '<div class="plearnbox" id="lb-' + j + '" hidden><p>' + tr('Read and practise more:') + '</p><ul>' + learnLinks(c).map(function (l) {
         return '<li><a href="' + K.esc(l.href) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : '') + '>' + K.esc(tr(l.label)) + (l.ext ? ' ↗' : '') + '</a></li>';
       }).join('') + '</ul></div>' + noteBox(c, j);
-    return '<section class="dcard t-' + tkey(c.topic) + (isGame ? ' gamecard' : '') + (c.t === 'learn' ? ' learncard' : '') + (rev ? ' reviewcard' : '') + (mode === 'play' ? ' playcard' : '') + '" id="c-' + j + '" data-j="' + j + '" aria-label="' + K.esc((rev ? 'Review: ' : mode === 'play' ? 'Game break: ' : '') + u.track.name + ', ' + u.title + ', card ' + (c.pos + 1) + ' of ' + u.cards.length) + '">' +
+    return '<section class="dcard t-' + tkey(c.topic) + (isGame ? ' gamecard' : '') + (c.t === 'learn' ? ' learncard' : '') + (rev || mix ? ' reviewcard' : '') + (mode === 'play' ? ' playcard' : '') + '" id="c-' + j + '" data-j="' + j + '" aria-label="' + K.esc((rev ? 'Review: ' : mix ? 'Mixed practice: ' : mode === 'play' ? 'Game break: ' : '') + u.track.name + ', ' + u.title + ', card ' + (c.pos + 1) + ' of ' + u.cards.length) + '">' +
       '<div class="dinner post">' + head + '<div class="pbody">' + body + '</div>' +
       '<div class="dres" hidden></div>' + actions + '<span class="bigheart" aria-hidden="true">' + ICON.heart + '</span></div></section>';
   }
@@ -893,7 +979,7 @@ function kvLearnMain() {
       c.t === 'bug' && c.fix ? bugDiff(c) :
       c.t === 'order' && !ok ? '<p class="small">' + tr('The right order:') + '</p><ol class="right-order">' + c.items.map(function (x) { return '<li>' + K.esc(x) + '</li>'; }).join('') + '</ol>' : '';
     var finished = unitDone(u), last = c.pos === u.cards.length - 1;
-    if (feedModes[j] === 'review') { extra = reviewNote[j] || ''; finished = false; last = false; }
+    if (feedModes[j] === 'review' || feedModes[j] === 'mix') { extra = reviewNote[j] || ''; finished = false; last = false; }
     if (feedModes[j] === 'play') { extra = '<p class="revnote">' + tr('🎮 Game break done · it counts for today') + '</p>'; finished = false; last = false; }
     var gain = earned[j]; delete earned[j];
     res.innerHTML = '<p class="verdict">' + (verdict || tr(ok ? '✓ Correct!' : '✗ Not quite.')) + (!ok && c.w ? '<span class="vh"> ' + tr('Correct answer') + ': ' + K.esc(optBare(c, c.a)) + '.</span>' : '') + (restoring ? ' <span class="muted">' + tr('(done before)') + '</span>' : '') + (gain ? ' <span class="earn">+' + gain + ' 🪙</span>' : '') + '</p>' + right +
@@ -947,6 +1033,7 @@ function kvLearnMain() {
     var c = feedCards[j], u = c.unit, wasDone = unitDone(u);
     if (!started) { started = true; K.track('game_start', { game_name: 'kramavriddhi_learn', level: u.n, unit_id: u.id }); }
     if (feedModes[j] === 'review') reviewNote[j] = reviewAnswer(c.id, ok);
+    else if (feedModes[j] === 'mix') reviewNote[j] = mixAnswer(c.id, ok);
     else if (feedModes[j] === 'play') { gstat('puzzle').p++; K.track('game_break', { kind: 'puzzle', action: 'done', ok: ok ? 1 : 0 }); }
     else {
       st.done[c.id] = { ok: ok, d: today };
@@ -954,10 +1041,7 @@ function kvLearnMain() {
       if (!ok && c.t !== 'learn') scheduleMiss(c.id);
     }
     if (!st.firstAns) { st.firstAns = today; K.track('first_answer', { topic: c.topic }); if (K.enableOffline) K.enableOffline(); }
-    var gain = ok && c.t !== 'learn' ? (c.t === 'check' ? 2 : 1) : 0, before = todayCount();
-    bumpDay();
-    var goalNow = before < GOAL && todayCount() >= GOAL;
-    if (goalNow) gain += 5;
+    var bonus = bumpDay(), gain = (ok && c.t !== 'learn' ? (c.t === 'check' ? 2 : 1) : 0) + bonus;
     if (!wasDone && unitDone(u)) gain += 3;
     if (gain) { st.cr += gain; earned[j] = gain; }
     if (!wasDone && unitDone(u)) {
@@ -966,36 +1050,86 @@ function kvLearnMain() {
     }
     save();
     updatePill(); refreshStats(); renderEnd();
-    if (goalNow) goalCard(j);
+    if (bonus) goalCard(document.getElementById('c-' + j));
     if (!wasDone && unitDone(u) && feedModes[j] !== 'review' && levelJustDone(u)) chalFeedCard(j, u);
     if (BUD && c.t !== 'learn' && feedModes[j] !== 'review' && feedModes[j] !== 'play') { BUD.answered(ok); buddyAfterAnswer(); }
-    if (goalNow && BUD) buddyAfterGoal();
-    if (goalNow) budSay('goal_done', streakNow() > 1 ? tr('Goal done! 🔥 {n} days in a row. You can stop here or keep going.', { n: streakNow() }) : tr('Goal done! 🔥 You can stop here or keep going.'), { prio: 1, own: true, anim: 'celebrate' });
-    if (goalNow && dueReviews().filter(function (x) { return !answeredToday(x.id); }).length) budSay('reviews_left', tr('Nice! You still have {n} reviews today, if you like.', { n: dueReviews().filter(function (x) { return !answeredToday(x.id); }).length }), { prio: 3, action: { label: tr('Go to reviews'), run: navReviews } });
+    if (bonus) goalSay();
     buddyBadges();
   }
-  function goalCard(j) {
-    var sec = document.getElementById('c-' + j); if (!sec || document.getElementById('c-goal')) return;
-    var s = streakNow();
-    sec.insertAdjacentHTML('afterend', '<section class="dcard goalcard" id="c-goal" aria-label="' + K.esc(tr('Daily goal done!')) + '"><div class="dinner post">' +
-      '<p class="goalfire" aria-hidden="true">🔥' + (s || 1) + '</p><h2 class="uh-title">' + tr('Daily goal done!') + '</h2>' +
-      '<p class="uh-sub">' + tr('Good place to stop. Come back tomorrow to keep your streak.') + '</p>' +
-      '<div class="goalbtns"><a class="btn go" href="' + K.reminderGoogle(st.remTime || '19:00') + '" target="_blank" rel="noopener">' + tr('⏰ Daily reminder') + '</a>' +
-      '<a class="btn ghost" href="' + K.wa(tr('I finished my daily goal on Kramavriddhi Learn. Streak: {n} days 🔥', { n: s || 1 }) + ' ' + URL + (LANG === 'te' ? '?lang=te' : '')) + '" target="_blank" rel="noopener">' + tr('Share on WhatsApp') + '</a>' +
-      '<button type="button" class="btn ghost" data-next>' + tr('Keep going ↓') + '</button></div></div></section>');
-    K.track('daily_goal_card', {});
+  /* a game, the command drill or an interview session counts as one card, and can be the one that reaches the goal */
+  function gameCounts(sec, coins) {
+    var bonus = bumpDay(); st.cr += coins + bonus;
+    save(); updatePill(); refreshStats(); renderEnd();
+    if (bonus) { goalCard(sec); goalSay(); }
   }
+  /* the goal card says it; Chiku only celebrates (a message would cover the card) and speaks later. A screen reader hears it at once */
+  function goalSay() {
+    readOut(streakNow() > 1 ? tr('Goal done! 🔥 {n} days in a row. You can stop here or keep going.', { n: streakNow() }) : tr('Goal done! 🔥 You can stop here or keep going.'));
+    if (!BUD) return;
+    BUD.mood('celebrate');
+    setTimeout(function () {
+      if (!document.getElementById('c-end')) return;
+      var left = dueReviews().filter(function (x) { return !answeredToday(x.id); }).length;
+      if (!(st.buddy || {}).nameAsked) budSay('name_offer', tr('Want to give me a name?'), { prio: 3, tip: true, once: true, action: { label: tr('Name me'), run: function () { BUD.rename(); } } });
+      if (left) budSay('reviews_left', tr('Nice! You still have {n} reviews today, if you like.', { n: left }), { prio: 3, action: { label: tr('Go to reviews'), run: navReviews } });
+    }, 20000);
+    setTimeout(function () { if (document.querySelector('#feed .dcard[data-j]')) buddyMemeOffer('goal'); }, 45000);
+  }
+  var liveBox = null;
+  function readOut(text) {      /* read out by screen readers, not shown */
+    if (!liveBox) { liveBox = document.createElement('p'); liveBox.className = 'chsr'; liveBox.setAttribute('aria-live', 'polite'); document.body.appendChild(liveBox); }
+    setTimeout(function () { liveBox.textContent = text; }, 120);
+  }
+  /* the card right after the one that reached the goal (UX expert, 23 Dec 2026): three buttons at most. The reminder is the main one until it is set;
+     after three goal days without a tap it is only a link. The Home screen is offered once, on the second goal day */
+  function goalCard(sec) {
+    if (!sec || !feed.contains(sec) || document.getElementById('c-goal')) return;
+    var s = streakNow() || 1, n = shields(), app = K.installState(), rem = !st.rem && (st.remAsk || 0) < 3, addApp = goalDays() > 1 && app !== 'installed' && !st.appAsk;
+    var line = s > 1 ? tr('{n} days in a row.', { n: s }) + ' ' + tr('Come back tomorrow to keep your streak.') + (st.best > s ? ' ' + tr('Your best: {n}.', { n: st.best }) : '')
+      : st.best > 1 ? tr('New start today. Your best is {n} days.', { n: st.best }) : tr('Good place to stop. Come back tomorrow to keep your streak.');
+    var sh = !st.shSeen && n ? tr(n > 1 ? '🛡️ You have {n} shields: if you miss a day, your streak is safe.' : '🛡️ You have 1 shield: if you miss a day, your streak is safe.', { n: n }) : newShield ? tr('🛡️ New shield earned') : '';
+    var remLink = 'data-goalrem href="' + K.reminderGoogle(st.remTime || '19:00') + '" target="_blank" rel="noopener">' + tr('⏰ Daily reminder') + '</a>';
+    sec.insertAdjacentHTML('afterend', '<section class="dcard goalcard" id="c-goal" aria-label="' + K.esc(tr('Daily goal done!')) + '"><div class="dinner post">' +
+      '<p class="kicker">' + todayLine() + '</p><p class="goalfire" aria-hidden="true">🔥' + s + '</p><h2 class="uh-title">' + tr('Daily goal done!') + '</h2>' +
+      '<p class="uh-sub">' + line + '</p>' + (sh ? '<p class="shline">' + sh + '</p>' : '') +
+      '<div class="goalbtns">' + (rem ? '<a class="btn go" ' + remLink : '<button type="button" class="btn go" data-next>' + tr('Keep going ↓') + '</button>') +
+      '<a class="btn ghost" href="' + K.wa(tr('I finished my daily goal on Kramavriddhi Learn. Streak: {n} days 🔥', { n: s }) + ' ' + URL + (LANG === 'te' ? '?lang=te' : '')) + '" target="_blank" rel="noopener">' + tr('Share on WhatsApp') + '</a>' +
+      (rem ? '<button type="button" class="btn ghost" data-next>' + tr('Keep going ↓') + '</button>' : st.rem ? '' : '<a class="txtlink" ' + remLink) +
+      (addApp ? '<button type="button" class="txtlink" data-goalapp' + (app === 'prompt' ? '' : ' aria-expanded="false"') + '>' + tr('📲 Add Learn to your Home screen') + '</button><p class="apphelp" hidden>' + (INSTALL_HELP[app] || '') + '</p>' : '') +
+      '</div></div></section>');
+    if (sh) st.shSeen = 1;
+    if (rem) st.remAsk = (st.remAsk || 0) + 1;
+    if (addApp) st.appAsk = 1;
+    save(); K.track('daily_goal_card', {});
+  }
+  function goalClick(e) {
+    if (e.target.closest('[data-goalrem]')) { st.rem = 1; save(); K.track('reminder_add', { cal: 'google', from: 'goal' }); return; }
+    var b = e.target.closest('[data-goalapp]'); if (!b) return;
+    if (K.installState() === 'prompt') { K.install(); return; }
+    var p = b.nextElementSibling; p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden);
+    if (!p.hidden) K.track('app_install_help', { how: K.installState() });
+  }
+  function todayLine() { return tr(GOAL === 1 ? 'Today · {n} of 1 card' : 'Today · {n} of {m} cards', { n: Math.min(todayCount(), GOAL), m: GOAL }); }
 
-  /* one more card (or game break) done today; the streak grows when the daily goal is reached */
-  function bumpDay() {
-    st.days[today] = todayCount() + 1;
-    if (todayCount() === GOAL) {
-      if (st.streak.last === today - 1) st.streak.n++;
-      else if (st.streak.last !== today) st.streak.n = 1;
-      st.streak.last = today;
-      st.best = Math.max(st.best || 0, st.streak.n);
-      K.track('daily_goal', { streak: st.streak.n });
-    }
+  /* cards a day: in the profile and under "More" on the first card */
+  function goalSwitch() {
+    return '<div class="goalset" role="group" aria-label="' + K.esc(tr('Cards a day')) + '"><span aria-hidden="true">' + tr('Cards a day') + '</span>' +
+      [1, 3, FULL_DAY].map(function (n) { return '<button type="button" data-goal="' + n + '" aria-pressed="' + (n === GOAL) + '">' + n + '</button>'; }).join('') + '</div><p class="goalnote" role="status"></p>';
+  }
+  function setGoal(n) {
+    GOAL = n; if (n === FULL_DAY) delete st.goal; else st.goal = n;
+    var bonus = countGoal(); st.cr += bonus;                              /* today's cards may already be enough for the smaller goal */
+    save(); K.track('goal_set', { goal: n });
+    if (feed.querySelector('.profilepage')) { renderProfile(); var on = feed.querySelector('[data-goal="' + n + '"]'); if (on) on.focus({ preventScroll: true }); }
+    updatePill(); refreshStats(); renderEnd();
+    feed.querySelectorAll('[data-goal]').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-goal') === n); });
+    feed.querySelectorAll('.goalnote').forEach(function (p) { p.textContent = bonus ? goalDone() : ''; });
+    buddyBadges();
+  }
+  function goalDone() { return tr('✓ Goal done for today') + ' · 🔥 ' + streakNow(); }
+  function shieldLine() {
+    var n = shields();
+    return '<p class="shline">' + (n ? tr(n > 1 ? '🛡️ {n} shields ready. A shield keeps your streak if you miss a day.' : '🛡️ 1 shield ready. It keeps your streak if you miss a day.', { n: n }) : tr('🛡️ No shield now. You get one for every 7 days in a row.')) + '</p>';
   }
 
   function refreshStats() {
@@ -1113,7 +1247,10 @@ function kvLearnMain() {
     if (lb) { st.lang = lb.getAttribute('data-lang'); save(); K.track('lang_switch', { lang: st.lang }); location.reload(); return; }
     if (e.target.closest('#appbox') && appClick(e)) return;
     if (e.target.closest('[data-pick]')) { e.preventDefault(); history.replaceState(null, '', location.pathname + '?pick=1'); renderPicker(); window.scrollTo(0, feed.getBoundingClientRect().top + window.scrollY - 70); return; }
-    if (e.target.closest('[data-start]')) { var first = feed.querySelector('.dcard.unithead, .dcard[data-j]'); if (first) scrollToCard(first); return; }
+    if (e.target.closest('[data-start]')) { var first = feed.querySelector('.dcard[data-j].answered') ? feed.querySelector('.dcard[data-j]:not(.answered)') || document.getElementById('c-end') : feed.querySelector(OPEN_AT); if (first) scrollToCard(first); return; }
+    var gb = e.target.closest('[data-goal]'); if (gb) { setGoal(+gb.getAttribute('data-goal')); return; }
+    if (e.target.closest('[data-less]')) { setGoal(3); var bs = e.target.closest('.backstrip'); e.target.closest('[data-less]').outerHTML = '<p class="small" tabindex="-1">' + tr('✓ 3 cards a day. You can change it in your profile.') + '</p>'; focusSoon(bs.lastElementChild, 0); return; }
+    if (e.target.closest('.goalcard')) goalClick(e);
     var gt = e.target.closest('.gterm'); if (gt) { glossOpen(gt); return; }
     if (e.target.closest('[data-gclose]')) { var gp = e.target.closest('.gpop'); glossClose(gp); return; }
     if (e.target.closest('.gpop')) return;
@@ -1260,7 +1397,7 @@ function kvLearnMain() {
   /* show cards that were done before (only a shared card can be) as answered */
   function restoreAll() {
     feedCards.forEach(function (c, j) {
-      if (!isDone(c) || feedModes[j] === 'review' || feedModes[j] === 'play') return;
+      if (!isDone(c) || feedModes[j]) return;                                /* a review, a mixed question or a game break is a new try */
       var sec = document.getElementById('c-' + j), d = st.done[c.id];
       if (!sec || sec.classList.contains('answered')) return;
       showSolution(sec, c);
@@ -1527,10 +1664,9 @@ function kvLearnMain() {
     var g = gbs[k], G = g.game, p = g.pp, i = g.lv, L = p.L, store = ppStore(G);
     var stars = shown ? 1 : p.tries <= 1 ? 3 : p.tries === 2 ? 2 : 1, prev = store.s[i] || 0, coins = shown ? 0 : Math.max(0, stars - prev);
     store.s[i] = Math.max(prev, stars);
-    if (!g.counted) { g.counted = true; gstat('arcade').p++; bumpDay(); }
-    if (coins) st.cr += coins;
     p.solved = true; p.locked = L.steps.length;
-    save(); updatePill(); refreshStats(); renderEnd();
+    if (!g.counted) { g.counted = true; gstat('arcade').p++; gameCounts(sec, coins); }
+    else { st.cr += coins; save(); updatePill(); refreshStats(); renderEnd(); }
     K.track('game_break', { kind: 'arcade', action: 'done', game: G.id, level: i + 1, stars: stars, tries: p.tries, shown: shown ? 1 : 0 });
     var allDone = G.levels.every(function (_, j) { return store.s[j]; }), total = store.s.reduce(function (a, b) { return a + (b || 0); }, 0), lastLv = i === G.levels.length - 1;
     if (window.KVBuddy) window.KVBuddy.mood(stars === 3 || (lastLv && allDone) ? 'celebrate' : 'happy');
@@ -1636,7 +1772,7 @@ function kvLearnMain() {
     var g = gbs[k], G = g.game, n = g.qs.length; g.over = true;
     if (BUD) BUD.setInert(false);
     var stars = g.right === n ? 3 : g.right >= n - 2 ? 2 : g.right ? 1 : 0;
-    if (!g.counted) { g.counted = true; gstat('arcade').p++; st.cr += g.right; bumpDay(); save(); updatePill(); refreshStats(); renderEnd(); }
+    if (!g.counted) { g.counted = true; gstat('arcade').p++; gameCounts(sec, g.right); }
     K.track('game_break', { kind: 'arcade', action: 'done', game: G.id, right: g.right });
     sec.querySelector('.arcplay').innerHTML = '<p class="verdict">' + G.icon + ' ' + tr('{n} of {m} right', { n: g.right, m: n }) + ' <span class="earn">+' + g.right + ' 🪙</span></p>' +
       (stars ? '<p>' + K.stars(stars).replace('class="stars"', 'class="stars big"') + '</p>' : '') +
@@ -1683,7 +1819,7 @@ function kvLearnMain() {
       b.insertAdjacentHTML('beforeend', '<span class="tapwhy">' + (ok ? '✓ ' : '✗ ') + K.rich(arcText(t).why) + '</span>');
     });
     var gain = Math.round(right / 2), stars = right === n ? 3 : right >= n - 2 ? 2 : right ? 1 : 0;
-    if (!g.counted) { g.counted = true; gstat('arcade').p++; st.cr += gain; bumpDay(); save(); updatePill(); refreshStats(); renderEnd(); }
+    if (!g.counted) { g.counted = true; gstat('arcade').p++; gameCounts(sec, gain); }
     K.track('game_break', { kind: 'arcade', action: 'done', game: G.id, right: right });
     play.querySelector('.mbar').outerHTML = '<p class="verdict">' + (timeout ? tr('⏰ Time up!') + ' ' : '') + G.icon + ' ' + tr('{n} of {m} right', { n: right, m: n }) + (gain ? ' <span class="earn">+' + gain + ' 🪙</span>' : '') + '</p>' +
       (stars ? '<p>' + K.stars(stars).replace('class="stars"', 'class="stars big"') + '</p>' : '') +
@@ -1725,7 +1861,7 @@ function kvLearnMain() {
       if (g.step < c.steps.length) return chainRender(sec, k);
       g.over = true;
       var gain = Math.max(1, 3 - g.miss), stars = g.miss === 0 ? 3 : g.miss <= 2 ? 2 : 1;
-      if (!g.counted) { g.counted = true; gstat('arcade').p++; st.cr += gain; bumpDay(); save(); updatePill(); refreshStats(); renderEnd(); }
+      if (!g.counted) { g.counted = true; gstat('arcade').p++; gameCounts(sec, gain); }
       K.track('game_break', { kind: 'arcade', action: 'done', game: G.id, miss: g.miss });
       play.innerHTML = '<p class="verdict">🕵️ ' + tr('Case solved!') + ' <span class="earn">+' + gain + ' 🪙</span></p><p>' + K.stars(stars).replace('class="stars"', 'class="stars big"') + '</p>' +
         '<ul class="clues">' + g.clues.map(function (cl) { return '<li>🔎 ' + K.rich(cl) + '</li>'; }).join('') + '</ul>' +
@@ -1778,15 +1914,16 @@ function kvLearnMain() {
     var el = document.getElementById('endin'); if (!el) return;
     var n = todayCount(), s = streakNow(), more = qi < queue.length;
     var open = st.tracks.some(function (id) { return !!nextUnit(TR[id]); });   /* the last units can be on screen but not answered yet */
+    var left = feedCards.some(function (c, j) { return (feedModes[j] === 'review' || feedModes[j] === 'mix') && !reviewNote[j]; });      /* today's practice that is still open */
     var share = 'I am learning ' + st.tracks.map(function (id) { return TR[id].name; }).join(', ') + ' step by step on Kramavriddhi Learn' + (s > 1 ? ' (' + s + '-day streak 🔥)' : '') + '. Free, in a scrolling feed: ' + URL;
     el.innerHTML =
-      '<p class="kicker">' + tr('Today · {n} of {m} cards', { n: Math.min(n, GOAL), m: GOAL }) + '</p>' +
+      '<p class="kicker">' + todayLine() + '</p>' +
       (n >= GOAL
-        ? '<h2>' + tr('Daily goal done!') + ' 🔥 ' + s + '</h2><p>' + (s > 1 ? tr('{n} days in a row.', { n: s }) + ' ' : '') + tr('Come back tomorrow to keep your streak.') + (st.best > s ? ' ' + tr('Your best: {n}.', { n: st.best }) : '') + ' ' + tr('You can also keep going now.') + '</p>'
-        : !more && !open ? '<h2>' + tr('You are all caught up') + '</h2>'
-        : '<h2>' + tr('{n} more to reach today’s goal', { n: GOAL - n }) + '</h2><p>' + tr('Finish {n} cards a day to grow your streak.', { n: GOAL }) + (s ? ' (🔥 ' + s + ')' : '') + '</p>') +
+        ? '<h2>' + tr('Daily goal done!') + ' 🔥 ' + s + '</h2><p>' + (s > 1 ? tr('{n} days in a row.', { n: s }) + ' ' : '') + tr('Come back tomorrow to keep your streak.') + (st.best > s ? ' ' + tr('Your best: {n}.', { n: st.best }) : '') + (more || open || left ? ' ' + tr('You can also keep going now.') : '') + '</p>'
+        : !more && !open && !left ? '<h2>' + tr('You are all caught up') + '</h2>'
+        : '<h2>' + tr('{n} more to reach today’s goal', { n: GOAL - n }) + '</h2><p>' + tr(GOAL === 1 ? 'Finish 1 card a day to grow your streak.' : 'Finish {n} cards a day to grow your streak.', { n: GOAL }) + (s ? ' (🔥 ' + s + ')' : '') + '</p>') +
       (more ? '<button type="button" class="btn go" data-more>' + tr('Load the next units ↓') + '</button>'
-        : '<p class="alldone">' + tr(open ? 'These are the last units in your skills. Scroll up to finish any card you skipped.' : '🎉 You finished every unit in your skills.') + '</p><div class="mbar">' +
+        : '<p class="alldone">' + tr(open ? 'These are the last units in your skills. Scroll up to finish any card you skipped.' : left && n < GOAL ? '🎉 You finished every unit in your skills. Scroll up for today’s practice.' : '🎉 You finished every unit in your skills.') + '</p><div class="mbar">' +
           (open ? '' : '<a class="btn go" href="?interview=1" data-ivopen="" data-from="alldone">' + tr('🎤 Interview Prep') + '</a>') + '<a class="btn ghost" href="?pick=1" data-pick>' + tr('Add another skill') + '</a></div>') +
       '<div class="mbar endnav">' + (BUD && (more || open) ? '<button type="button" class="btn ghost" data-bopen>' + tr('Where next? 🦜') + '</button>' : '') + (drillOpen() ? '<button type="button" class="btn ghost" data-drill>' + tr('⚡ Pocket CLI drill') + '</button>' : '') +
         (n >= GOAL && (more || open) ? '<a class="btn ghost" href="?interview=1" data-ivopen="" data-from="end">' + tr('🎤 Interview Prep') + '</a>' : '') + '</div>' +
@@ -1904,7 +2041,7 @@ function kvLearnMain() {
   function calendarHtml() {
     var start = today - 77 - ((today + 4) % 7), cells = '';       /* 12 weeks, columns start on Sunday */
     for (var d = start; d < start + 84; d++) {
-      var n = st.days[d] || 0, lv = d > today ? 'f' : n >= GOAL ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : n ? 1 : 0;
+      var n = st.days[d] || 0, lv = d > today ? 'f' : n >= FULL_DAY ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : n ? 1 : 0;
       cells += '<i class="c' + lv + '" title="' + niceDate(d, true) + ': ' + n + '"></i>';
     }
     return '<div class="pcal" role="img" aria-label="' + K.esc(tr('Cards done each day, last 12 weeks')) + '">' + cells + '</div>' +
@@ -1939,7 +2076,8 @@ function kvLearnMain() {
       '<p class="pfsince">' + (first ? tr('Learning since {d}', { d: niceDate(first) }) : tr('Start your first card today!')) + '</p></div></div>' +
       '<div class="pfstats">' + [[s ? '🔥' + s : '0', tr('streak')], [st.best || 0, tr('best streak')], [x.cards, tr('cards done')], [x.units, tr('units done')], ['🪙 ' + st.cr, tr('credits')], [x.days, tr('days active')]]
         .map(function (v) { return '<div><strong>' + v[0] + '</strong><span>' + v[1] + '</span></div>'; }).join('') + '</div>' +
-      '<div class="crbox"><h2 class="pfh">🪙 ' + tr('Credits') + ': ' + st.cr + '</h2><p><strong>' + tr('Earn:') + '</strong> ' + tr('+1 right answer · +2 checkpoint · +3 unit complete · +5 daily goal · +1 each right answer in a speed round') + '</p>' +
+      shieldLine() + goalSwitch() +
+      '<div class="crbox"><h2 class="pfh">🪙 ' + tr('Credits') + ': ' + st.cr + '</h2><p><strong>' + tr('Earn:') + '</strong> ' + tr('+1 right answer · +2 checkpoint · +3 unit complete · +1 to +5 daily goal · +1 each right answer in a speed round') + '</p>' +
         '<p><strong>' + tr('Use:') + '</strong> ' + tr('💡 50/50 removes 2 wrong answers (1 🪙) · 🔓 Show solution (3 🪙). Opened solutions are saved below and come back for review.') + '</p></div>' +
       '<h2 class="pfh">' + tr('My learning days') + '</h2>' + calendarHtml() +
       '<h2 class="pfh">' + tr('My skills') + '</h2>' + (mine.length ? '<ul class="pfskills">' + mine.map(skillRing).join('') + '</ul>' : '<p>' + tr('No skills yet.') + '</p>') +
@@ -2427,8 +2565,8 @@ function kvLearnMain() {
       DRILL.i++;
       if (DRILL.i < DRILL.qs.length) return drillRender();
       var first = st.drillDay !== today;
-      if (first) { st.drillDay = today; bumpDay(); }
-      st.cr += DRILL.right; save(); updatePill(); refreshStats(); renderEnd();
+      if (first) { st.drillDay = today; gameCounts(sec, DRILL.right); }
+      else { st.cr += DRILL.right; save(); updatePill(); refreshStats(); renderEnd(); }
       K.track('cli_drill', { action: 'done', right: DRILL.right });
       document.getElementById('drillin').innerHTML = '<p class="kicker">' + tr('⚡ Pocket CLI drill') + '</p><h2 class="uh-title">' + tr('{n} of 5 right · +{n} 🪙', { n: DRILL.right }) + '</h2>' +
         (first ? '<p class="revnote">' + tr('Done ✓ · it counts for today') + '</p>' : '') +
@@ -2477,7 +2615,7 @@ function kvLearnMain() {
     feed.querySelectorAll('.dcard').forEach(function (d) {
       if (d === near) after = true;
       if (!found && after && d.hasAttribute('data-j') && !d.classList.contains('answered')) {
-        var j = +d.getAttribute('data-j'); if (feedModes[j] !== 'review' && feedModes[j] !== 'play') found = d;
+        var j = +d.getAttribute('data-j'); if (!feedModes[j]) found = d;
       }
     });
     return found || feed.querySelector('.dcard[data-j]:not(.answered)');
@@ -2512,9 +2650,24 @@ function kvLearnMain() {
     out.push({ icon: 'అ', label: tr('Language'), sub: LANG === 'te' ? 'తెలుగు → English' : 'English → తెలుగు', run: function () { st.lang = LANG === 'te' ? 'en' : 'te'; save(); K.track('lang_switch', { lang: st.lang }); location.href = location.pathname + '?lang=' + st.lang; } });
     return out;
   }
-  if (BUD) BUD.init({ st: st, save: save, tr: tr, esc: K.esc, track: K.track, today: today, items: buddyItems,
+  var budApi = { st: st, save: save, tr: tr, esc: K.esc, track: K.track, today: today, items: buddyItems,
     onRename: function () { if (/[?&]profile=1/.test(location.search)) renderProfile(); },
-    onStreak: function () { return buddyMemeOffer('streak'); } });
+    onStreak: function () { return buddyMemeOffer('streak'); } };
+  if (BUD) BUD.init(budApi);
+
+  /* an installed app often stays open in the background overnight. When the learner comes back on another day, that day begins: today's count,
+     the streak, reviews and mixed questions are worked out again (before, the new cards were added to the day before) */
+  function dayCheck() {
+    var d = dayNo(new Date()); if (d === today) return;
+    today = budApi.today = d; keepStreak();
+    var a = document.activeElement, busy = a && /^(TEXTAREA|INPUT)$/.test(a.tagName) || gbs.some(function (g) { return g.timer; });
+    if (feed.querySelector('.profilepage')) { if (!busy) renderProfile(); }
+    else if (document.getElementById('c-end') && !busy) renderFeed(true);
+    else if (!pill.hidden) { updatePill(); refreshStats(); renderEnd(); }      /* a note or a game is not interrupted; the new cards come with the next visit */
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) dayCheck(); });
+  window.addEventListener('pageshow', dayCheck);
+  window.addEventListener('focus', dayCheck);
 
   /* ---------- meme-style messages: a one-line teaser, the meme opens in a bottom card (UX expert design, 5 Dec 2026) */
   function buddyMemePick() {
@@ -2607,16 +2760,9 @@ function kvLearnMain() {
       if (tip) budSay(tip[0], tr(tip[1]), { prio: 3, tip: true, once: true, action: tip[0] === 'tip_reels' ? { label: tr('Try Reels'), run: function () { setReels(true); } } : null });
     }
   }
-  function buddyAfterGoal() {
-    var b = st.buddy || {};
-    if (!b.nameAsked && BUD) budSay('name_offer', tr('Want to give me a name?'), { prio: 3, tip: true, once: true, action: { label: tr('Name me'), run: function () { BUD.rename(); } } });
-    setTimeout(function () { if (document.querySelector('#feed .dcard[data-j]')) buddyMemeOffer('goal'); }, 45000);
-  }
   function buddySlot() { return budOn() ? '<span id="buddy-slot"></span>' : ''; }
   function buddyOnFeed() {
     if (!budOn()) return;
-    var last = BUD.lastVisit();
-    if (last && today - last >= 2) budSay('welcome_back', tr('Welcome back! Let us start with one card.'), { prio: 2, anim: 'happy', action: { label: tr('Continue'), run: navContinue } });
     var due = dueReviews().filter(function (c) { return !answeredToday(c.id); }).length;
     if (due) budSay('reviews_due', tr(due > 1 ? '{n} cards to review today. Reviews help you remember.' : '1 card to review today. Reviews help you remember.', { n: due }), { prio: 2, action: { label: tr('Go to reviews'), run: navReviews } });
     if (feed.querySelector('.dcard.cleanhead')) budSay('cleanup', tr('Quick check: did you delete your practice cloud items? It saves money.'), { prio: 2, anim: 'think', action: { label: tr('Check'), run: function () { scrollToCard(feed.querySelector('.dcard.cleanhead')); } } });
@@ -2812,13 +2958,13 @@ function kvLearnMain() {
     var s = ivStore(), t = TR[IV.sk], g = 0, p = 0, m = 0, pts = [];
     IV.res.forEach(function (x) { if (x.r === 2) g++; else if (x.r === 1) p++; else m++; x.left.forEach(function (l) { if (pts.length < 4 && l) pts.push(l); }); });
     if (IV.mock) s.mocks = (s.mocks || 0) + 1; else s.sessions = (s.sessions || 0) + 1;
-    if (s.day !== today) { s.day = today; bumpDay(); updatePill(); }
+    var bonus = 0; if (s.day !== today) { s.day = today; bonus = bumpDay(); st.cr += bonus; updatePill(); }
     save();
     K.track('iv_done', { skill: IV.sk, mock: IV.mock ? 1 : 0, got: g, partly: p, missed: m });
     var share = tr('I practised {n} {skill} interview questions on Kramavriddhi Learn: {g} Got it. Try it:', { n: IV.res.length, skill: t.name, g: g }) + ' ' + URL + '?interview=' + IV.sk;
     var mins = Math.max(1, Math.round((Date.now() - IV.t0) / 60000));
     ivShell(t, ivHead(t) + '<p class="chmedal" aria-hidden="true">🎤</p><h2 class="uh-title chres">' + tr(IV.mock ? 'Mock interview done' : 'Practice done') + '</h2>' +
-      '<p class="ivcounts">' + tr('Got it {g} · Partly {p} · Missed {m}', { g: g, p: p, m: m }) + (IV.mock ? ' · ' + tr('Answered in {m} min', { m: mins }) : '') + '</p>' +
+      '<p class="ivcounts">' + tr('Got it {g} · Partly {p} · Missed {m}', { g: g, p: p, m: m }) + (IV.mock ? ' · ' + tr('Answered in {m} min', { m: mins }) : '') + '</p>' + (bonus ? '<p class="revnote">' + goalDone() + '</p>' : '') +
       '<ol class="ivsumlist">' + IV.res.map(function (x) { return '<li>' + K.esc(x.q.q.replace(/`|\*\*/g, '').slice(0, 90)) + ' — <strong>' + tr(['✗ Missed', '~ Partly', '✓ Got it'][x.r]) + '</strong>' + (IV.mock ? ' · ' + mmss(x.ms) : '') + '</li>'; }).join('') + '</ol>' +
       (pts.length ? '<h3 class="pfh">' + tr('Points to practise') + '</h3><ul class="ivsumlist">' + pts.map(function (l) { return '<li>' + K.rich(l) + '</li>'; }).join('') + '</ul>' : '') +
       ivReadyHtml(IV.sk) +
@@ -2938,6 +3084,8 @@ function kvLearnMain() {
   }
   feed.addEventListener('change', function (e) { var f = e.target.closest('[data-restore]'); if (f && f.files && f.files[0]) { dataRestore(f.files[0]); f.value = ''; } });
 
+  keepStreak();
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* old browser */ }
   window.addEventListener('hashchange', function () { if (/card=/.test(location.hash) && st.tracks.length) renderFeed(); });
 
   /* a shared #card= link: add that card's skill so the card shows first, even for a brand-new visitor */
@@ -2978,7 +3126,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=8c04e222';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=adf164e7';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

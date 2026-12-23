@@ -1,7 +1,7 @@
 /* Kramavriddhi Learn safety check (audit 7 Dec 2026, item 56). Run it before every Learn commit:
        python learn/_src/stamp.py && node learn/_src/check.js
    Plain Node, no packages. It prints every problem it finds and exits with code 1 if there is any.
-   1. every Learn .js file parses
+   1. every Learn .js file parses, and no function name is used twice in the same place (the second one would silently replace the first)
    2. cards: ids unique and in their unit, known type and code language, the fields each type needs, exactly 3 different
       wrong options without the answer, the bug line inside the code, the answer not styled unlike every wrong option
    3. Telugu (te.js): every card has it, same number of options, steps and items, the same `code` as the English;
@@ -29,6 +29,8 @@ const js = [], pages = [];
 for (const f of js) {
   const r = cp.spawnSync(process.execPath, ['--check', at(f)], { encoding: 'utf8' });
   if (r.status !== 0) bad(f, 'JavaScript does not parse: ' + String(r.stderr).trim().split('\n').slice(0, 5).join(' | '));
+  const names = {}; for (const m of read(f).matchAll(/^( *)function (\w+)\(/gm)) if (m[1].length <= 2) (names[m[1] + m[2]] = names[m[1] + m[2]] || []).push(1);
+  for (const n in names) if (names[n].length > 1) bad(f, 'the function ' + n.trim() + '() is written twice');
 }
 
 /* 2. load the data the way the browser does */

@@ -197,7 +197,7 @@
   }
 
   /* daily reminder as a repeating calendar event (works on every phone, no server and no sign-in needed) */
-  var REM_TITLE = 'Kramavriddhi Learn: 6 cards today', REM_URL = 'https://kramavriddhi.com/learn/daily/';
+  var REM_TITLE = 'Kramavriddhi Learn: your cards for today', REM_URL = 'https://kramavriddhi.com/learn/daily/';
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function remStart(hhmm) {
     var p = String(hhmm || '19:00').split(':'), d = new Date(), h = +p[0] || 0, m = +p[1] || 0;
