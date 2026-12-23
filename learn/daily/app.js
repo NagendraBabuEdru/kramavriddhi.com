@@ -1200,20 +1200,31 @@ function kvLearnMain() {
     if (on && pop && !reduce) { var h = sec.querySelector('.bigheart'); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); }
   }
   feed.addEventListener('dblclick', function (e) {
-    var area = e.target.closest('.phead, .dq, .snippet, .lbody'); if (!area) return;
+    var area = e.target.closest('.phead, .dq, .snippet, .lbody'); if (!area || Date.now() - slipped < 700) return;      /* a double tap on Next is not a like */
     var sec = area.closest('.dcard[data-j]'); if (!sec) return;
     setLike(sec, feedCards[+sec.getAttribute('data-j')], true, true);
   });
 
   /* slide to a card in a quarter of a second. The browser's own smooth scroll took about 0.7 s, and a quick tap on an answer during that time
      hit whatever was passing under the finger (audit item 18). Snapping is off while the page moves; a touch or the wheel stops the slide */
-  var SLIDE_MS = 250, slide = null;
+  var SLIDE_MS = 250, slide = null, caught = null, slipped = 0;
   function slideStop(wait) {
     if (!slide) return;
     slide = null;
     setTimeout(function () { if (!slide) document.documentElement.style.scrollSnapType = ''; }, wait);
   }
-  ['pointerdown', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { slideStop(400); }, { passive: true, capture: true }); });      /* snap again only after the tap has landed */
+  document.addEventListener('wheel', function () { slideStop(400); }, { passive: true, capture: true });
+  document.addEventListener('pointerdown', function () {
+    caught = slide && slide.left > 8 ? { el: slide.el, at: Date.now() } : null;
+    slideStop(400);                                                          /* snap again only after the tap has landed */
+  }, { passive: true, capture: true });
+  /* the finger only tapped: nobody can aim at anything on a moving page (often it is the second tap of a double tap on Next), so this tap answers
+     nothing and the slide goes on. A finger that scrolls sends no click: then the slide stays stopped */
+  document.addEventListener('click', function (e) {
+    var c = caught; caught = null;
+    if (!c || Date.now() - c.at > 800 || !feed.contains(c.el) || !feed.contains(e.target)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); slipped = Date.now(); slideTo(c.el);
+  }, true);
   function slideTo(el) {
     if (document.hidden) { el.scrollIntoView({ block: 'start' }); return; }
     var html = document.documentElement, screen = window.innerHeight, y = window.scrollY, after = 0,
@@ -1221,12 +1232,13 @@ function kvLearnMain() {
     /* asked again in every frame: a card that was never on screen gets its real height only on the way, and that moves the goal */
     function goal() { return Math.max(0, Math.min(window.scrollY + el.getBoundingClientRect().top - pad, html.scrollHeight - window.innerHeight)); }
     if (Math.abs(way) > 2 * screen) way = way > 0 ? screen : -screen;        /* far away: jump close, then slide the last screen */
-    var me = slide = { t0: 0 };
+    var me = slide = { t0: 0, el: el, left: Math.abs(way) };
     html.style.scrollSnapType = 'none';
     requestAnimationFrame(function step(t) {
       if (slide !== me) return;
       me.t0 = me.t0 || t;
-      var k = reduce ? 1 : Math.min(1, (t - me.t0) / SLIDE_MS), to = goal() - way * Math.pow(1 - k, 3), off = Math.abs(to - window.scrollY) > 1;
+      var k = reduce ? 1 : Math.min(1, (t - me.t0) / SLIDE_MS), rest = way * Math.pow(1 - k, 3), to = goal() - rest, off = Math.abs(to - window.scrollY) > 1;
+      me.left = Math.abs(rest);
       if (after && off && window.scrollY !== y) return slideStop(0);         /* arrived, and the learner scrolls on with the keyboard */
       if (off || k < 1) window.scrollTo(0, to);
       y = window.scrollY;
