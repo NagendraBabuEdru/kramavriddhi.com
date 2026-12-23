@@ -39,9 +39,9 @@ function kvLearnMain() {
       });
     });
   }
-  function langSwitch() {
-    return '<div class="langsw" role="group" aria-label="Language / భాష"><button type="button" data-lang="en" aria-pressed="' + (LANG === 'en') + '">English</button><button type="button" data-lang="te" lang="te" aria-pressed="' + (LANG === 'te') + '">తెలుగు</button></div>';
-  }
+  function langSwitch(lang) {
+    return '<div class="langsw" role="group" aria-label="Language / భాష"><button type="button" data-lang="en" aria-pressed="' + (lang === 'en') + '">English</button><button type="button" data-lang="te" lang="te" aria-pressed="' + (lang === 'te') + '">తెలుగు</button></div>';
+  } /* langSwitch */
   var URL = 'https://kramavriddhi.com/learn/daily/';
   var DAY_MS = 86400000, GOAL = T.goal || 6;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -298,28 +298,35 @@ function kvLearnMain() {
   /* =====================================================================
      1. Skill picker
      ===================================================================== */
-  var POPULAR = ['py', 'sql', 'az', 'aws', 'git'], FIRST = 'py';      /* the picker shows these first; the feed keeps the order of tracks.js */
+  var FIRST = 'py';      /* the one-tap start */
+  /* the picker's HTML. learn/_src/prepick.js runs this same function when the pages are built and puts the result into the page, so a new visitor
+     sees the skills before the lesson file has arrived. It may use only its arguments: x = { tracks, first, tr, esc, tkey, ab, langSwitch } */
+  function pickerHtml(chosen, x) {
+    var tr = x.tr, esc = x.esc, popular = ['py', 'sql', 'az', 'aws', 'git'];      /* shown first; the feed keeps the order of tracks.js */
+    function find(id) { return x.tracks.filter(function (t) { return t.id === id; })[0]; }
+    function skillBtn(t) {
+      var lv = t.units.filter(function (u) { return u.cards.length > 0; }), nc = lv.reduce(function (a, u) { return a + u.cards.length; }, 0);
+      return '<button type="button" class="skill t-' + x.tkey(t.topic) + '" data-track="' + t.id + '" aria-pressed="' + (chosen.indexOf(t.id) >= 0) + '">' +
+        '<span class="pav" aria-hidden="true">' + esc(x.ab(t)) + '</span>' +
+        '<span class="sk-txt"><strong>' + esc(t.name) + ' <em class="skpill">' + tr('{m} units · {c} cards', { m: lv.length, c: nc }) + '</em></strong><span>' + esc(t.blurb) + '</span></span>' +
+        '<span class="sk-tick" aria-hidden="true"></span></button>';
+    }
+    function group(title, list) { return '<h2 class="skh">' + tr(title) + '</h2><div class="skills" role="group" aria-label="' + esc(tr(title)) + '">' + list.map(skillBtn).join('') + '</div>'; }
+    var pop = popular.map(find).filter(Boolean), rest = x.tracks.filter(function (t) { return pop.indexOf(t) < 0; }), first = find(x.first);
+    return '<section class="dcard picker" aria-label="' + esc(tr('What do you want to learn?')) + '"><div class="dinner post profile">' +
+      '<h1>' + tr('What do you want to learn?') + '</h1>' +
+      '<p class="pbio">' + tr('Pick one or more skills. Your feed teaches them step by step: <strong>Basic → Intermediate → Advanced</strong>. You can change this any time.') + '</p>' + x.langSwitch +
+      (chosen.length || !first ? '' : '<button type="button" class="qstart t-' + x.tkey(first.topic) + '" id="pick-first"><span class="pav" aria-hidden="true">' + esc(x.ab(first)) + '</span>' +
+        '<span class="qs-txt"><strong>' + tr('Not sure? Start with {s}', { s: esc(first.name) }) + '</strong><span>' + tr('One tap. No experience needed.') + '</span></span><span class="qs-go" aria-hidden="true">→</span></button>') +
+      group('Popular skills', pop) + group('More skills', rest) +
+      '<button type="button" class="btn go" id="pick-go"' + (chosen.length ? '' : ' hidden') + '>' + (chosen.length ? tr('Start learning ({n}) ↓', { n: chosen.length }) : tr('Pick at least one skill')) + '</button>' +
+      '</div></section>';
+  } /* pickerHtml */
   function renderPicker() {
     if (window.KVBuddy) window.KVBuddy.setInert(true);
     var chosen = st.tracks.slice();
     pill.hidden = true;
-    function skillBtn(t) {
-      var lv = liveUnits(t), on = chosen.indexOf(t.id) >= 0, nc = lv.reduce(function (a, u) { return a + u.cards.length; }, 0);
-      return '<button type="button" class="skill t-' + tkey(t.topic) + '" data-track="' + t.id + '" aria-pressed="' + on + '">' +
-        '<span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span>' +
-        '<span class="sk-txt"><strong>' + K.esc(t.name) + ' <em class="skpill">' + tr('{m} units · {c} cards', { m: lv.length, c: nc }) + '</em></strong><span>' + K.esc(t.blurb) + '</span></span>' +
-        '<span class="sk-tick" aria-hidden="true"></span></button>';
-    }
-    function group(title, list) { return '<h2 class="skh">' + tr(title) + '</h2><div class="skills" role="group" aria-label="' + K.esc(tr(title)) + '">' + list.map(skillBtn).join('') + '</div>'; }
-    var pop = POPULAR.map(function (id) { return TR[id]; }).filter(Boolean), rest = T.tracks.filter(function (t) { return pop.indexOf(t) < 0; }), first = TR[FIRST];
-    feed.innerHTML = '<section class="dcard picker" aria-label="' + K.esc(tr('What do you want to learn?')) + '"><div class="dinner post profile">' +
-      '<h1>' + tr('What do you want to learn?') + '</h1>' +
-      '<p class="pbio">' + tr('Pick one or more skills. Your feed teaches them step by step: <strong>Basic → Intermediate → Advanced</strong>. You can change this any time.') + '</p>' + langSwitch() +
-      (chosen.length || !first ? '' : '<button type="button" class="qstart t-' + tkey(first.topic) + '" id="pick-first"><span class="pav" aria-hidden="true">' + K.esc(TOPIC[tkey(first.topic)].ab) + '</span>' +
-        '<span class="qs-txt"><strong>' + tr('Not sure? Start with {s}', { s: K.esc(first.name) }) + '</strong><span>' + tr('One tap. No experience needed.') + '</span></span><span class="qs-go" aria-hidden="true">→</span></button>') +
-      group('Popular skills', pop) + group('More skills', rest) +
-      '<button type="button" class="btn go" id="pick-go"' + (chosen.length ? '' : ' hidden') + '>' + (chosen.length ? tr('Start learning ({n}) ↓', { n: chosen.length }) : tr('Pick at least one skill')) + '</button>' +
-      '</div></section>';
+    feed.innerHTML = pickerHtml(chosen, { tracks: T.tracks, first: FIRST, tr: tr, esc: K.esc, tkey: tkey, langSwitch: langSwitch(LANG), ab: function (t) { return (TOPIC[tkey(t.topic)] || TOPIC.devops).ab; } });
     var go = document.getElementById('pick-go'), quick = document.getElementById('pick-first');
     if (quick) quick.addEventListener('click', function () { if (chosen.indexOf(FIRST) < 0) chosen.push(FIRST); start(1); });      /* keeps a skill that was ticked before */
     feed.querySelector('.picker').addEventListener('click', function (e) {
@@ -345,6 +352,7 @@ function kvLearnMain() {
      ===================================================================== */
   var feedCards = [], feedModes = [], reviewNote = {}, queue = [], qi = 0, tries = {}, started = false;
   var gbs = [], sinceBreak = 0, sinceMeme = 0;
+  var laterIn = false, gaps = [];      /* memes, games and the glossary arrive after the first card; gaps: [card number, 'game' | 'meme'] still to fill */
 
   function buildQueue() {
     var lists = st.tracks.map(function (id) { return TR[id].units.filter(function (u) { return live(u) && !unitDone(u); }); });
@@ -357,7 +365,7 @@ function kvLearnMain() {
     pill.hidden = false;
     if (/[?&](profile=1|challenge=|interview=)/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
     feedCards = []; feedModes = []; reviewNote = {}; tries = {};
-    gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); }); gbs = []; sinceBreak = 0; sinceMeme = 0;
+    gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); }); gbs = []; sinceBreak = 0; sinceMeme = 0; gaps = [];
     queue = buildQueue(); qi = 0;
     var html = intro();
     var hm = /card=([\w.]+)/.exec(location.hash), shared = hm && CARD[hm[1]];
@@ -380,11 +388,10 @@ function kvLearnMain() {
     if (!st.firstSeen && feed.querySelector('.dcard[data-j]')) { st.firstSeen = today; save(); K.track('first_card_seen', {}); }
     if (BUD) BUD.setInert(false);
     buddyOnFeed();
-    if (shared) setTimeout(function () { var e = feed.querySelector('.sharedhead'); if (e) e.scrollIntoView({ block: 'start' }); }, 60);
-    else if (scroll || Object.keys(st.done).length) setTimeout(function () {
-      var f = feed.querySelector('.dcard.reviewhead, .dcard.cleanhead, .dcard.unithead, .dcard[data-j]');
-      if (f) f.scrollIntoView({ block: 'start' }); else if (scroll) feed.scrollIntoView({ block: 'start' });
-    }, 30);
+    /* open at the right card: at once, so nobody sees the page jump, and again a moment later, because after a reload the browser may put back its old place */
+    var top = shared ? '.sharedhead' : scroll || Object.keys(st.done).length ? '.dcard.reviewhead, .dcard.cleanhead, .dcard.unithead, .dcard[data-j]' : '';
+    function open() { var f = feed.querySelector(top); if (f) f.scrollIntoView({ block: 'start' }); else if (scroll) feed.scrollIntoView({ block: 'start' }); }
+    if (top) { open(); setTimeout(open, 60); }
   }
 
   /* add unit blocks until there are about two days' worth of cards */
@@ -393,15 +400,36 @@ function kvLearnMain() {
     while (qi < queue.length && (count < GOAL * 2 || html === '')) {
       var u = queue[qi++], rest = u.cards.filter(function (c) { return !isDone(c); });
       html += unitHead(u) + rest.map(function (c) {
-        var h = cardHtml(c);
+        var h = cardHtml(c), at = feedCards.length - 1;
         var gbNow = false;
-        if (++sinceBreak >= (todayCount() >= GOAL ? 4 : 6)) { var b = gameBreakHtml(); if (b) { h += b; sinceBreak = 0; gbNow = true; } }
-        if (!gbNow && ++sinceMeme >= 10) { var mm = memeHtml(); if (mm) { h += mm; sinceMeme = 0; } }
+        if (++sinceBreak >= (todayCount() >= GOAL ? 4 : 6)) { var b = laterIn ? gameBreakHtml() : gap(at, 'game'); if (b) { h += b; sinceBreak = 0; gbNow = true; } }
+        if (!gbNow && ++sinceMeme >= 10) { var mm = laterIn ? memeHtml() : gap(at, 'meme'); if (mm) { h += mm; sinceMeme = 0; } }
         return h;
       }).join('');
       count += rest.length;
     }
     return html;
+  }
+
+  function gap(at, kind) { gaps.push([at, kind]); return '<!-- ' + kind + ' -->'; }
+  /* after the first card (audit Batch 4): run the scripts listed in <template id="later">. A file that does not arrive only means no memes,
+     games or word meanings on this visit */
+  function loadLater() {
+    var list = document.getElementById('later'), left = 0;
+    function one() { if (--left <= 0 && !laterIn) { laterIn = true; glossInit(); glossMark(feed); fillGaps(); } }
+    if (!list || !list.content) return;
+    var files = [].slice.call(list.content.querySelectorAll('script[src]')); left = files.length;
+    files.forEach(function (f) { var s = document.createElement('script'); s.async = false; s.onload = s.onerror = one; s.src = f.getAttribute('src'); document.head.appendChild(s); });
+    if (!left) one();
+  }
+  /* put the games and memes where they belong, but only below what the learner sees now: nothing may move under a finger */
+  function fillGaps() {
+    gaps.forEach(function (g) {
+      var sec = document.getElementById('c-' + g[0]); if (!sec || !feed.contains(sec)) return;
+      if (sec.getBoundingClientRect().bottom < window.innerHeight) return;
+      sec.insertAdjacentHTML('afterend', g[1] === 'game' ? gameBreakHtml() : memeHtml());
+    });
+    gaps = [];
   }
 
   /* =====================================================================
@@ -585,7 +613,7 @@ function kvLearnMain() {
       '<div class="prow"><span class="pav big">' + ICON.logo + '</span>' + (!Object.keys(st.done).length ? '<p class="uh-sub">' + tr('Welcome! Your lessons start just below.') + '</p></div>' : '') +
       (!Object.keys(st.done).length ? '' : '<div class="dstats"><div><strong id="s-streak">' + (s ? '🔥' + s : '0') + '</strong><span>' + tr('streak') + '</span></div><div><strong id="s-today">' + Math.min(todayCount(), GOAL) + '/' + GOAL + '</strong><span>' + tr('today') + '</span></div><div><strong id="s-units">' + unitsDone + '</strong><span>' + tr('units done') + '</span></div></div></div>') +
       '<h1>kramavriddhi.learn</h1>' +
-      langSwitch() +
+      langSwitch(LANG) +
       '<p class="revline" id="s-review">' + reviewLine() + '</p>' +
       '<h2 class="mysk">' + tr('My skills') + '</h2><ul class="mytracks">' + st.tracks.map(function (id) { return trackRow(TR[id]); }).join('') + '</ul>' +
       '<div class="introbtns"><button type="button" class="btn go" data-start>' + tr(todayCount() ? 'Continue ↓' : 'Start today ↓') + '</button><a class="btn ghost" href="?pick=1" data-pick>' + tr('Change skills') + '</a></div>' +
@@ -875,7 +903,7 @@ function kvLearnMain() {
     res.hidden = false;
     if (!restoring) {
       res.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-      sayVerdict(res.querySelector('.verdict'));
+      sayVerdict(res.querySelector('.verdict')); ahead(sec);
     }
   }
   /* a screen reader hears right or wrong exactly once: the focus goes to the verdict, or, when we think a finger tapped, the text goes to a
@@ -1187,23 +1215,33 @@ function kvLearnMain() {
   }
   ['pointerdown', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { slideStop(400); }, { passive: true, capture: true }); });      /* snap again only after the tap has landed */
   function slideTo(el) {
-    var html = document.documentElement, box = getComputedStyle(html), from = window.scrollY, screen = window.innerHeight,
-      to = from + el.getBoundingClientRect().top - (parseFloat(box.scrollPaddingTop) || 0) - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
-    if (reduce || document.hidden) { el.scrollIntoView({ block: 'start' }); return; }
-    to = Math.max(0, Math.min(to, html.scrollHeight - screen));
-    if (Math.abs(to - from) > 2 * screen) from = to - (to > from ? screen : -screen);        /* far away: jump close, then slide the last screen */
+    if (document.hidden) { el.scrollIntoView({ block: 'start' }); return; }
+    var html = document.documentElement, screen = window.innerHeight, y = window.scrollY, after = 0,
+      pad = (parseFloat(getComputedStyle(html).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0), way = goal() - y;
+    /* asked again in every frame: a card that was never on screen gets its real height only on the way, and that moves the goal */
+    function goal() { return Math.max(0, Math.min(window.scrollY + el.getBoundingClientRect().top - pad, html.scrollHeight - window.innerHeight)); }
+    if (Math.abs(way) > 2 * screen) way = way > 0 ? screen : -screen;        /* far away: jump close, then slide the last screen */
     var me = slide = { t0: 0 };
     html.style.scrollSnapType = 'none';
     requestAnimationFrame(function step(t) {
       if (slide !== me) return;
       me.t0 = me.t0 || t;
-      var k = Math.min(1, (t - me.t0) / SLIDE_MS);
-      window.scrollTo(0, from + (to - from) * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) requestAnimationFrame(step); else slideStop(0);
+      var k = reduce ? 1 : Math.min(1, (t - me.t0) / SLIDE_MS), to = goal() - way * Math.pow(1 - k, 3), off = Math.abs(to - window.scrollY) > 1;
+      if (after && off && window.scrollY !== y) return slideStop(0);         /* arrived, and the learner scrolls on with the keyboard */
+      if (off || k < 1) window.scrollTo(0, to);
+      y = window.scrollY;
+      if (k < 1 || ++after < 10) requestAnimationFrame(step); else slideStop(0);      /* stay on the card for some frames, until all heights are real */
     });
   }
+  /* the browser does not lay out cards that are off screen (learn.css, content-visibility). While the learner reads this card, get the next two
+     ready in quiet moments, one by one, so the slide to them is smooth on a slow phone too */
+  function ahead(sec) {
+    var next = [], n = sec, quiet = window.requestIdleCallback || function (f) { setTimeout(f, 200); };
+    while (n && next.length < 2) { n = n.nextElementSibling; if (n && n.classList.contains('dcard')) next.push(n); }
+    (function one() { var el = next.shift(); if (el) quiet(function () { el.style.contentVisibility = 'visible'; one(); }, { timeout: 1500 }); })();
+  }
   function scrollToCard(el) {
-    slideTo(el);
+    slideTo(el); setTimeout(function () { ahead(el); }, 400);
     focusSoon(el.querySelector('.dtype, .kicker, .dq, .uh-title, h2') || el.querySelector('button:not([disabled]):not([hidden]), a'), 400);   /* the card's first words, not answer A */
   }
 
@@ -1328,8 +1366,15 @@ function kvLearnMain() {
   /* =====================================================================
      Glossary chips (S5): tap a bold tech word for a one-line meaning
      ===================================================================== */
-  var GL = {};
-  (window.KV_GLOSS || []).forEach(function (g) { [g.key].concat(g.aliases || []).forEach(function (k) { GL[k.toLowerCase()] = g; }); });
+  var GL = Object.create(null);
+  function glossInit() { (window.KV_GLOSS || []).forEach(function (g) { [g.key].concat(g.aliases || []).forEach(function (k) { GL[k.toLowerCase()] = g; }); }); }
+  function glossMark(root) {      /* the same words gl() marks while a card is built */
+    root.querySelectorAll('.lbody strong:not(.gterm), .dres p strong:not(.gterm)').forEach(function (s) {
+      var g = GL[s.textContent.trim().toLowerCase()]; if (!g || s.firstElementChild) return;
+      s.className = 'gterm'; s.tabIndex = 0;
+      s.setAttribute('role', 'button'); s.setAttribute('aria-expanded', 'false'); s.setAttribute('data-g', g.key);
+    });
+  }
   var CLOUD_NAME = { aws: 'AWS', azure: 'Azure', gcp: 'Google Cloud' };
   function gl(html) {
     return html.replace(/<strong>([^<]{2,60})<\/strong>/g, function (m, t) {
@@ -1900,7 +1945,7 @@ function kvLearnMain() {
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
       ivProfileSection() + buddySettings() +
       '<p class="memerow">😂 ' + tr('Memes in my feed') + ' <button type="button" class="btn ghost" data-memetoggle aria-pressed="' + !st.memesOff + '">' + tr(st.memesOff ? 'Off' : 'On') + '</button></p>' +
-      langSwitch() + '<p class="nhelp">' + tr('Your profile is saved only on this phone. A public profile with login is planned for later.') + '</p>' +
+      langSwitch(LANG) + '<p class="nhelp">' + tr('Your profile is saved only on this phone. A public profile with login is planned for later.') + '</p>' +
       '<p class="nhelp">💬 ' + tr('Found a mistake or have an idea?') + ' <a href="/contact/">' + tr('Tell us') + '</a></p>' +
       '<div class="pfdata" id="pf-data"><h2 class="pfh">🔒 ' + tr('My data') + '</h2><p class="nhelp">' + tr('Your progress, name and notes are saved only on this phone. Nobody else can see them.') + '</p>' +
         '<div class="introbtns"><button type="button" class="btn ghost" data-backup>' + tr('Download a backup') + '</button>' +
@@ -2898,12 +2943,22 @@ function kvLearnMain() {
   /* an ?interview=py link (shared by a friend, or on /learn/python/) must open the questions for a brand-new visitor too */
   var ivm = /[?&]interview=([a-z0-9]+)/.exec(location.search);
   if (ivm && !st.tracks.length && IV_SKILLS.indexOf(ivm[1]) >= 0) { st.tracks.push(ivm[1]); save(); }
+  /* the ready-made picker (prepick.js) is replaced by the real one: a keyboard user stays on the same button */
+  var on = document.activeElement, was = on && on.closest && on.closest('.prepick') ? on.dataset : null;
   if (!st.tracks.length || /[?&]pick=1/.test(location.search)) renderPicker();
   else if (/[?&]profile=1/.test(location.search)) renderProfile();
   else if (/[?&]challenge=/.test(location.search)) renderChallenge();
   else if (/[?&]interview=/.test(location.search)) renderInterview();
   else renderFeed();
+  if (was) { on = feed.querySelector(was.track ? '[data-track="' + was.track + '"]' : was.lang ? '[data-lang="' + was.lang + '"]' : '#' + was.id); if (on) on.focus({ preventScroll: true }); }
+  (window.kvTaps || []).splice(0).forEach(function (s) { var b = feed.querySelector(s); if (b) b.click(); });      /* taps on the ready-made picker while this file was still loading */
   K.ready = true;          /* the feed started: the error help only offers "Fix Learn" after this if errors repeat */
+
+  /* the first card is drawn: now the memes, games and word meanings, and Google Analytics last (kvGA in the page head) */
+  var restOn = false;
+  function rest() { if (restOn) return; restOn = true; loadLater(); ahead(feed.querySelector('.dcard[data-j]')); setTimeout(function () { if (window.kvGA) window.kvGA(); }, 1500); }
+  requestAnimationFrame(function () { setTimeout(rest, 50); });
+  setTimeout(rest, 3000);      /* a page opened in the background draws nothing until it is shown */
 }
 /* load Telugu text first when the learner picked Telugu (Phase 8) */
 (function () {

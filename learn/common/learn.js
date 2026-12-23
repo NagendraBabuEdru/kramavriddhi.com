@@ -175,6 +175,11 @@
     track('js_error', { m: String(r.message || '').slice(0, 80), l: 0, f: 'promise' });
     if (/^(TypeError|ReferenceError|RangeError|SyntaxError)$/.test(r.name)) showErr();    /* not a cancelled share or a blocked download */
   });
+  /* this page has loaded the brand fonts: for the next minutes the feed may use them without a download (compose.py, DAILY_HEAD) */
+  window.addEventListener('load', function () {
+    if (document.getElementById('feed') || !document.fonts || !document.fonts.ready) return;
+    document.fonts.ready.then(function () { try { if (document.fonts.check('700 16px "Bricolage Grotesque"')) localStorage.setItem('kv-fonts', Date.now()); } catch (e) {} });
+  });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () { if (usedBefore()) navigator.serviceWorker.register('/learn/sw.js', { scope: '/learn/' }).catch(function () {}); });
   }

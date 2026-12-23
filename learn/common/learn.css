@@ -74,7 +74,7 @@ a.card[target="_blank"] h3::after { content: " ↗"; content: " ↗" / ""; }
 .lv[aria-current="step"] .stars .on svg { fill: var(--color-band); stroke: var(--color-band); }
 .lv:disabled { border-style: dashed; border-color: var(--color-rule-2); color: var(--color-muted); cursor: not-allowed; }
 .lv .stars svg { width: 12px; height: 12px; }
-.lv:focus-visible, .gbtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.lv:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .brief { border-top: var(--rule-heavy) solid var(--color-ink); padding-top: var(--space-md); margin-bottom: var(--space-lg); display: grid; gap: var(--space-xs); }
 .brief .kicker { color: var(--color-accent); }
@@ -309,14 +309,6 @@ html.snap-feed { scroll-snap-type: y proximity; }
 .dstats div { border-top: var(--rule-heavy) solid var(--color-ink); padding-top: var(--space-xs); }
 .dstats strong { display: block; font: 800 2.25rem/1 var(--font-display); color: var(--color-ink); }
 .dstats span { font: 500 var(--text-sm) var(--font-display); color: var(--color-muted); }
-.dcard .note { font-size: 1rem; background: var(--color-warn-paper); padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-md); }
-.dhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm); }
-.chip { font: 700 var(--text-sm)/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 10px; background: var(--color-ink); color: var(--color-paper); }
-.chip.t-python { background: oklch(45% 0.12 250); color: #fff; }
-.chip.t-azure { background: oklch(50% 0.14 240); color: #fff; }
-.chip.t-data, .chip.t-sql { background: oklch(48% 0.10 160); color: #fff; }
-.chip.t-ansible, .chip.t-devops, .chip.t-docker { background: oklch(46% 0.15 27); color: #fff; }
-.chip.t-git, .chip.t-linux { background: var(--color-accent); color: var(--color-accent-ink); }
 .dcount { font: 700 1rem var(--font-display); color: var(--color-muted); }
 .dtype { font: 600 var(--text-sm) var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-muted); margin-bottom: var(--space-sm); }
 .dq { font-size: var(--text-xl); max-width: none; margin-bottom: var(--space-md); line-height: 1.25; }
@@ -353,20 +345,11 @@ html.snap-feed { scroll-snap-type: y proximity; }
 .right-order { margin: var(--space-xs) 0 0; padding-left: var(--space-lg); font-family: var(--font-display); font-weight: 600; }
 .dres .btn { margin-top: var(--space-md); }
 .dcard.end h2 { font-size: var(--text-2xl); max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); margin: var(--space-xs) 0 var(--space-sm); }
-.streak-big { font: 800 1.5rem var(--font-display); color: var(--color-ink); }
 .dcard.end h3 { font-size: 1.125rem; margin: var(--space-lg) 0 var(--space-sm); }
 .dcard.end .share { margin-top: var(--space-md); }
-.more, .days { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-.more a, .daychip { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: var(--rule-hair) solid var(--color-ink); color: var(--color-ink); text-decoration: none; font: 600 1rem var(--font-display); }
-@media (hover: hover) { .more a:hover, .daychip:hover { background: var(--color-paper-2); } }
-.daychip[aria-current="page"] { background: var(--color-ink); color: var(--color-paper); }
-.pill { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: var(--z-raised); display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--color-ink); color: var(--color-paper); font: 700 0.9375rem/1 var(--font-display); box-shadow: var(--shadow-float); transform: translate(-50%, 160%); transition: transform var(--dur-short) var(--ease-out); }
-.pill.show { transform: translate(-50%, 0); }
-.pdots { display: inline-flex; gap: 4px; }
-.pdots i { width: 10px; height: 10px; border: 1.5px solid currentColor; }
-.pdots i.ok { background: var(--code-ok); border-color: var(--code-ok); }
-.pdots i.no { background: var(--code-err); border-color: var(--code-err); }
-@media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
+.more { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.more a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: var(--rule-hair) solid var(--color-ink); color: var(--color-ink); text-decoration: none; font: 600 1rem var(--font-display); }
+@media (hover: hover) { .more a:hover { background: var(--color-paper-2); } }
 @media (max-width: 40rem) { .bugline { font-size: 13px; } .dq { font-size: 1.25rem; } }
 
 /* Daily mini games */
@@ -397,7 +380,6 @@ html.snap-feed { scroll-snap-type: y proximity; }
 .iline .d { color: var(--code-dim); }
 .iline.wrong { animation: shake 420ms var(--ease-out); }
 .solved-late .verdict { color: var(--color-ink) !important; }
-.pill span { white-space: nowrap; }
 
 /* ---------- Daily, Instagram-style (v6) */
 /* topic brand colours: --tc main, --tc2 ring partner, --tc-ink text on --tc */
@@ -492,18 +474,14 @@ html.snap-feed { scroll-padding-top: 64px; }
 .profile .dstats strong { font-size: 1.5rem; }
 .dcard.intro .profile h1 { font: 800 1.25rem var(--font-display); letter-spacing: 0; margin-top: var(--space-md); max-width: none; }
 .pbio { margin-top: 4px; font-size: 1rem; color: var(--color-ink-2); }
-.highlights { list-style: none; display: flex; gap: 14px; overflow-x: auto; margin: var(--space-md) 0; padding: 6px 4px; }
-.highlights li { display: grid; justify-items: center; gap: 6px; font: 600 var(--text-xs) var(--font-display); color: var(--color-ink-2); }
-.highlights .pav { width: 52px; height: 52px; font-size: 14px; }
 .profile .btn.go { width: 100%; justify-content: center; border-radius: 12px; box-shadow: none; }
-.profile .note { border-radius: 12px; }
 
 /* end card + saved list */
 .daily .dcard.end .dinner { background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: 18px; padding: 16px; }
 .savedlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .savedlist a { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; color: var(--color-ink); text-decoration: none; font-size: 0.9375rem; background: var(--color-paper-2); }
 .savedlist .pav { width: 36px; height: 36px; font-size: 11px; }
-.daily .more a, .daily .daychip { border-radius: 999px; }
+.daily .more a { border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .pact.like[aria-pressed="true"] svg { animation: none; } }
 .daily .dcard { border-top: 0; }
 
@@ -683,7 +661,7 @@ html.reels-mode .daily .dcard.sharedhead { background: var(--color-paper); borde
 .reviewhead .post { border: 2px dashed var(--color-accent); padding: 16px; }
 .reviewhead .uh-title, .reviewhead .uh-sub, .reviewhead .kicker { margin-inline: 0; }
 .reviewcard .post { box-shadow: 0 0 0 3px var(--color-accent), 0 8px 24px -12px rgb(0 0 0 / 0.18) !important; }
-.post .dtype.review-type { display: inline-block; margin: 0 6px var(--space-xs) 0; padding: 4px 12px; border-radius: 999px; background: var(--go); color: var(--color-accent-ink); letter-spacing: 0.04em; }
+.post .dtype.review-type { display: inline-block; align-self: flex-start; margin: 0 6px var(--space-xs) 0; padding: 4px 12px; border-radius: 999px; background: var(--go); color: var(--color-accent-ink); letter-spacing: 0.04em; }
 .revline { margin-top: 6px; font: 600 1rem var(--font-display); color: var(--color-ink); }
 .revline:empty { display: none; }
 .revnote { font: 700 1rem var(--font-display); color: var(--cink, var(--color-ink)); margin-top: var(--space-sm); }
@@ -745,7 +723,7 @@ html.reels-mode .daily .dcard.sharedhead { background: var(--color-paper); borde
 .enonly { font-style: italic; opacity: .85; }
 .daily .prow > div { min-width: 0; }
 .lang-te .daily h1, .lang-te .daily h2, .lang-te .daily .dq { overflow-wrap: anywhere; }
-.lang-te .daily .picker h1 { font-size: clamp(1.3rem, 6vw, 1.7rem); }
+.lang-te .daily .picker h1 { font-size: clamp(1.05rem, 5.4vw, 1.7rem); }   /* its long word must also fit in the phone's own Telugu font, which can be wider */
 
 /* v17: top bar buttons, Reels mode, My notes, Profile page */
 .igbar .iright { display: inline-flex; align-items: center; gap: 4px; }
@@ -830,8 +808,8 @@ html.reels-mode .daily .post { border-radius: 20px; box-shadow: none; }
 .crline { margin: 6px 0 0; font: 600 1rem var(--font-display); }
 .crline a { color: var(--color-ink); text-underline-offset: 3px; }
 .helpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-.hbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--color-rule-2); background: var(--color-paper); color: var(--color-ink); font: 600 .9rem var(--font-display); cursor: pointer; }
-.hbtn .hcost { font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--color-paper-2); }
+.hbtn { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 6px 9px; border-radius: 999px; border: 1px dashed var(--color-rule-2); background: var(--color-paper); color: var(--color-ink); font: 600 .9rem var(--font-display); cursor: pointer; }
+.hbtn .hcost { font-weight: 800; padding: 2px 6px; border-radius: 999px; background: var(--color-paper-2); }
 .hbtn[data-armed] { border-style: solid; border-color: var(--color-accent); background: color-mix(in oklab, var(--color-accent) 14%, var(--color-paper)); }
 .hbtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .hmsg { flex-basis: 100%; margin: 0; font-size: .9rem; color: var(--color-muted); }
@@ -988,6 +966,8 @@ html.reels-mode .memecard .meme { min-height: 46svh; }
 .pact { flex: none; }
 /* ux6 short answers side by side; tighter cards in Reels mode */
 .dcard .choices.short { grid-template-columns: 1fr 1fr; }
+.dcard .choices.short .choice { gap: 8px; padding-right: 8px; }      /* room for the tick or cross next to a short answer like x + 2 */
+.dcard .choices.short .choice .key { width: 30px; height: 30px; }
 html.reels-mode .post .choice { min-height: 48px; padding: 4px 12px 4px 6px; }
 html.reels-mode .post .choice .key { width: 30px; height: 30px; }
 html.reels-mode .dcard[data-j] .phead { padding-block: 8px; margin-bottom: 8px; }
@@ -1499,3 +1479,22 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 html.reels-mode .inreels { display: inline; }
 .choice:disabled:not(.right):not(.wrong) .key, .dcard[data-j] .post .choice:disabled:not(.right):not(.wrong) .key { background: #5C5C5C; color: #fff; }
 .dcard[data-j] .post .choice:disabled:not(.right):not(.wrong) { color: var(--cmuted); }
+
+/* ===== Batch 4 (audit 7 Dec 2026): speed ===== */
+/* a card far from the screen is not laid out or painted until the learner comes near it: on a slow phone the feed is ready seconds earlier.
+   The browser remembers the real height of a card it has shown; until then it counts with about one card (slideTo() in app.js allows for that).
+   Only where the browser itself keeps the page still when a card above gets its real height (overflow-anchor), so an iPhone lays out all cards as before,
+   and where it knows the "auto" height (an older browser would count a skipped card as empty).
+   Such a card cuts off everything outside its box: the clip margin keeps the soft shadow, and 5 px of inner space the ring of a review card where the
+   clip margin is not known */
+@supports (overflow-anchor: auto) and (contain-intrinsic-size: auto 600px) {
+  .feed > .dcard[data-j], .feed > .memecard { content-visibility: auto; contain-intrinsic-size: auto 600px; overflow-clip-margin: 24px; padding-inline: 5px; margin-inline: -5px; }
+  html.reels-mode .feed > .dcard[data-j], html.reels-mode .feed > .memecard { contain-intrinsic-size: auto calc(100svh - 74px); }
+}
+.igbar:empty { display: none; }      /* no empty bar while the page loads: the content would move up when the app starts */
+/* the ready-made picker (learn/_src/prepick.js): shown at once to a visitor without skills, in their language; everyone else sees the placeholder */
+.prepick { display: none; }
+.pick-en .prepick:not([lang]), .pick-te .prepick[lang="te"] { display: block; }
+.pick-en .feed .skel, .pick-te .feed .skel { display: none; }
+.prepick .wait { cursor: progress; border-style: dashed; }
+@media (prefers-reduced-motion: no-preference) { .prepick .wait .qs-go { animation: skel .6s ease-in-out infinite alternate; } }

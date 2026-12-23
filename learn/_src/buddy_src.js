@@ -50,10 +50,11 @@
   function bird() { return el && el.querySelector('.buddy'); }
   function setState(s) {
     var b = bird(); if (!b) return;
+    var again = b.classList.contains('is-' + s);
     b.classList.remove('is-talk', 'is-happy', 'is-celebrate', 'is-think', 'is-sleep', 'is-peek');
     oneShot = null;
     if (!s || calm() && s !== 'sleep' && s !== 'think' && s !== 'talk') return;
-    void b.offsetWidth;          /* restart one-shot animations */
+    if (again) void b.offsetWidth;          /* restart the same one-shot animation. Only then: this line makes the phone lay out the whole page at once */
     b.classList.add('is-' + s);
     if (s === 'happy' || s === 'celebrate' || s === 'peek') { oneShot = s; setTimeout(function () { if (oneShot === s) setState(''); }, s === 'celebrate' ? 1800 : 1300); }
     if (s === 'think') setTimeout(function () { var bb = bird(); if (bb && bb.classList.contains('is-think')) bb.classList.remove('is-think'); }, 3500);

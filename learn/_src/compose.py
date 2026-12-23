@@ -1,9 +1,9 @@
 """Builds the learn/ pages: wraps each body_*.html in the site shell (top.html + bottom.html).
    Run python learn/_src/stamp.py (it runs this file too). Every ?v= in a written page is set by stamp.py from the file's
    contents, so write ?v=auto in top.html and body_*.html and never type a version number by hand."""
-import pathlib, sys, html
+import pathlib, re, subprocess, sys, html
 sys.dont_write_bytecode = True   # no __pycache__ folder inside learn/
-from stamp import stamp, ver
+from stamp import stamp
 
 S = pathlib.Path(__file__).parent
 REPO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else S.parent.parent  # default: the repo root
@@ -13,6 +13,53 @@ bottom = (S / "bottom.html").read_text(encoding="utf-8")
 OLD_T = "Free Azure Data Engineering Course (Basic to Advanced) | Kramavriddhi"
 OLD_D = "Free Azure Data Engineering course plan on YouTube: Data Factory, Databricks, Microsoft Fabric, Delta Lake, streaming, governance and CI/CD, from basic to advanced with projects."
 OLD_U = "https://kramavriddhi.com/courses/azure-data-engineering/"
+
+# The feed on a first visit downloads only what the first card needs (audit Batch 4, 23 Dec 2026). These lines of top.html are left out ...
+DAILY_NOT_FIRST = (
+    '  <script async src="https://www.googletagmanager.com/gtag/js?id=G-S6RF0STQM2"></script>\n',
+    '  <link rel="preload" href="/learn/fonts/bricolage-normal-500-800-latin.woff2" as="font" type="font/woff2" crossorigin>\n',
+    '  <link rel="stylesheet" href="/learn/common/fonts.css?v=auto">\n',
+)
+# ... and this script in <head> decides what comes when:
+#   skill picker     at once, for a visitor who has no skills yet: the page carries it ready-made (prepick.js), pick-en / pick-te show it
+#   te.js            at once, for a Telugu learner (the same version app.js loads)
+#   brand fonts      only when they are already on this phone: sw.js saved them (kv-sw), or another Learn page loaded them in the
+#                    last 10 minutes (kv-fonts, set by learn.js). Then they must be ready before the first drawing (d.write keeps the
+#                    page waiting for them; added later, every text would be laid out twice). Otherwise this visit uses the phone's own fonts
+#   Analytics        after the first card: app.js calls kvGA(). If the app does not start, 6 seconds after the page has loaded.
+#                    Events sent before that wait in dataLayer, so none is lost
+DAILY_HEAD = """(function(){
+    var d=document,q=location.search,r='',have=false,te,H=d.documentElement;
+    function add(o){var l=d.createElement('link'),k;for(k in o)l[k]=o[k];d.head.appendChild(l)}
+    try{r=localStorage.getItem('kv-learn-feed')||'';
+      have=localStorage.getItem('kv-sw')==='1'||Date.now()-localStorage.getItem('kv-fonts')<6e5}catch(e){}
+    te=/[?&]lang=te/.test(q)||(/"lang":"te"/.test(r)&&!/[?&]lang=en/.test(q));
+    if(te)add({rel:'preload',as:'script',href:'/learn/daily/te.js?v=auto'});
+    if(!/"tracks":\\["/.test(r)&&!/card=/.test(location.hash)&&!/[?&](skill|interview|profile|challenge)=/.test(q)){
+      H.className+=te?' pick-te lang-te':' pick-en';if(te)H.lang='te'}
+    if(have)d.write('<link rel="preload" href="/learn/fonts/bricolage-normal-500-800-latin.woff2" as="font" type="font/woff2" crossorigin>'+
+      '<link rel="stylesheet" href="/learn/common/fonts.css?v=auto">'+(te?'<link rel="stylesheet" href="/learn/common/fonts-te.css?v=auto">':''));
+    window.kvGA=function(){if(kvGA.on)return;kvGA.on=1;var s=d.createElement('script');s.async=true;
+      s.src='https://www.googletagmanager.com/gtag/js?id=G-S6RF0STQM2';d.head.appendChild(s)};
+    addEventListener('load',function(){setTimeout(kvGA,6000)})
+  })();"""
+
+# right after the feed: the ready-made picker answers a tap at once, and app.js repeats the taps on the real one (kvTaps).
+# When the page has loaded but the app has not started, a file did not arrive: say so instead of a page that does nothing
+DAILY_TAPS = """(function(){
+    var q=window.kvTaps=[],f=document.getElementById('feed');
+    f.addEventListener('click',function(e){
+      var b=e.target.closest('.prepick button'),d=b&&b.dataset,t;if(!b)return;
+      if(d.lang){location.href='/learn/daily/?lang='+d.lang;return}
+      if(d.track)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+      else{b.style.minHeight=b.offsetHeight+'px';b.classList.add('wait');t=b.querySelector('.qs-txt span');
+        if(t)t.textContent=b.closest('.prepick').lang==='te'?'మొదలవుతోంది…':'Starting…'}
+      q.push(d.track?'[data-track="'+d.track+'"]':'#'+d.id)});
+    addEventListener('load',function(){
+      if(window.KVLearn&&KVLearn.ready||f.querySelector('.loadfail'))return;
+      f.innerHTML='<section class="dcard loadfail"><div class="dinner post"><h2 class="uh-title">Lessons could not load</h2><p>Check your internet, then tap Reload. Your saved progress is safe.</p><div class="introbtns"><button type="button" class="btn go">Reload</button></div></div></section>';
+      f.querySelector('button').onclick=function(){location.reload()}})
+  })();"""
 
 PAGES = [
     ("learn/index.html", "body_hub.html", "Learn by Playing: Free Puzzle Games for Tech Skills | Kramavriddhi",
@@ -46,13 +93,18 @@ for out, body, title, desc in [p for p in PAGES if (S / p[1]).exists()]:
     # Telugu font: loaded only in Telugu mode by the daily head script (launch plan 2 Dec 2026)
     t = t.replace("</head>", extra, 1)
     t = t.replace('content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, interactive-widget=resizes-content"', 1)
-    if body == "body_daily.html":   # UX r2-4: preload te.js early for Telugu learners; same version as app.js loads (stamp.py)
-        pre = ('  <script>try{var q=location.search,r=localStorage.getItem("kv-learn-feed")||"";'
-               'if(/[?&]lang=te/.test(q)||(/"lang":"te"/.test(r)&&!/[?&]lang=en/.test(q))){var l=document.createElement("link");'
-               'l.rel="preload";l.as="script";l.href="/learn/daily/"+"te.js?v=' + ver("learn/daily/te.js") + '";document.head.appendChild(l);'
-               'var f=document.createElement("link");f.rel="stylesheet";f.href="/learn/common/fonts-te.css?v=auto";document.head.appendChild(f)}}catch(e){}</script>\n</head>')
-        t = t.replace("</head>", pre, 1)
-    page = stamp(t + (S / body).read_text(encoding="utf-8") + bottom)
+    if body == "body_daily.html":
+        for line in DAILY_NOT_FIRST:
+            assert t.count(line) == 1, line
+            t = t.replace(line, "", 1)
+        t = t.replace("</head>", "  <script>" + re.sub(r"\n\s*", "", DAILY_HEAD) + "</script>\n</head>", 1)
+    main = (S / body).read_text(encoding="utf-8")
+    if body == "body_daily.html":
+        picker = subprocess.run(["node", str(S / "prepick.js")], capture_output=True, text=True, encoding="utf-8", check=True).stdout
+        for mark, new in (("<!-- PREPICK -->", picker), ("<!-- DAILY_TAPS -->", "<script>" + re.sub(r"\n\s*", "", DAILY_TAPS) + "</script>")):
+            assert main.count(mark) == 1, mark
+            main = main.replace(mark, new)
+    page = stamp(t + main + bottom)
     p = REPO / out
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(page, encoding="utf-8", newline="\n")

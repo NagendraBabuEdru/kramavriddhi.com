@@ -3,15 +3,23 @@
       <p class="crumbs"><a href="/">Home</a> › <a href="/learn/">Learn by Playing</a> › Daily</p>
       <div class="igbar" id="pill"></div>
       <div class="feed" id="feed" aria-live="off">
+        <!-- PREPICK -->
         <div class="skel" aria-hidden="true"><i></i><i></i></div>
         <noscript><p>Kramavriddhi Learn needs JavaScript to show your lessons.</p></noscript>
       </div>
+      <!-- DAILY_TAPS -->
       <p class="vh" id="srsay" role="status" aria-live="polite"></p>
     </main>
     <script defer src="/learn/common/learn.js?v=auto"></script>
     <script defer src="/learn/daily/tracks.js?v=auto"></script>
-    <script defer src="/learn/daily/memes.js?v=auto"></script>
-    <script defer src="/learn/daily/glossary.js?v=auto"></script>
-    <script defer src="/learn/daily/arcade.js?v=auto"></script>
     <script defer src="/learn/daily/buddy.js?v=auto"></script>
     <script defer src="/learn/daily/app.js?v=auto"></script>
+    <template id="later">
+      <!-- not needed for the first card: app.js runs these scripts after it, and sw.js saves everything in this list for offline use -->
+      <script src="/learn/daily/memes.js?v=auto"></script>
+      <script src="/learn/daily/glossary.js?v=auto"></script>
+      <script src="/learn/daily/arcade.js?v=auto"></script>
+      <link rel="stylesheet" href="/learn/common/fonts.css?v=auto">
+      <link rel="preload" as="font" href="/learn/fonts/bricolage-normal-500-800-latin.woff2">
+      <link rel="preload" as="font" href="/learn/fonts/sourceserif4-normal-latin.woff2">
+    </template>
