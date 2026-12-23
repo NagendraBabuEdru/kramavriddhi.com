@@ -9,7 +9,7 @@
    4. text: ` and ** come in pairs, no invisible or look-alike characters (they break a copied command)
    5. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses; no backticks in the big meme text;
       the code a learner sees is exactly the code in the card (the colouring must not change it)
-   6. pages: every /link points to a real file, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages;
+   6. pages: every /link points to a real file, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages, the data for Google is valid;
       the number of skills on the hub is right; the feed page carries the current ready-made picker (prepick.js); every :hover in learn.css is inside @media (hover: hover) (on a phone it looks like a chosen answer) */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), cp = require('child_process');
@@ -188,6 +188,8 @@ for (const pg of pages) {
   const html = read(pg);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)[^"]*"/g)) if (!m[1].startsWith('//') && !exists(m[1])) bad(pg, 'links to a missing file ' + m[1]);
   stamps(pg, html, REF);
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) try { JSON.parse(m[1]); } catch (e) { bad(pg, 'the data for Google is not valid JSON: ' + e.message); }
+  if (/^learn\/skills\/[^/]+\//.test(pg) && ((html.match(/<li data-ok>/g) || []).length !== 1 || (/<ul class="skopts">(.*?)<\/ul>/.exec(html) || ['', ''])[1].split('<li').length !== 5)) bad(pg, '"Try one question" needs 4 options and one right answer');
 }
 const tePre = /[^\w-]te\.js\?v=([0-9A-Za-z]+)/.exec(read('learn/daily/index.html'));   // not "site.js"
 if (!tePre || tePre[1] !== ver('/learn/daily/te.js')) bad('learn/daily/index.html', 'the te.js preload version is out of date; run python learn/_src/stamp.py');

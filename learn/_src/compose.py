@@ -1,9 +1,10 @@
 """Builds the learn/ pages: wraps each body_*.html in the site shell (top.html + bottom.html).
    Run python learn/_src/stamp.py (it runs this file too). Every ?v= in a written page is set by stamp.py from the file's
    contents, so write ?v=auto in top.html and body_*.html and never type a version number by hand."""
-import pathlib, re, subprocess, sys, html
+import json, pathlib, re, subprocess, sys, html
 sys.dont_write_bytecode = True   # no __pycache__ folder inside learn/
 from stamp import stamp
+from skills_info import SITE, SLUG, crumbs, load
 
 S = pathlib.Path(__file__).parent
 REPO = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else S.parent.parent  # default: the repo root
@@ -61,6 +62,29 @@ DAILY_TAPS = """(function(){
       f.querySelector('button').onclick=function(){location.reload()}})
   })();"""
 
+def ld(*items):
+    """structured data for Google: only what the reader can also see on the page"""
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": list(items)}, ensure_ascii=False).replace("</", "<\\/") + '</script>'
+
+
+# below the feed: what Google and a new visitor can read without the app (audit item 27). Real HTML; learn.css hides it in Reels mode
+def about():
+    one = ('<div{lang}><h2>{h}</h2><p>{p}</p><h3>{sub}</h3><ul>' + "".join(f'<li><a href="/learn/skills/{SLUG[t["id"]]}/">{html.escape(t["name"])}</a></li>'
+           for t in load("tracks")["KV_TRACKS"]["tracks"]) + '</ul></div>')
+    return ('<section class="dabout">' +
+            one.format(lang=' class="ab-en"', h="About Kramavriddhi Learn", sub="What each skill teaches",
+                       p="Learn tech skills on your phone in short cards: read, answer, see why. It is free, needs no login, works offline and goes from Basic to Advanced.") +
+            one.format(lang=' class="ab-te" lang="te"', h="Kramavriddhi Learn గురించి", sub="ప్రతి skill లో ఏం నేర్చుకుంటారు (English pages)",
+                       p="Tech skills ని మీ phone లో చిన్న cards తో నేర్చుకోండి: చదవండి, జవాబు చెప్పండి, ఎందుకో చూడండి. ఇది free, login అవసరం లేదు, offline లో కూడా పని చేస్తుంది. Basic నుంచి Advanced వరకు ఉంటుంది.") +
+            '</section>\n      ' + ld(crumbs(("Home", "/"), ("Learn by Playing", "/learn/"), ("Daily", "/learn/daily/"))))
+
+
+HUB_LD = ld(crumbs(("Home", "/"), ("Learn by Playing", "/learn/")),
+            {"@type": "WebApplication", "name": "Kramavriddhi Learn", "url": SITE + "/learn/daily/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any",
+             "browserRequirements": "Requires JavaScript", "inLanguage": ["en", "te"], "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+             "description": "Learn tech skills on your phone in short cards, like reels, with quizzes, puzzles and games.",
+             "publisher": {"@type": "Organization", "name": "Kramavriddhi", "url": SITE + "/"}})
+
 PAGES = [
     ("learn/index.html", "body_hub.html", "Learn by Playing: Free Puzzle Games for Tech Skills | Kramavriddhi",
      "Learn Python, SQL, Azure, AWS and 11 more tech skills on your phone in short cards, with quizzes, puzzles and games. From Basic to Advanced, free, no sign-up."),
@@ -101,9 +125,11 @@ for out, body, title, desc in [p for p in PAGES if (S / p[1]).exists()]:
     main = (S / body).read_text(encoding="utf-8")
     if body == "body_daily.html":
         picker = subprocess.run(["node", str(S / "prepick.js")], capture_output=True, text=True, encoding="utf-8", check=True).stdout
-        for mark, new in (("<!-- PREPICK -->", picker), ("<!-- DAILY_TAPS -->", "<script>" + re.sub(r"\n\s*", "", DAILY_TAPS) + "</script>")):
+        for mark, new in (("<!-- PREPICK -->", picker), ("<!-- DAILY_TAPS -->", "<script>" + re.sub(r"\n\s*", "", DAILY_TAPS) + "</script>"), ("<!-- DAILY_ABOUT -->", about())):
             assert main.count(mark) == 1, mark
             main = main.replace(mark, new)
+    if body == "body_hub.html":
+        t = t.replace("</head>", "  " + HUB_LD + "\n</head>", 1)
     page = stamp(t + main + bottom)
     p = REPO / out
     p.parent.mkdir(parents=True, exist_ok=True)

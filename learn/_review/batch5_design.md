@@ -1,0 +1,17 @@
+# Batch 5 design (UX expert, 23 Dec 2026)
+
+Decided before building. Audit items in brackets. Build order: 1) public pages, 2) habit, 3) sharing + Listen, 4) official links.
+
+- **Goal (34):** "Cards a day: 1 · 3 · 6" (44 px switch) in the profile under the number boxes and in the intro "More". Default 6. A smaller goal that today's cards already reach counts at once. One goal bonus a day: +1, +3 or +5. Not on the goal card, not in Reels.
+- **Shield (34):** start with 1, +1 for every 7 days in a row, at most 2, used by itself. Shown only in the profile line, in the welcome-back strip when one was used, and on the goal card on the first goal day ever and on the day a shield is earned. No sign in the top bar. Restart line: "New start today. Your best is 9 days." Never "lost". Phone clock going back: do nothing.
+- **Welcome back (22):** open at the first card that is not done, once, at load (reviews first). "Continue unit" instead of "New unit" when something in it is done. One strip on that card after 2+ days away or when a shield was used: "Welcome back! You stopped here." It goes away with the next card. After 3+ days a quiet link: "Short on time? Do 3 cards today." Chiku stays quiet about it. Never together with the shared-card strip.
+- **Goal card (22, 30, 31):** three buttons. Daily reminder (main, until added; after 3 goal days without a tap a plain link), Challenge a friend (replaces Share, carries the result), Keep going (main once a reminder is set). 2nd goal day only: text link "Add Learn to your Home screen", not when installed or dismissed.
+- **Mixed practice (35):** up to 2 cards a day after the 2nd and 4th new card, answered right 7, 21, 45 days ago, label "🔀 Mixed practice · Unit 3", counts for the goal. Not when 4+ reviews are due. Wrong: comes back tomorrow. Finished learners get up to the goal.
+- **Challenge a friend (31):** 5 questions the learner already answered, score known. Friend page in English, no clock, no names, unknown ids skipped, both scores, "Send my score back", "Learn Python free". Fewer than 5 answered: plain share.
+- **Progress picture (30):** bottom of the profile next to Share. "Self-check, not a certificate".
+- **Listen (62):** 🔊 on Learn cards only, right of the label; hidden without a fitting voice; stops on the next card, Reels switch, hidden tab; no code read aloud.
+- **Skill pages (28):** title, Start, quiet interview link, Try one question, How it works (3), 10 interview questions (answer folded), syllabus, Learn next (3), Start. Works without JavaScript.
+- **Feed page for Google (27):** real HTML "About Kramavriddhi Learn" + 15 links between the end card and the footer; hidden in Reels.
+- **Learn more (14):** first link = official page of the unit, label names the page, "Facts checked: Dec 2026" from the unit's data, hidden when older than 6 months.
+
+Watch: 360 px, Telugu, dark mode, Reels; the page must not move after it opened; goal bonus once a day; voices arrive late on Android; the picture falls back to Download.

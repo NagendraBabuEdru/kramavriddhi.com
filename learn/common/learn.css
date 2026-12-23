@@ -1012,7 +1012,7 @@ html:not(.reels-mode) .daily .dcard { align-items: flex-start; min-height: 70svh
 .phead .ubar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in oklab, currentColor 12%, transparent); }
 .phead .ubar i { display: block; height: 100%; background: var(--cstripe, var(--tc, var(--color-accent))); }
 /* ux13 placeholder while the lessons load */
-.feed .skel { display: grid; gap: 16px; padding: 16px 0; }
+.feed .skel { display: grid; gap: 16px; padding: 16px 0; align-content: start; min-height: 100vh; }   /* a full screen: what stands below the feed must not flash up */
 .feed .skel i { display: block; height: 180px; border-radius: 16px; background: var(--color-paper-2); }
 .feed .skel i + i { height: 320px; }
 @media (prefers-reduced-motion: no-preference) { .feed .skel i { animation: skel 1.2s ease-in-out infinite alternate; } }
@@ -1346,7 +1346,7 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 /* ===== Public skill pages /learn/skills/ (30 Nov 2026) ===== */
 .skillpage h1 { margin: var(--space-sm, 8px) 0; font: 800 clamp(1.6rem, 6vw, 2.2rem)/1.15 var(--font-display); }
 .skillpage .lede { font-size: 1.1rem; line-height: 1.5; }
-.skillpage .skstats { color: var(--color-muted); }
+.skillpage .skstats { margin-top: 8px; color: var(--color-muted); }
 .skillpage .skgo { min-height: 52px; padding-inline: 22px; justify-content: center; border-radius: 12px; font-size: 1.05rem; }
 .skillpage h2 { margin-top: var(--space-lg, 24px); font: 800 1.3rem var(--font-display); }
 .skillpage .skhow { line-height: 1.7; padding-left: 1.2em; }
@@ -1354,12 +1354,44 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .skcard h3 { margin: 4px 0; font: 700 1.1rem var(--font-display); }
 .skcard .skopts { padding-left: 1.2em; line-height: 1.7; }
 .skcard details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
-.sklist { line-height: 1.7; padding-left: 2em; }
+.sklist { line-height: 1.7; padding-left: 2.4em; }
+.skillpage h2 + h3 { margin-top: 14px; }
+.skillpage .nhelp { margin-top: 14px; }
 .skhub { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .skhub a { display: block; height: 100%; padding: 14px 16px; border: 1px solid var(--color-rule); border-left: 6px solid var(--tc, var(--color-accent)); border-radius: 12px; background: var(--color-paper); color: var(--color-ink); text-decoration: none; }
 .skhub strong { display: block; font: 800 1.1rem var(--font-display); }
 .skhub span { display: block; margin: 4px 0; line-height: 1.45; }
 .skhub em { font-style: normal; color: var(--color-muted); font-size: .9rem; }
+/* audit Batch 5 (23 Dec 2026): try one question, interview questions, learn next */
+.skillpage p:has(> .skgo) { margin: 18px 0 10px; }
+.skmore { display: inline-flex; align-items: center; min-height: 44px; }
+.sktry { margin: 20px 0 24px; }
+.sktry h2 { margin: 6px 0 14px; font: 700 1.2rem/1.4 var(--font-display); }
+.sktry .editor { margin-bottom: 14px; padding-left: 14px; }
+.sktry .choice .opt { font: 400 16px/1.45 var(--font-body, inherit); overflow-wrap: anywhere; }
+.sktry .choice .opt code { padding: 0; background: none; color: inherit; font: 15px/1.45 var(--mono); }
+.sktry .skans { font-weight: 700; }
+.sktry .verdict:focus { outline: none; }
+.sknote { color: var(--color-ink-2); }
+.skiv { margin: 12px 0; border: 1px solid var(--color-rule); border-radius: 14px; background: var(--color-paper); }
+.skiv details { padding: 0 16px; }
+.skiv details + details { border-top: 1px solid var(--color-rule); }
+.skiv summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 0; font-weight: 600; line-height: 1.4; cursor: pointer; list-style: none; }
+.skiv summary::-webkit-details-marker { display: none; }
+.skiv summary::after { content: "+"; flex: none; margin-left: auto; font: 800 1.7rem/1 var(--font-display); color: var(--color-ink-2); }
+.skiv details[open] summary::after { content: "−"; }
+.skiv p { margin: 0 0 12px; line-height: 1.6; }
+.skiv .skmis { padding: 10px 12px; border-radius: 10px; background: var(--color-warn-paper); }
+/* below the feed: about Learn, with the 15 skill pages */
+.dabout { margin-top: 32px; padding: 20px 0 8px; border-top: 1px solid var(--color-rule); }
+.dabout h2 { font: 800 1.25rem var(--font-display); }
+.dabout h3 { margin-top: 14px; font: 700 1rem var(--font-display); }
+.dabout p { margin-top: 6px; max-width: 64ch; line-height: 1.55; }
+.dabout ul { margin-top: 4px; padding: 0; list-style: none; display: grid; grid-template-columns: auto 1fr; column-gap: 20px; }
+@media (min-width: 40rem) { .dabout ul { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+.dabout li a { display: flex; align-items: center; min-height: 44px; font-size: 1rem; }
+.ab-te, .lang-te .ab-en, html.reels-mode .dabout { display: none; }
+.lang-te .ab-te { display: block; }
 
 /* ===== Buddy rename + meme card (UX expert design, 5 Dec 2026) ===== */
 .bshead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
