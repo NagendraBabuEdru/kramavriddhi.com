@@ -3,9 +3,9 @@
     "short_name": "Rex Adventure",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Help Rex the T-Rex rescue his friends and grow bigger.",
+    "background_color": "#0D1912",
+    "theme_color": "#0D1912",
+    "description": "Three dinosaur storybook games: run and roar, find lost things, and solve star riddles.",
     "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [
