@@ -14,6 +14,8 @@ module.exports = {
 ```
 Plain JavaScript object literals; double quotes for strings that contain a single quote. No other code.
 
+A whole new unit in a skill that is live already (audit Batch 6): `'sql.b.05': { title: 'IN, BETWEEN and LIKE', level: 'b', after: 'sql.b.04', link: ['PostgreSQL', 'Pattern matching', 'https://...'], cards: [ /* cards */ ] }`. The id takes the next free number of the skill, `after` is the unit it follows in the path, `link` is its official page (the name says what stands at the top of that page). Use only commands that earlier units have taught, or explain them on the card.
+
 ## Each unit (in this order inside its array)
 1. Exactly **one `learn` card first** (the units are new and empty).
 2. Practice cards so the unit has **6 to 8 non-checkpoint cards in total** (aim for 7), using at least 3 different types.
@@ -34,12 +36,20 @@ Plain JavaScript object literals; double quotes for strings that contain a singl
 
 ## Rules
 - `a` not in `w`; the 3 `w` different, believable beginner mistakes, none "also right". All 4 options look alike: the answer is never the only one in `backticks`, or the only one without them. The screen hides the backticks: `code` inside a sentence gets a light box (none if the box would point at one option), a whole command is plain. If the backticks are part of the code itself (a quoted SQL name), add `raw: 1` to the card.
+- **Code width:** at most 33 signs in a line, 27 in a `bug` card, so nobody has to scroll sideways on a 360 px phone. A table is one comment line per row: `-- students: name, marks` / `-- Asha, 80` / `-- Ravi, NULL`.
+- When a card with several outputs or a `cmd` card has more than one right order, the question must fix the order. In `cmd` cards the app accepts option groups in any order after the first option.
 - `why`: 1–2 short sentences that teach (and name the common mistake).
 - Simple English. Indian context welcome (Asha, Ravi, Lakshmi; Guntur, Pune; ₹).
 - **Facts exactly as in the official docs.** Put `src: "official page URL"` on every card that states a checkable fact (the reviewer opens them). No made-up flags or output. **No prices, quotas, free-tier amounts or limits** (they change). No preview features.
 - Safety: never real secrets; mention stopping unused resources where natural.
 - **SQL that is plain/portable** (SELECT, WHERE, GROUP BY, JOIN…): add `verify: { setup: "CREATE TABLE …; INSERT …;", query: "…", rows: [[…]] }` so we can run it in SQLite. Snowflake/BigQuery-only statements (COPY INTO, CREATE WAREHOUSE, UNDROP, Time Travel AT/BEFORE…) are concept cards with `src`.
 - Every YAML (learn code, indent lines, bug code after `fix`) must be valid YAML.
+
+## Check a draft before the reviewer sees it (tools in `learn/_src/draft/`, 27 Dec 2026)
+1. `node learn/_src/draft/lint.js <drafts.js>`: the format rules above.
+2. `python learn/_src/draft/run.py <drafts.js>`: runs the SQL cards in SQLite and the shell cards in bash; the answer on the card must be the real result, and no wrong option may be. What to write into `verify` stands at the top of that file.
+3. Copy `learn/` and `assets/` to a scratch folder, merge the draft there with `merge_cards.js`, run `stamp.py`, then `node learn/_src/draft/pics.js <that folder> <pictures> 360 light en 1` and `sheet.py`: look at every card once, answered, in light and dark.
+4. Send whole cards (all fields) to the content reviewer. After the last fix run 1 and 2 again, then merge for real, add the lines to `learn/daily/links.js`, and run `link_check.py`, `stamp.py`, `check.js` and `newunits_test.js`.
 
 ## Units (Basic level) and what to teach
 **Data Engineering (`de`, vendor-neutral)**
