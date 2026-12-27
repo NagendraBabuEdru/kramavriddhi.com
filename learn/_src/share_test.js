@@ -1,13 +1,13 @@
-/* Learn share test: Challenge a friend, the Listen button and "My progress card" (audit Batch 5, 27 Dec 2026). Not published.
+/* Learn share test: Challenge a friend, the Listen button, "My progress card" and the Learn more box (audit Batch 5, 27 Dec 2026). Not published.
        node learn/_src/share_test.js [folder] [part ...]      folder: "." or another copy of the site
-                                                              parts: make friend open listen picture layout (all, when none is named)
-   Run it after every change to the goal card, Chiku's menu, a card's head or the profile. In two halves at the same time it takes half a minute:
-       share_test.js . make friend open     and     share_test.js . listen picture layout
+                                                              parts: make friend open listen picture more layout (all, when none is named)
+   Run it after every change to the goal card, Chiku's menu, a card's head, the Learn more box or the profile. In two halves at the same time it takes half a minute:
+       share_test.js . make friend open     and     share_test.js . listen picture more layout
    The phone's voice is a silent stand-in, and links to WhatsApp are noted, never opened. */
 'use strict';
 const { browser, site, report, sleep, REPO } = require('./test_browser.js'), path = require('path');
 const DIR = process.argv[2] && process.argv[2] !== '.' ? path.resolve(process.argv[2]) : REPO, ONLY = process.argv.slice(3), FEED = '/learn/daily/';
-global.window = {}; require(path.join(DIR, 'learn/daily/tracks.js')); require(path.join(DIR, 'learn/daily/te.js'));
+global.window = {}; require(path.join(DIR, 'learn/daily/tracks.js')); require(path.join(DIR, 'learn/daily/te.js')); require(path.join(DIR, 'learn/daily/links.js'));
 const TRACKS = window.KV_TRACKS.tracks, TE = window.KV_TE, PY = TRACKS.find(t => t.id === 'py'), now = new Date(), T0 = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
 const CARDS = {}; TRACKS.forEach(t => t.units.forEach(u => u.cards.forEach(c => { CARDS[c.id] = c; })));
 const quiz = c => /^(choice|output|check)$/.test(c.t), FIVE = PY.units[2].cards.filter(quiz).slice(0, 5), LINK = '#duel=py' + FIVE.map(c => '-' + c.id.slice(3)).join('');
@@ -187,12 +187,53 @@ function learner({ units = 1, part = 0, tracks = ['py'], ok = () => true, streak
       await open({ ...me, lang: 'te' }, '?profile=1'); const te = await make(); check('the Telugu picture', !!te && te.sum !== a.sum && te.alt.startsWith(TE.ui['My learning progress']), te && te.alt.slice(0, 60));
     },
 
+    /* the Learn more box: first the official page of the unit; when its facts were checked, for 6 months */
+    more: async () => {
+      const U = 'az.i.10', [who, page, url] = window.KV_LINKS[U], ago = n => new Date(Date.UTC(now.getFullYear(), now.getMonth() - n, 1)), month = d => d.toISOString().slice(0, 7);
+      const says = (d, lang) => new Intl.DateTimeFormat(lang === 'te' ? 'te-IN' : 'en-IN', { month: lang === 'te' ? 'long' : 'short', timeZone: 'UTC' }).format(d) + ' ' + d.getUTCFullYear();
+      const box = () => js(`return [...document.querySelectorAll('.plearnbox:not([hidden]) li')].map(l => { const a = l.querySelector('a'), n = l.querySelector('.lnote'); return { text: a.innerText.replace(/\\s+/g, ' ').trim(), url: a.href, safe: a.target === '_blank' && a.rel === 'noopener', note: n ? n.innerText.replace(/\\s+/g, ' ') : '', high: a.getBoundingClientRect().height }; })`);
+      const more = async (card, d, state = {}) => {
+        await open(learner({ units: 0, days: {}, tracks: ['az'], ...state }), '#card=' + card); if (!s.missing.size) await b.until('window.KV_LINKS', 8000);
+        await js(`const l = (window.KV_LINKS || {})['${U}']; if (l) { l.length = 3; if (${JSON.stringify(d ? month(d) : '')}) l.push(${JSON.stringify(d ? month(d) : '')}); }`); await tap('#c-0 [data-learn]'); return box();
+      };
+      let l = await more(U + '.1', ago(0));
+      check('the first link is the official page of the unit', l[0].text === 'Official ' + who + ' page: ' + page + ' ↗' && l[0].url === url && l[0].safe, JSON.stringify(l[0]));
+      check('under it: when we checked the card', l[0].note === 'We checked this card: ' + says(ago(0)) && l.slice(1).every(x => !x.note), l[0].note);
+      check('then our course, without the general page', l.length === 2 && /Free Azure Data Engineering course/.test(l[1].text), l.map(x => x.text).join(' | '));
+      check('the links are easy to tap', l.every(x => x.high >= 44), l.map(x => x.high).join());
+      check('opening is counted by subject, without the card', JSON.stringify(await events('daily_learn_more')) === '[{"topic":"Azure"}]', JSON.stringify(await events('daily_learn_more')));
+      await tap('#c-0 [data-learn]'); check('a second tap closes the box', !(await box()).length && await js(`return document.querySelector('#c-0 [data-learn]').getAttribute('aria-expanded')`) === 'false');
+      l = await more(U + '.1', ago(6)); check('6 months later the date is still there', l[0].note === 'We checked this card: ' + says(ago(6)), l[0].note);
+      l = await more(U + '.1', ago(7)); check('after that it goes', l[0].note === '' && l[0].url === url, l[0].note);
+      l = await more(U + '.1', null); check('a unit that was not checked has no date', l[0].note === '' && l[0].url === url, l[0].note);
+      l = await more(U + '.1', ago(0), { lang: 'te' }); check('in Telugu, with the month in Telugu', l[0].text === TE.ui['Official {who} page: {page}'].replace('{who}', who).replace('{page}', page) + ' ↗' && l[0].note === TE.ui['We checked this card: {month}'].replace('{month}', says(ago(0), 'te')) && /[\u0C00-\u0C7F]/.test(says(ago(0), 'te')), l[0].text + ' / ' + l[0].note);
+      const game = TRACKS.flatMap(t => t.units).flatMap(u => u.cards).find(c => c.t === 'pipe' && c.topic === 'Azure'); l = await more(game.id, null); check('a game card: the full game, then the official page and our course', l.length === 3 && /Build the Data Pipeline/.test(l[0].text) && /^Official /.test(l[1].text) && /course/.test(l[2].text), l.map(x => x.text).join(' | '));
+      /* the heading, the links and the date have a contrast of 4.5 to 1 on every subject's colours, in light and dark mode; without transitions, else the first colour is measured every time */
+      const topics = [...new Set(Object.values(CARDS).map(c => c.topic.toLowerCase()))];
+      for (const mode of ['light', 'dark']) {
+        await b.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: mode }] }); await more(U + '.1', ago(0));
+        const low = await js(`document.head.insertAdjacentHTML('beforeend', '<style>*{transition:none!important}</style>');
+          const x = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }), paint = l => { l.forEach(c => { x.fillStyle = c; x.fillRect(0, 0, 1, 1); }); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+          const light = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05; }, card = document.getElementById('c-0'), box = card.querySelector('.plearnbox'), low = [], colours = new Set();
+          for (const t of ${JSON.stringify(topics)}) { card.className = card.className.replace(/\\bt-\\w+/, 't-' + t); const back = ['#fff']; for (let e = box, n = 1; e; e = e.parentElement) back.splice(n, 0, getComputedStyle(e).backgroundColor);
+            for (const q of ['p', 'a', '.lnote']) { const f = getComputedStyle(box.querySelector(q)).color, m = light(paint(back.concat(f))), k = light(paint(back)), r = Math.max(m, k) / Math.min(m, k); if (r < 4.5) low.push(t + ' ' + q + ' ' + r.toFixed(1)); if (q === 'a') colours.add(f); } }
+          return { low, colours: colours.size };`);
+        check('the box is easy to read in the colours of all ' + topics.length + ' subjects, ' + mode + ' mode', !low.low.length && low.colours > 8 && topics.length >= 15, low.low.join(', ') + ' (' + low.colours + ' colours)');
+      }
+      await b.cdp('Emulation.setEmulatedMedia', { features: [] });
+
+      await b.cdp('Network.setBypassServiceWorker', { bypass: true }); s.missing.add('/learn/daily/links.js');
+      l = await more(U + '.1', null); check('without the list of official pages: the general pages, as before', !await js('return !!window.KV_LINKS') && l.length === 2 && l[1].url === 'https://learn.microsoft.com/en-us/training/azure/' && l.every(x => !x.note), l.map(x => x.url).join(' | '));
+      s.missing.delete('/learn/daily/links.js'); await b.cdp('Network.setBypassServiceWorker', { bypass: false });
+    },
+
     /* nothing sticks out of its card, on small phones, in both languages */
     layout: async () => {
-      const out = () => js(`const bad = []; document.querySelectorAll('#feed .dcard').forEach(d => { const p = (d.querySelector('.post, .dinner') || d).getBoundingClientRect(); d.querySelectorAll('.btn, .share-btn, .choice, .txtlink, .uh-title, .pfstats, .chalimg, .saybtn').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > p.right + 1 || r.left < p.left - 1)) bad.push(e.innerText.slice(0, 30) || e.className); if (e.scrollWidth > e.clientWidth + 1 && e.matches('.btn')) bad.push('text too wide: ' + e.innerText.slice(0, 30)); }); }); return [...new Set(bad)].slice(0, 4).join(' | ')`);
+      const out = () => js(`const bad = []; document.querySelectorAll('#feed .dcard').forEach(d => { const p = (d.querySelector('.post, .dinner') || d).getBoundingClientRect(); d.querySelectorAll('.btn, .share-btn, .choice, .txtlink, .uh-title, .pfstats, .chalimg, .saybtn, .plearnbox a, .lnote').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > p.right + 1 || r.left < p.left - 1)) bad.push(e.innerText.slice(0, 30) || e.className); if (e.scrollWidth > e.clientWidth + 1 && e.matches('.btn')) bad.push('text too wide: ' + e.innerText.slice(0, 30)); }); }); return [...new Set(bad)].slice(0, 4).join(' | ')`);
       for (const w of [320, 360]) for (const lang of ['en', 'te']) {
         await b.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: 640, deviceScaleFactor: 2, mobile: true }); const at = w + ' px, ' + lang + ': ', bad = [];
         await open(learner({ units: 1, streak: 2, shSeen: 1, goalDays: 3, lang })); await goalCard(true); bad.push(await out());
+        await b.until('window.KV_LINKS', 8000); await js(`for (const k in KV_LINKS) KV_LINKS[k] = ['OpenShift (OKD)', 'Create applications with the CLI', 'https://docs.okd.io/', '${new Date().toISOString().slice(0, 7)}']; document.querySelectorAll('#feed [data-learn]').forEach(b => b.click())`); await sleep(60); bad.push(await out());      /* the longest link text, on every card */
         await open(learner({ units: 3, streak: 2, lang }), '?profile=1'); bad.push(await out()); await tap('[data-progress]'); await b.until(`document.querySelector('#pgshare img')`, 4000); bad.push(await out());
         await open(lang === 'te' ? learner({ lang }) : null, LINK + '&s=4'); bad.push(await out()); await tap('[data-dugo]'); bad.push(await out()); await play(FIVE, () => true, lang === 'te'); await tap('[data-dunext]'); bad.push(await out());
         check(at + 'the goal card, the profile and the challenge fit', !bad.some(Boolean), bad.filter(Boolean).join(' / '));

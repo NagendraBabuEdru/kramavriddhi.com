@@ -51,3 +51,11 @@ A senior engineer and teacher with real, hands-on expertise in:
 
 ## 5. Second round
 After fixes are applied you get the changed cards again. Approve them or fix again. Only cards with `approve` are published.
+
+## 6. Official pages and "We checked this card" (`learn/daily/links.js`, since 27 Dec 2026)
+The first link in a card's **Learn more** box is the official page of its unit. One line per unit: `"unit": ["Who", "page name", "address", "month"]`. The feed shows "Official Who page: page name" and, when there is a month, "We checked this card: Dec 2026". It hides the date after 6 months; `check.js` reminds us after 5.
+1. **The page fits.** Right product, the main subject of the unit, and a page that a learner of that level can use (an overview or tutorial before a pure reference page). The name says what stands at the top of that page or place. Official sites only (list `OFFICIAL` in `learn/_src/check.js`).
+2. **The page opens.** `python learn/_src/link_check.py` opens all pages in less than a minute and lists the ones that are gone or have moved. A page that opens can still be the wrong one (docs.redhat.com sends unknown book addresses to its start page), so compare its title with the name.
+3. **The month is a promise.** Only for units that change often, and only when **every** fact in **all** cards of the unit that can go out of date was compared with an official page in that month: names, status (preview, retired), defaults, limits, versions, exam and licence rules, commands, "recommended" ways, also inside lists, wrong options, wrong lines and fixes. One fact not compared = no month.
+4. **Your answer** per unit: `checked`, `fix` (old text, new text, source) or `not_checked` (why). A unit with a fix gets its month when the fix is in, English and Telugu.
+Who gives you the job sends whole cards (`t`, `q`, `a`, `w`, `why`, `code`, `items`, `steps`, `extra`, `parts`, `lines`, `bad`, `fix`); in the first round of 27 Dec the lists were missing and a second round was needed.

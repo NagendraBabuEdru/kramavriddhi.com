@@ -445,6 +445,7 @@ html.snap-feed { scroll-padding-top: 64px; }
 .plearnbox { margin: 6px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--color-paper-2); font-size: 1rem; }
 .plearnbox p { font: 600 var(--text-sm) var(--font-display); color: var(--color-muted); }
 .plearnbox ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.plearnbox .lnote { display: block; margin: -6px 0 6px; font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); pointer-events: none; }   /* a tap here belongs to the link above */
 .plearnbox a { display: block; padding: 10px 0; color: var(--color-ink); font-weight: 600; text-decoration-color: var(--tc, var(--color-accent)); text-underline-offset: 3px; }
 .bigheart { position: absolute; left: 50%; top: 40%; width: 96px; height: 96px; margin: -48px 0 0 -48px; pointer-events: none; opacity: 0; }
 .bigheart svg { width: 100%; height: 100%; fill: #fff; stroke: none; filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.35)); }
@@ -503,13 +504,13 @@ html.snap-feed { scroll-padding-top: 64px; }
 /* python.org: deep Python blue band, yellow accents, light grey page */
 .dcard.t-python { --cbg: #F6F8FA; --cink: #1F2933; --cbox: #FFFFFF; --chead: #2B5B84; --chead-ink: #fff; --cstripe: #FFD43B; --cbtn: #FFD43B; --cbtn-ink: #1F2933; --clink: #2B5B84; --crad: 5px; }
 /* git-scm.com: warm beige page, orange-red, serif headings */
-.dcard.t-git { --cbg: #FCFCFA; --cink: #4E443C; --cmuted: #6E6157; --cbox: #F7F6F0; --cline: #D8D2C4; --chead: #D03C1C; --chead-ink: #fff; --cstripe: #E8E5DA; --cbtn: #C93A1E; --cbtn-ink: #fff; --clink: #C93A1E; --crad: 4px; --chfont: Georgia, "Times New Roman", serif; }
+.dcard.t-git { --cbg: #FCFCFA; --cink: #4E443C; --cmuted: #6E6157; --cbox: #F7F6F0; --cline: #D8D2C4; --chead: #D03C1C; --chead-ink: #fff; --cstripe: #E8E5DA; --cbtn: #C93A1E; --cbtn-ink: #fff; --clink: #B5341B; --crad: 4px; --chfont: Georgia, "Times New Roman", serif; }
 /* ubuntu.com (Linux): Ubuntu orange band, aubergine buttons, Ubuntu font */
 .dcard.t-linux { --cfont: Ubuntu, "Segoe UI", system-ui, sans-serif; --chead: #CF4311; --chead-ink: #fff; --cstripe: #772953; --cbtn: #772953; --cbtn-ink: #fff; --clink: #772953; --crad: 2px; --cline: #CDCDCD; }
 /* docs.docker.com: Docker blue, deep navy text, softer corners */
 .dcard.t-docker { --cbg: #F9FAFB; --cink: #0C1D3B; --cbox: #FFFFFF; --chead: #1D63ED; --chead-ink: #fff; --cstripe: #0C1D3B; --cbtn: #1D63ED; --cbtn-ink: #fff; --clink: #1D63ED; --crad: 10px; }
 /* kubernetes.io: Kubernetes blue band, white page */
-.dcard.t-kubernetes { --cink: #303030; --chead: #326CE5; --chead-ink: #fff; --cstripe: #A9C1F5; --cbtn: #326CE5; --cbtn-ink: #fff; --clink: #326CE5; --crad: 4px; }
+.dcard.t-kubernetes { --cink: #303030; --chead: #326CE5; --chead-ink: #fff; --cstripe: #A9C1F5; --cbtn: #326CE5; --cbtn-ink: #fff; --clink: #2A5FD0; --crad: 4px; }
 /* Ansible docs: black band with Ansible red */
 .dcard.t-ansible { --chead: #1A1A1A; --chead-ink: #fff; --cstripe: #EE0000; --cbtn: #CC0000; --cbtn-ink: #fff; --clink: #CC0000; --crad: 4px; }
 
@@ -563,7 +564,7 @@ html.snap-feed { scroll-padding-top: 64px; }
 .dcard[data-j] .pact.plearn[aria-expanded="true"] svg { color: inherit; }
 .dcard[data-j] .pact.like[aria-pressed="true"] { color: #ED4956; }
 .dcard[data-j] .plearnbox { background: color-mix(in oklab, var(--chead) 7%, var(--cbox)); border-radius: var(--crad); border: 1px solid var(--cline); }
-.dcard[data-j] .plearnbox p { color: var(--cmuted); font-family: var(--cfont); }
+.dcard[data-j] .plearnbox p, .dcard[data-j] .plearnbox .lnote { color: var(--cmuted); font-family: var(--cfont); }
 .dcard[data-j] .plearnbox a { color: var(--clink); font-family: var(--cfont); text-decoration-color: currentColor; }
 
 /* ---------- Learn feed v8: skill picker, my skills, unit headers, explainer cards */
@@ -852,14 +853,19 @@ html.reels-mode .memecard .meme { min-height: 46svh; }
 @media (prefers-color-scheme: light) { .dcard.t-snowflake { --cbg: #F7FBFD; --cink: #0B2533; --cbox: #FFFFFF; } }
 .dcard.t-snowflake { --chead: #11567F; --chead-ink: #fff; --cstripe: #29B5E8; --cbtn: #11567F; --cbtn-ink: #fff; --clink: #11567F; --crad: 8px; }
 /* AWS docs: squid-ink band, AWS orange */
-.dcard.t-aws { --cfont: "Amazon Ember", "Helvetica Neue", Arial, system-ui, sans-serif; --chead: #232F3E; --chead-ink: #fff; --cstripe: #FF9900; --cbtn: #FF9900; --cbtn-ink: #232F3E; --clink: #0972D3; --crad: 4px; }
+.dcard.t-aws { --cfont: "Amazon Ember", "Helvetica Neue", Arial, system-ui, sans-serif; --chead: #232F3E; --chead-ink: #fff; --cstripe: #FF9900; --cbtn: #FF9900; --cbtn-ink: #232F3E; --clink: #0864B8; --crad: 4px; }
 /* cloud.google.com: Google blue band, Google colours stripe */
-.dcard.t-gcp { --cfont: "Google Sans", Roboto, Arial, system-ui, sans-serif; --chead: #1A73E8; --chead-ink: #fff; --cstripe: #FBBC04; --cbtn: #1A73E8; --cbtn-ink: #fff; --clink: #1A73E8; --crad: 8px; }
+.dcard.t-gcp { --cfont: "Google Sans", Roboto, Arial, system-ui, sans-serif; --chead: #1A73E8; --chead-ink: #fff; --cstripe: #FBBC04; --cbtn: #1A73E8; --cbtn-ink: #fff; --clink: #1765CC; --crad: 8px; }
 .dcard.t-gcp .phead { border-image: linear-gradient(90deg, #4285F4 0 25%, #EA4335 25% 50%, #FBBC04 50% 75%, #34A853 75%) 1; }
 /* redhat.com: Red Hat red band, black stripe */
 .dcard.t-redhat { --cfont: "Red Hat Text", "Helvetica Neue", Arial, system-ui, sans-serif; --chfont: "Red Hat Display", "Helvetica Neue", Arial, system-ui, sans-serif; --chead: #CC0000; --chead-ink: #fff; --cstripe: #151515; --cbtn: #CC0000; --cbtn-ink: #fff; --clink: #CC0000; --crad: 3px; }
 .dcard[data-j].t-redhat .phead .pav { color: #CC0000; }
-@media (prefers-color-scheme: dark) { .dcard.t-aws { --cbtn: #FF9900; --clink: #5EA9F5; } .dcard.t-redhat { --cstripe: #444; } }
+@media (prefers-color-scheme: dark) {
+  .dcard.t-aws { --cbtn: #FF9900; --clink: #5EA9F5; } .dcard.t-redhat { --cstripe: #444; }
+  /* links in the Learn more box: light versions here too (the rules of these subjects come after the general dark ones); share_test.js measures every subject */
+  .dcard.t-dataeng, .dcard.t-snowflake, .dcard.t-gcp, .dcard.t-redhat { --clink: color-mix(in oklab, var(--chead) 45%, #fff); }
+  .dcard.t-ansible { --clink: color-mix(in oklab, #EE0000 45%, #fff); }
+}
 
 /* v25: glossary chips (S5) */
 .gterm { cursor: pointer; text-decoration: underline dotted; text-decoration-color: var(--tc, var(--color-accent)); text-decoration-thickness: 2px; text-underline-offset: 4px; border-radius: 4px; }

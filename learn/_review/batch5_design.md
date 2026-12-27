@@ -27,4 +27,8 @@ Watch: 360 px, Telugu, dark mode, Reels; the page must not move after it opened;
 - Progress picture: the fewer skills, the larger the text (WhatsApp shows it small). It loads our font under the name "KV Card", because a first visit shows the phone's own fonts and must not change while a picture is made.
 - Events never carry card ids or a score.
 
-**Step 4, item 14, approved by the UX expert (not built yet):** the date comes from the unit's data (the content reviewer updates it). "Facts checked: Dec 2026" in small grey text under the first link, only for the fast-changing units that have an official link; hidden when older than 6 months. The label of the first link names the page: "Official Azure page: Event Hubs". Start at `learnLinks(c)` in app.js.
+**Step 4 is built (27 Dec 2026).** Where: `learnLinks(c)`, `factsChecked(m)` and `learnBox(c)` in `learn/daily/app.js`; the data in `learn/daily/links.js` (one line per unit: who, page name, address, month). Tests: `node learn/_src/share_test.js . more`, `python learn/_src/link_check.py`.
+- Order: official page of the unit, our own course or games; on a game card the full game stands before them (UX expert, 27 Dec: it is the next step after the mini game). The general link of a skill shows only when links.js did not arrive.
+- The box is filled when it opens, because links.js comes after the first card.
+- The line says "We checked this card: Dec 2026", not "Facts checked" (UX expert, 27 Dec: the first words could mean that the official page is from December). It is text beside the link, not part of it. It is there only when a reviewer compared all facts of the unit in that month (`REVIEWER.md`, section 6) and goes away after 6 months.
+- `--clink` is the colour of these links. The rules of some subjects come after the general dark rule, so they need their own dark value; the test measures all 15 subjects in light and dark mode (at least 4.5 to 1).

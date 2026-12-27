@@ -7,9 +7,10 @@
    3. Telugu (te.js): every card has it, same number of options, steps and items, the same `code` as the English;
       no screen text whose English was changed later (learners would see English there)
    4. text: ` and ** come in pairs, no invisible or look-alike characters (they break a copied command)
-   5. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses; no backticks in the big meme text;
+   5. links.js: every unit has an official page, on a site of the makers themselves; the month of its last fact check is real, and a reminder comes when it gets old
+   6. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses; no backticks in the big meme text;
       the code a learner sees is exactly the code in the card (the colouring must not change it)
-   6. pages: every /link points to a real file, the addresses of the skill pages in app.js are the real ones, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages, the data for Google is valid;
+   7. pages: every /link points to a real file, the addresses of the skill pages in app.js are the real ones, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages, the data for Google is valid;
       the number of skills on the hub is right; the feed page carries the current ready-made picker (prepick.js); every :hover in learn.css is inside @media (hover: hover) (on a phone it looks like a chosen answer) */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), cp = require('child_process');
@@ -38,7 +39,7 @@ const app = read('learn/daily/app.js');
 const IV_SKILLS = ((app.match(/IV_SKILLS = \[([^\]]*)\]/) || [])[1] || '').match(/[a-z0-9]+/g) || [];
 const box = { window: {} };
 vm.createContext(box);
-for (const f of ['tracks', 'te', 'memes', 'glossary', 'arcade'].concat(IV_SKILLS.map(s => 'interview-' + s))) {
+for (const f of ['tracks', 'te', 'memes', 'glossary', 'arcade', 'links'].concat(IV_SKILLS.map(s => 'interview-' + s))) {
   try { vm.runInContext(read('learn/daily/' + f + '.js'), box, { filename: f + '.js' }); } catch (e) { bad('learn/daily/' + f + '.js', 'cannot load: ' + e.message); }
 }
 const W = box.window, T = W.KV_TRACKS, TE = W.KV_TE;
@@ -171,6 +172,24 @@ for (const sk of IV_SKILLS) {
   }
 }
 
+/* 4b. the official page of every unit (links.js): an https address of the makers themselves, a name, and a real month if there is one */
+const OFFICIAL = ('airflow.apache.org developer.hashicorp.com docs.ansible.com docs.aws.amazon.com docs.cloud.google.com docs.docker.com docs.getdbt.com docs.github.com docs.okd.io docs.podman.io ' +
+  'docs.pytest.org docs.python.org docs.redhat.com docs.snowflake.com firewalld.org git-scm.com helm.sh kafka.apache.org kubernetes.io learn.microsoft.com manpages.ubuntu.com packaging.python.org ' +
+  'pandas.pydata.org spark.apache.org sre.google ubuntu.com www.gnu.org www.postgresql.org www.redhat.com').split(' ');
+const LINKS = W.KV_LINKS || {}, months = m => +m.slice(0, 4) * 12 + +m.slice(5), nowM = months(new Date().toISOString().slice(0, 7)), old = [];
+try { JSON.parse(/=\s*(\{[\s\S]*\});\s*$/.exec(read('learn/daily/links.js'))[1]); } catch (e) { bad('links.js', 'must be readable as JSON (double quotes, no comma after the last line), because link_check.py reads it: ' + e.message); }
+for (const id of unitIds) if (!LINKS[id]) bad('links.js', 'no official page for the unit ' + id);
+for (const id of Object.keys(LINKS)) {
+  const w = 'links.js ' + id, [who, page, url, month, more] = LINKS[id];
+  if (!unitIds.has(id)) bad(w, 'there is no such unit');
+  for (const [f, s] of [['who', who], ['page', page]]) { text(w + '.' + f, s); if (s !== String(s).trim() || /[`*↗<>]/.test(s)) bad(w + '.' + f, 'plain text only: ' + s); }
+  if (('Official ' + who + ' page: ' + page).length > 70) bad(w, 'the link text is too long for a phone (70 characters at most)');
+  let host = ''; try { const u = new URL(url); if (u.protocol === 'https:' && u.href === url) host = u.hostname; } catch (e) { /* host stays empty */ }
+  if (!OFFICIAL.includes(host)) bad(w, 'not an official https address (add a new official site to OFFICIAL in check.js): ' + url);
+  if (month !== undefined && (!/^20\d\d-(0[1-9]|1[0-2])$/.test(month) || months(month) > nowM) || more !== undefined) bad(w, "the month must look like 2026-12, not in the future, and be the last value: " + month);
+  else if (month && nowM - months(month) >= 5) old.push(id + ' (' + month + ')');
+}
+
 /* 5. pages, links and ?v= versions (the same rule as learn/_src/stamp.py) */
 const TEXT_EXT = /\.(js|css|html|json|webmanifest|svg|txt)$/, SITE = ['tokens.css', 'base.css', 'style.css', 'site.js'];
 const md5 = b => crypto.createHash('md5').update(b).digest('hex').slice(0, 8);
@@ -223,6 +242,7 @@ function finish() {
     process.exit(1);
   }
   console.log('check.js OK: ' + js.length + ' JS files, ' + ids.size + ' cards with Telugu, ' + memeIds.size + ' memes, ' + names.size +
-    ' glossary names, ' + nIv + ' interview questions, ' + pages.length + ' pages, links and versions');
+    ' glossary names, ' + nIv + ' interview questions, ' + Object.keys(LINKS).length + ' official pages, ' + pages.length + ' pages, links and versions');
+  if (old.length) console.log('Reminder: compare the facts of these units with the official pages again (learn/_review/REVIEWER.md, section 6); 6 months after a check the feed stops showing its date: ' + old.join(', '));
   process.exit(0);
 }

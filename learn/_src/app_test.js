@@ -34,7 +34,7 @@ const FEED = '/learn/daily/', APP = '/learn/daily/app.js', PAGE = '/learn/daily/
     check('the lessons are open', await seen('.dcard[data-j]'));
 
     /* 2. everything else comes after the first card */
-    check('memes, games and word meanings arrive afterwards', await b.until(`window.KV_MEMES && window.KV_GLOSS && window.KV_ARCADE`));
+    check('memes, games and word meanings arrive afterwards', await b.until(`window.KV_MEMES && window.KV_GLOSS && window.KV_ARCADE && window.KV_LINKS`));
     check('no brand fonts on a first visit', !asked(/\.woff2/));
     await sleep(200);
     check('games and memes stand between the cards', await b.js(`return document.querySelectorAll('.gamebreak').length > 0 && document.querySelectorAll('.memecard').length > 0`),
@@ -54,7 +54,7 @@ const FEED = '/learn/daily/', APP = '/learn/daily/app.js', PAGE = '/learn/daily/
     const port = s.port; await s.down();
     await b.open('http://localhost:' + port + FEED);
     check('offline: the lessons open', await ready() && await seen('.dcard[data-j]'));
-    check('offline: memes, games and word meanings work', await b.until(`window.KV_MEMES && window.KV_GLOSS && document.querySelector('.gamebreak, .memecard')`));
+    check('offline: memes, games and word meanings work', await b.until(`window.KV_MEMES && window.KV_GLOSS && window.KV_LINKS && document.querySelector('.gamebreak, .memecard')`));
     check('offline: the brand font is there', await b.until(`document.fonts.check('700 16px "Bricolage Grotesque"') && [...document.fonts].some(f => /Bricolage/.test(f.family) && f.status === 'loaded')`, 4000));
     await b.open('http://localhost:' + port + '/learn/python/');
     check('offline: a page that was never opened shows the feed instead of an error', await b.until(`document.querySelector('#feed .dcard')`));

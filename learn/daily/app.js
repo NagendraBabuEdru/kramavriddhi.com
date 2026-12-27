@@ -299,14 +299,28 @@ function kvLearnMain() {
   };
   function tkey(topic) { return String(topic).toLowerCase(); }
   function topicOf(c) { return TOPIC[tkey(c.topic)] || TOPIC.devops; }
+  /* first the official page of the card's unit (links.js, audit item 14), on a game card after the full game; then our course; without that file, the general pages of the topic */
   function learnLinks(c) {
-    var t = topicOf(c), out = [];
+    var t = topicOf(c), p = (window.KV_LINKS || {})[c.unit.id], out = [];
     if (c.t === 'pipe' && (c.topic === 'Azure' || c.topic === 'Data')) out.push({ href: '/learn/devops/azure-data-pipeline/', label: 'Play the full game: Build the Data Pipeline' });
     if (c.t === 'indent' && (c.step !== 2 || c.topic === 'Ansible')) out.push(c.step === 2 ?{ href: '/learn/devops/ansible-fix-the-playbook/', label: 'Play the full game: Fix the Playbook' } : { href: '/learn/python/fix-the-code/', label: 'Play the full game: Fix the Code' });
+    if (p) out.push({ href: p[2], label: tr('Official {who} page: {page}', { who: p[0], page: p[1] }), ext: 1, note: factsChecked(p[3]) });
     out.push(t.own);
     if (c.topic === 'Ansible' && c.t !== 'indent') out.push({ href: '/learn/devops/ansible-fix-the-playbook/', label: 'Play Fix the Playbook (Ansible game)' });
-    out.push(t.docs);
+    if (!p) out.push(t.docs);
     return out;
+  }
+  /* '2026-12' -> "We checked this card: Dec 2026"; nothing after more than 6 months, because facts may have changed since */
+  function factsChecked(m) {
+    var p = String(m || '').split('-'), now = new Date(today * DAY_MS);
+    if (p.length < 2 || (now.getUTCFullYear() - p[0]) * 12 + now.getUTCMonth() + 1 - p[1] > 6) return '';
+    try { return tr('We checked this card: {month}', { month: monthName(new Date(Date.UTC(p[0], p[1] - 1, 1))) + '\u00A0' + p[0] }); } catch (e) { return ''; }
+  }
+  /* made when the box opens: links.js arrives after the first card */
+  function learnBox(c) {
+    return '<p>' + tr('Read and practise more:') + '</p><ul>' + learnLinks(c).map(function (l) {
+      return '<li><a href="' + K.esc(l.href) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : '') + '>' + K.esc(tr(l.label)) + (l.ext ? '&nbsp;↗' : '') + '</a>' + (l.note ? '<span class="lnote">' + K.esc(l.note) + '</span>' : '') + '</li>';
+    }).join('') + '</ul>';
   }
   var ICON = {
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>',
@@ -868,9 +882,7 @@ function kvLearnMain() {
       '<a class="pact pshare" href="' + K.wa(shareText(c)) + '" target="_blank" rel="noopener" aria-label="' + tr('Share on WhatsApp') + '">' + ICON.share + '</a>' +
       '<button type="button" class="pact save" data-save aria-pressed="' + saved + '" aria-label="' + tr('Save for later') + '">' + ICON.save + '</button>' +
       '</div>' +
-      '<div class="plearnbox" id="lb-' + j + '" hidden><p>' + tr('Read and practise more:') + '</p><ul>' + learnLinks(c).map(function (l) {
-        return '<li><a href="' + K.esc(l.href) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : '') + '>' + K.esc(tr(l.label)) + (l.ext ? ' ↗' : '') + '</a></li>';
-      }).join('') + '</ul></div>' + noteBox(c, j);
+      '<div class="plearnbox" id="lb-' + j + '" hidden></div>' + noteBox(c, j);
     return '<section class="dcard t-' + tkey(c.topic) + (isGame ? ' gamecard' : '') + (c.t === 'learn' ? ' learncard' : '') + (rev || mix ? ' reviewcard' : '') + (mode === 'play' ? ' playcard' : '') + '" id="c-' + j + '" data-j="' + j + '" aria-label="' + K.esc((rev ? 'Review: ' : mix ? 'Mixed practice: ' : mode === 'play' ? 'Game break: ' : '') + u.track.name + ', ' + u.title + ', card ' + (c.pos + 1) + ' of ' + u.cards.length) + '">' +
       '<div class="dinner post">' + head + '<div class="pbody">' + body + '</div>' +
       '<div class="dres" hidden></div>' + actions + '<span class="bigheart" aria-hidden="true">' + ICON.heart + '</span></div></section>';
@@ -1296,7 +1308,7 @@ function kvLearnMain() {
     if (ln) {
       var box = document.getElementById('lb-' + j), open = box.hidden;
       box.hidden = !open; ln.setAttribute('aria-expanded', open);
-      if (open) { K.track('daily_learn_more', { topic: c.topic }); box.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+      if (open) { box.innerHTML = learnBox(c); K.track('daily_learn_more', { topic: c.topic }); box.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
       return;
     }
     var nb = e.target.closest('[data-note]');
@@ -2046,10 +2058,13 @@ function kvLearnMain() {
   ];
   /* "7 Dec 2026", in Telugu the full month name, "7 డిసెంబర్ 2026" (short Telugu months are not clear); always day, month, year */
   var MONTH_FMT = null;
+  function monthName(dt) {
+    MONTH_FMT = MONTH_FMT || new Intl.DateTimeFormat(LANG === 'te' ? 'te-IN' : 'en-IN', { month: LANG === 'te' ? 'long' : 'short', timeZone: 'UTC' });
+    return MONTH_FMT.format(dt);
+  }
   function niceDate(d, noYear) {
     var dt = new Date(d * DAY_MS);
-    try { MONTH_FMT = MONTH_FMT || new Intl.DateTimeFormat(LANG === 'te' ? 'te-IN' : 'en-IN', { month: LANG === 'te' ? 'long' : 'short', timeZone: 'UTC' }); } catch (e) { return chDate(d); }
-    return dt.getUTCDate() + ' ' + MONTH_FMT.format(dt) + (noYear ? '' : ' ' + dt.getUTCFullYear());
+    try { return dt.getUTCDate() + ' ' + monthName(dt) + (noYear ? '' : ' ' + dt.getUTCFullYear()); } catch (e) { return chDate(d); }
   }
   function calendarHtml() {
     var start = today - 77 - ((today + 4) % 7), cells = '';       /* 12 weeks, columns start on Sunday */
@@ -3380,7 +3395,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=34205e1b';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=3f2c7ec5';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();
