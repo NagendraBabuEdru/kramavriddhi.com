@@ -52,9 +52,17 @@
     });
   }
 
+  /* no line break inside an option (-f, --all, --name-only) or an arrow (->): "-" at the end of one line and "f" on the next would teach a wrong command.
+     An option of more than 20 signs may break after its first word, so that it never sticks out on a small phone. html = text that went through esc() */
+  function keep(html) {
+    return html.replace(/(^|[\s(=`[]|&#39;|&quot;)(--?\w+(?:-\w+)*|-&gt;)/g, function (all, before, word) {
+      return before + (word.length > 20 ? word.replace(/^--?\w+/, '<span class="nb">$&</span>') : '<span class="nb">' + word + '</span>');
+    });
+  }
+
   /* inline `code` and **bold** in short teaching strings */
   function rich(s) {
-    return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return keep(esc(s)).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   }
 
   /* ---------- app (PWA): offline, install, daily reminder */
@@ -220,7 +228,7 @@
     return URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   }
 
-  var api = window.KVLearn = { load: load, save: save, num: num, track: track, stars: stars, wa: wa, shuffle: shuffle, esc: esc, rich: rich,
+  var api = window.KVLearn = { load: load, save: save, num: num, track: track, stars: stars, wa: wa, shuffle: shuffle, esc: esc, rich: rich, keep: keep,
     installState: installState, install: install, enableOffline: enableOffline, onInstallChange: function (f) { onInstallChange.push(f); },
     reminderGoogle: reminderGoogle, reminderIcs: reminderIcs, backup: backup, wipe: wipe, freeze: freeze, notice: notice, ready: false };
 

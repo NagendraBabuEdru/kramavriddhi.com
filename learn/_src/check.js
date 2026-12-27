@@ -4,7 +4,9 @@
    1. every Learn .js file parses, and no function name is used twice in the same place (the second one would silently replace the first)
    2. cards: ids unique and in their unit, known type and code language, the fields each type needs, exactly 3 different
       wrong options without the answer, the bug line inside the code, the answer not styled unlike every wrong option
+      units: numbered 1, 2, 3 … in the order of the file, Basic before Intermediate before Advanced
    3. Telugu (te.js): every card has it, same number of options, steps and items, the same `code` as the English;
+      only a unit with "since" (added after 30 Nov 2026, when the owner chose English first) may be in English, and then all of it;
       no screen text whose English was changed later (learners would see English there)
    4. text: ` and ** come in pairs, no invisible or look-alike characters (they break a copied command)
    5. links.js: every unit has an official page, on a site of the makers themselves; the month of its last fact check is real, and a reminder comes when it gets old
@@ -80,17 +82,24 @@ function shown(where, code, lang) {
 }
 
 /* 3. cards and their Telugu */
-const ids = new Set(), unitIds = new Set(), trackIds = new Set();
+const ids = new Set(), unitIds = new Set(), trackIds = new Set(); let enOnly = 0;
 for (const t of T.tracks) {
   if (trackIds.has(t.id)) bad('track ' + t.id, 'duplicate id');
   trackIds.add(t.id);
   if (!(TE.tracks || {})[t.id]) bad('te.js track ' + t.id, 'missing');
+  t.units.forEach((u, i) => {
+    if (u.n !== i + 1) bad('unit ' + u.id, 'has the number ' + u.n + ' but is unit ' + (i + 1) + ' of its skill (merge_cards.js counts them)');
+    if (i && 'bia'.indexOf(u.level) < 'bia'.indexOf(t.units[i - 1].level)) bad('unit ' + u.id, 'stands after a unit of a higher level');
+    if (u.since !== undefined && !(/^2026-1[12]-\d\d$|^20(2[7-9]|3\d)-\d\d-\d\d$/.test(u.since) && Date.parse(u.since) < Date.now() + 2 * 864e5)) bad('unit ' + u.id, 'since must be the day it went live, like 2026-12-27');
+  });
   for (const u of t.units) {
     const um = /^([a-z0-9]+)\.([bia])\.(\d\d)$/.exec(u.id);
     if (!um || um[1] !== t.id || um[2] !== u.level) bad('unit ' + u.id, 'id must be <skill>.<level>.<nn> and match its skill and level');
     if (unitIds.has(u.id)) bad('unit ' + u.id, 'duplicate id');
     unitIds.add(u.id);
-    if (!(TE.units || {})[u.id]) bad('te.js unit ' + u.id, 'missing');
+    const english = u.since && !(TE.units || {})[u.id] && !u.cards.some(c => TE.cards[c.id]);
+    if (english) enOnly += u.cards.length;
+    else if (!(TE.units || {})[u.id]) bad('te.js unit ' + u.id, 'missing');
     for (const c of u.cards) {
       const w = c.id || '(a card without id in ' + u.id + ')';
       if (!String(c.id).startsWith(u.id + '.') || !/^\d+$/.test(String(c.id).slice(u.id.length + 1))) bad(w, 'id must be ' + u.id + '.<n>');
@@ -108,6 +117,7 @@ for (const t of T.tracks) {
       if (c.t === 'pipe' && !(c.steps.length >= 2 && c.steps.concat(c.extra).every(b => Array.isArray(b) && b[0] && b[1]))) bad(w, 'steps and extra must be [label, name] blocks');
       if (c.t === 'indent' && !(Array.isArray(c.lines) && c.lines.every(l => Number.isInteger(l[0]) && typeof l[1] === 'string'))) bad(w, 'lines must be [spaces, text]');
       if (c.t === 'cmd' && !(Array.isArray(c.parts) && c.parts.length >= 2)) bad(w, 'needs 2 or more parts');
+      if (english) continue;
       const te = TE.cards[c.id], tw = 'te.js ' + w;
       if (!te) { bad(tw, 'missing Telugu'); continue; }
       const teNeed = c.t === 'learn' ? ['title', 'body'] : ['why'].concat(c.q != null ? ['q'] : [], c.t === 'order' ? ['items'] : [], c.t === 'pipe' ? ['steps', 'extra'] : []);
@@ -241,7 +251,7 @@ function finish() {
     console.log('check.js found ' + errs.length + ' problem(s):\n- ' + errs.join('\n- '));
     process.exit(1);
   }
-  console.log('check.js OK: ' + js.length + ' JS files, ' + ids.size + ' cards with Telugu, ' + memeIds.size + ' memes, ' + names.size +
+  console.log('check.js OK: ' + js.length + ' JS files, ' + ids.size + ' cards (' + (enOnly ? ids.size - enOnly + ' with Telugu, ' + enOnly + ' in English only' : 'all with Telugu') + '), ' + memeIds.size + ' memes, ' + names.size +
     ' glossary names, ' + nIv + ' interview questions, ' + Object.keys(LINKS).length + ' official pages, ' + pages.length + ' pages, links and versions');
   if (old.length) console.log('Reminder: compare the facts of these units with the official pages again (learn/_review/REVIEWER.md, section 6); 6 months after a check the feed stops showing its date: ' + old.join(', '));
   process.exit(0);

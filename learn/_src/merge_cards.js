@@ -1,31 +1,34 @@
-/* Append new cards to units in tracks.js without touching existing IDs.
-   Usage: node merge_cards.js <tracks.js> <additions.js> */
-const fs = require('fs');
-const path = process.argv[2], header = fs.readFileSync(path, 'utf8').split('window.KV_TRACKS')[0];
-global.window = {};
-require(path);
-const T = window.KV_TRACKS, ADD = require(require('path').resolve(process.argv[3]));
-const before = new Map();
-T.tracks.forEach(t => t.units.forEach(u => u.cards.forEach(c => before.set(c.id, JSON.stringify(c)))));
-let added = 0;
-Object.keys(ADD).forEach(uid => {
-  let unit = null, track = null;
-  T.tracks.forEach(t => t.units.forEach(u => { if (u.id === uid) { unit = u; track = t; } }));
-  if (!unit) throw new Error('no unit ' + uid);
-  let last = unit.cards.reduce((m, c) => Math.max(m, +c.id.split('.').pop()), 0);
-  ADD[uid].forEach(c => {
-    const card = Object.assign({ t: c.t, topic: track.topic }, c);
-    card.id = uid + '.' + (++last);
+/* Add new cards or whole new units to tracks.js without touching existing cards or ids.
+   Usage: node merge_cards.js <tracks.js> <additions.js>
+   additions.js = { "<unit id>": [cards] }                                             more cards at the end of a unit
+             or   { "<new unit id>": { title, level, after, since, cards: [cards] } }   a new unit, placed after the unit "after";
+                    since = the day it goes live ("2026-12-27"): the app keeps levels that a learner finished before that day open
+   The unit numbers (n) of the skill are counted again. src, verify and link of the drafts are left out. */
+const path = require('path'), io = require('./tracks_io.js');
+const file = process.argv[2], { T, header } = io.load(file), ADD = require(path.resolve(process.argv[3]));
+const before = new Map(), units = () => T.tracks.flatMap(t => t.units.map(u => [t, u]));
+units().forEach(([, u]) => u.cards.forEach(c => before.set(c.id, JSON.stringify(c))));
+let added = 0, fresh = 0;
+for (const [uid, add] of Object.entries(ADD)) {
+  let hit = units().find(([, u]) => u.id === uid);
+  if (Array.isArray(add) && !hit) throw new Error('no unit ' + uid);
+  if (!Array.isArray(add)) {
+    if (hit) throw new Error(uid + ' exists already');
+    const place = units().find(([, u]) => u.id === add.after); if (!place) throw new Error(uid + ': no unit ' + add.after);
+    if (!/^\d{4}-\d\d-\d\d$/.test(add.since || '')) throw new Error(uid + ': since must be a day like 2026-12-27');
+    const u = { id: uid, level: add.level, n: 0, since: add.since, title: add.title, cards: [] };
+    place[0].units.splice(place[0].units.indexOf(place[1]) + 1, 0, u); hit = [place[0], u]; fresh++;
+  }
+  const [track, unit] = hit; let last = unit.cards.reduce((m, c) => Math.max(m, +c.id.split('.').pop()), 0);
+  for (const c of Array.isArray(add) ? add : add.cards) {
+    const card = Object.assign({ t: c.t, topic: track.topic }, c, { id: uid + '.' + (++last) });
+    delete card.src; delete card.verify;
     unit.cards.push(card); added++;
-  });
-});
-/* safety: every old card is unchanged */
-T.tracks.forEach(t => t.units.forEach(u => u.cards.forEach(c => { if (before.has(c.id) && before.get(c.id) !== JSON.stringify(c)) throw new Error('changed ' + c.id); })));
-before.forEach((v, id) => { let found = false; T.tracks.forEach(t => t.units.forEach(u => u.cards.forEach(c => { if (c.id === id) found = true; }))); if (!found) throw new Error('lost ' + id); });
-let s = header + 'window.KV_TRACKS = {\n  goal: ' + T.goal + ',\n  levels: ' + JSON.stringify(T.levels) + ',\n  tracks: [\n';
-s += T.tracks.map(tr => '    { id: ' + JSON.stringify(tr.id) + ', name: ' + JSON.stringify(tr.name) + ', topic: ' + JSON.stringify(tr.topic) + ', blurb: ' + JSON.stringify(tr.blurb) + ', units: [\n' +
-  tr.units.map(u => '      { id: ' + JSON.stringify(u.id) + ', level: ' + JSON.stringify(u.level) + ', n: ' + u.n + ', title: ' + JSON.stringify(u.title) + ', cards: [' +
-    (u.cards.length ? '\n' + u.cards.map(c => '        ' + JSON.stringify(c)).join(',\n') + '\n      ' : '') + '] }').join(',\n') + '\n    ] }').join(',\n') + '\n  ]\n};\n';
-fs.writeFileSync(path, s.replace(/\r?\n/g, '\r\n'));  // keep the repo CRLF line endings
-let total = 0, liveU = 0; T.tracks.forEach(t => t.units.forEach(u => { total += u.cards.length; if (u.cards.length) liveU++; }));
-console.log('added', added, '| total cards', total, '| live units', liveU, '| old cards unchanged:', before.size);
+  }
+  track.units.forEach((u, i) => { u.n = i + 1; });
+}
+/* safety: every old card is still there and unchanged */
+const now = new Map(units().flatMap(([, u]) => u.cards.map(c => [c.id, JSON.stringify(c)])));
+before.forEach((v, id) => { if (now.get(id) !== v) throw new Error((now.has(id) ? 'changed ' : 'lost ') + id); });
+io.save(file, T, header);
+console.log('added', added, 'cards and', fresh, 'units | total cards', now.size, '| live units', units().filter(([, u]) => u.cards.length).length, '| old cards unchanged:', before.size);

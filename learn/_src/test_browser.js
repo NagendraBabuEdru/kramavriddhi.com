@@ -11,14 +11,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function browser(o = {}) {
   const exe = APPS.find(p => fs.existsSync(p)); if (!exe) throw new Error('no Edge or Chrome found');
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-test-')), port = 9300 + Math.floor(Math.random() * 600);
-  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + profile, '--no-first-run', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-test-'));
+  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
   /* a test that hangs must not leave its browser running: it would slow the computer and every later test */
   const stop = () => { try { proc.kill(); } catch (e) { /* gone already */ } };
   process.on('exit', stop); ['SIGINT', 'SIGTERM'].forEach(x => process.on(x, () => process.exit(1)));
   setTimeout(() => { console.error('the test took longer than ' + (o.limit || 90) + ' s and was stopped'); process.exit(1); }, (o.limit || 90) * 1000).unref();
+  /* the browser takes a free port and writes its number into the profile folder: with a port of our own choice, two tests at the same time could get the same browser */
   let page;
-  for (let i = 0; i < 60 && !page; i++) { await sleep(200); try { page = (await (await fetch('http://127.0.0.1:' + port + '/json')).json()).find(t => t.type === 'page'); } catch (e) { /* not ready yet */ } }
+  for (let i = 0; i < 120 && !page; i++) { await sleep(100); try { const port = parseInt(fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8'), 10); page = (await (await fetch('http://127.0.0.1:' + port + '/json')).json()).find(t => t.type === 'page'); } catch (e) { /* not ready yet */ } }
   if (!page) { proc.kill(); throw new Error('the test browser did not start'); }
   const ws = new WebSocket(page.webSocketDebuggerUrl), waiting = {}, on = {};
   await new Promise(r => { ws.onopen = r; });

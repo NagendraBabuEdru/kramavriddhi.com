@@ -2,7 +2,8 @@
    Builds on /assets/tokens.css, base.css and style.css (Editorial / Haldi). */
 
 :root {
-  --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  /* Cascadia Mono, not Cascadia Code: that one joins >= and != to one sign, and a learner would look for it on the keyboard */
   --code-bg: oklch(19% 0.012 280); --code-bg-2: oklch(24% 0.014 280); --code-ink: oklch(93% 0.008 86);
   --code-dim: oklch(69% 0.012 280); --code-key: oklch(82% 0.13 82); --code-str: oklch(82% 0.10 150);
   --code-bool: oklch(78% 0.10 250); --code-ok: oklch(78% 0.15 150); --code-ch: oklch(84% 0.14 90); --code-err: oklch(72% 0.17 27);
@@ -13,6 +14,8 @@
 @media (prefers-color-scheme: dark) { :root { --ok-ink: var(--code-ok); --err-ink: var(--code-err); } }   /* the site's green and red are too dark on a dark card */
 
 .kicker { font-family: var(--font-display); font-weight: 600; font-size: var(--text-sm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+body { font-variant-numeric: lining-nums; }      /* the site uses old-style digits; in lessons 0 looked like the letter o, and 1 like a small I */
+.nb { white-space: nowrap; }                       /* an option like -f stays in one piece (keep() in learn.js) */
 .learn code, .game code { font-family: var(--mono); font-size: 0.92em; background: var(--color-paper-3); color: var(--color-ink); padding: 0.05em 0.3em; }
 
 /* ---------- Hub cards (thumbnails) */
@@ -618,8 +621,8 @@ details[open] .tr-open { color: var(--color-ink); }
 .path li.p-done .ps { color: var(--ok-ink); }
 .path li.p-now { background: color-mix(in oklab, var(--tc) 12%, var(--color-paper)); }
 .path li.p-now .pn { background: var(--tc); border-color: var(--tc); color: var(--tc-ink); }
-.path li.p-now .ps { color: var(--color-ink); }
-.path li.p-todo .pn { border-color: var(--tc); color: var(--color-ink); }
+.path li.p-now .ps, .path li.p-new .ps { color: var(--color-ink); }
+.path li.p-todo .pn, .path li.p-new .pn { border-color: var(--tc); color: var(--color-ink); }
 .path li.p-soon { opacity: 0.55; }
 .introbtns { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: var(--space-md); }
 .introbtns .btn { border-radius: 12px; box-shadow: none; justify-content: center; }
@@ -640,7 +643,7 @@ details[open] .tr-open { color: var(--color-ink); }
 /* explainer card */
 .post .dtype.learn-type { display: inline-block; border-radius: var(--crad, 999px); padding: 4px 12px; background: color-mix(in oklab, var(--chead, var(--tc)) 14%, var(--cbox, var(--color-paper))); color: var(--cink, var(--color-ink)); letter-spacing: 0.04em; margin-bottom: var(--space-sm); }
 .lbody { font-size: 1.0625rem; line-height: 1.55; margin-bottom: var(--space-md); color: var(--cink, var(--color-ink)); font-family: var(--cfont, inherit); }
-.dcard[data-j] .lbody code, .dcard[data-j] .dq code { background: color-mix(in oklab, var(--chead) 10%, var(--cbox)); color: var(--cink); border-radius: 3px; }
+.dcard[data-j] .lbody code, .dcard[data-j] .dq code, .dcard[data-j] .ord code, .dcard[data-j] .bname code { background: color-mix(in oklab, var(--chead) 10%, var(--cbox)); color: var(--cink); border-radius: 3px; }
 .unitdone { font: 700 1.0625rem var(--font-display); color: var(--color-ink); margin-top: var(--space-sm); }
 /* strip above a shared or saved card: its name and the button side by side, the sentence on its own line below them */
 .sharedhead { min-height: 0 !important; padding-block: var(--space-lg) 0 !important; flex-wrap: wrap; gap: 8px 12px; }
@@ -1580,3 +1583,6 @@ html.can-say .saybtn { display: grid; }
 
 /* very narrow phones (or a large text size): the two main buttons of the first screen and the profile stand below each other */
 @media (max-width: 340px) { .introbtns { grid-template-columns: minmax(0, 1fr); } }
+
+/* code shows every sign as it is typed: no font may join >= or != into one sign. Last in the file, because "font:" in the rules above sets it back */
+.learn code, .game code, .thumb-code, .code, .term, .ex-lines, .snippet, .choice pre, .bugline, .cmdline, .cchip, .cright, .bugdiff .dline, .sktry .choice .opt code { font-variant-ligatures: none; }

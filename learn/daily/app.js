@@ -268,7 +268,12 @@ function kvLearnMain() {
   function live(u) { return u.cards.length > 0; }
   function unitDone(u) { return live(u) && u.cards.every(isDone); }
   function liveUnits(t) { return t.units.filter(live); }
-  function nextUnit(t) { var a = t.units.filter(function (u) { return live(u) && !unitDone(u); }); return a[0] || null; }
+  /* the units still to do, in teaching order. A unit that we added later (u.since, the day it went live) waits until the learner has finished the unit they are in the middle of */
+  function openUnits(t) {
+    var a = t.units.filter(function (u) { return live(u) && !unitDone(u); }), on = a.filter(function (u) { return !u.since; })[0];
+    return on && isDone(on.cards[0]) ? [on].concat(a.filter(function (u) { return u !== on; })) : a;
+  }
+  function nextUnit(t) { return openUnits(t)[0] || null; }
 
   var feed = document.getElementById('feed'), pill = document.getElementById('pill');
   var TYPE = { learn: tr('Learn'), output: tr('What does it print?'), choice: tr('Pick the right answer'), order: tr('Tap in the right order'), bug: tr('Find the line with the bug'),
@@ -367,7 +372,7 @@ function kvLearnMain() {
     var part = function (o) { return /`/.test(o) && !/^`[^`]+`$/.test(o); }, a = part(c.a), n = c.w.filter(part).length;
     return !c.raw && (a ? n > 0 : n > 1 && n < c.w.length);
   }
-  function optHtml(c, o, boxed) { return boxed ? K.esc(o).replace(/`([^`]+)`/g, '<code>$1</code>') : K.esc(optBare(c, o)); }
+  function optHtml(c, o, boxed) { return boxed ? K.keep(K.esc(o)).replace(/`([^`]+)`/g, '<code>$1</code>') : K.keep(K.esc(optBare(c, o))); }
   var FILE = { python: 'main.py', yaml: 'site.yml', ini: 'inventory.ini', sql: 'query.sql', shell: 'terminal', docker: 'Dockerfile', k8s: 'deployment.yaml', ci: '.github/workflows/ci.yml', compose: 'compose.yaml', hcl: 'main.tf' };
   function codeBlock(lines, asButtons, lang) {
     var file = lang && lang !== 'python' && FILE[lang];
@@ -445,7 +450,7 @@ function kvLearnMain() {
   var laterIn = false, gaps = [];      /* memes, games and the glossary arrive after the first card; gaps: [card number, 'game' | 'meme'] still to fill */
 
   function buildQueue() {
-    var lists = st.tracks.map(function (id) { return TR[id].units.filter(function (u) { return live(u) && !unitDone(u); }); });
+    var lists = st.tracks.map(function (id) { return openUnits(TR[id]); });
     var q = [], more = true, k = 0;
     while (more) { more = false; lists.forEach(function (l) { if (l[k]) { q.push(l[k]); more = true; } }); k++; }
     return q;
@@ -787,23 +792,34 @@ function kvLearnMain() {
   }
   function answeredToday(id) { return feedCards.some(function (c, j) { return c.id === id && feedModes[j] === 'review' && reviewNote[j]; }); }
 
+  /* 8 of 17 units done · 5 new */
+  function countLine(t, p) {
+    var k = liveUnits(t).filter(isNew).length;
+    return tr('{n} of {m} units done', { n: p.done, m: p.live }) + (k ? ' · ' + tr('{n} new', { n: k }) : '');
+  }
   function trackRow(t) {
     var p = levelProgress(t), pct = p.live ? Math.round(p.done / p.live * 100) : 0;
     return '<li class="t-' + tkey(t.topic) + '" data-trow="' + t.id + '"><details><summary>' +
       '<span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span>' +
       '<span class="tr-txt"><strong>' + K.esc(t.name) + '</strong><span class="tr-now">' + K.esc(p.label) + '</span>' +
       '<span class="bar" role="img" aria-label="' + K.esc(tr('{n} of {m} units done', { n: p.done, m: p.live })) + '"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="tr-count">' + tr('{n} of {m} units done', { n: p.done, m: p.live }) + '</span></span>' +
+      '<span class="tr-count">' + countLine(t, p) + '</span></span>' +
       '<span class="tr-open" aria-hidden="true">' + tr('Path') + ' ▾</span></summary><div class="pathbox"></div></details></li>';
   }
 
+  /* a unit that we added later says "new" (skill row, Path, first card) until the learner begins it, for 60 days at most,
+     and only to people who had begun the skill before that day: for the others every unit is new */
+  function isNew(u) {
+    var d = u.since ? Date.parse(u.since) / DAY_MS : 0;
+    return !!d && today - d < 60 && !u.cards.some(isDone) && u.track.units.some(function (x) { return x.cards.some(function (c) { return isDone(c) && st.done[c.id].d < d; }); });
+  }
   function pathHtml(t) {
     var nu = nextUnit(t);
     return ['b', 'i', 'a'].map(function (lv) {
       var us = t.units.filter(function (u) { return u.level === lv; });
       return '<h3>' + LEVEL[lv] + '</h3><ol class="path">' + us.map(function (u) {
-        var stt = unitDone(u) ? 'done' : u === nu ? 'now' : live(u) ? 'todo' : 'soon';
-        var lab = tr({ done: 'done', now: 'up next', todo: 'ready', soon: 'coming soon' }[stt]);
+        var stt = unitDone(u) ? 'done' : u === nu ? 'now' : !live(u) ? 'soon' : isNew(u) ? 'new' : 'todo';
+        var lab = tr({ done: 'done', now: 'up next', 'new': 'new', todo: 'ready', soon: 'coming soon' }[stt]);
         var dn = u.cards.filter(isDone).length;
         return '<li class="p-' + stt + '"><span class="pn">' + u.n + '</span><span class="pt">' + K.esc(u.title) + '</span><span class="ps">' + lab + (live(u) && stt !== 'done' && dn ? ' · ' + dn + '/' + u.cards.length : '') + '</span></li>';
       }).join('') + '</ol>';
@@ -816,6 +832,7 @@ function kvLearnMain() {
       '<header class="phead"><span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(t.topic)] || TOPIC.devops).ab) + '</span>' +
       '<span class="pwho"><strong>' + K.esc(t.name) + '</strong><span>' + LEVEL[u.level] + ' · ' + tr('Unit {n} of {m}', { n: u.n, m: t.units.length }) + '</span></span></header>' +
       '<p class="kicker">' + tr(dn ? 'Continue unit' : 'New unit') + '</p><h2 class="uh-title">' + K.esc(u.title) + '</h2>' +
+      (isNew(u) ? '<p class="uh-sub uh-new">' + tr('We added this unit to {level} on {date}. Take it now, or use the checkpoint to skip it.', { level: LEVEL[u.level], date: niceDate(Date.parse(u.since) / DAY_MS).replace(/ /g, '\u00a0') }) + '</p>' : '') +
       '<p class="uh-sub">' + tr('{n} cards', { n: u.cards.length }) + (dn ? ' · ' + tr('{n} done already', { n: dn }) : '') + ': ' + countTypes(u) + '</p>' +
       (LANG === 'te' && !u.te ? '<p class="uh-sub enonly">' + tr('This unit is in English.') + '</p>' : '') +
       (checksOf(u).length && !dn ? '<div class="uh-test"><button type="button" class="btn ghost" data-testout="' + u.id + '">' + tr('I know this: take the checkpoint ↓') + '</button>' +
@@ -867,7 +884,7 @@ function kvLearnMain() {
     else if (c.t === 'check') body = qHead(c.q || tr(c.lang === 'sql' ? 'What does this query return?' : 'What does this print?')) + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') + choiceList(c);
     else if (c.t === 'bug') body = qHead(c.q) + codeBlock(c.code, true, c.lang);
     else if (c.t === 'order') body = qHead(c.q) + '<div class="order-list">' + shuffleDiff(c.items).map(function (it) {
-        return '<button type="button" class="ord" data-item="' + K.esc(it) + '"><span class="ordn" aria-hidden="true"></span><span>' + K.esc(it) + '</span></button>';
+        return '<button type="button" class="ord" data-item="' + K.esc(it) + '"><span class="ordn" aria-hidden="true"></span><span>' + K.rich(it) + '</span></button>';
       }).join('') + '</div><button type="button" class="btn ghost ord-reset" hidden>' + tr('Start again') + '</button>';
     else if (c.t === 'pipe') body = pipeBody(c);
     else if (c.t === 'indent') body = indentBody(c);
@@ -954,13 +971,13 @@ function kvLearnMain() {
     if (a === b) return '';
     while (i < ea && i < eb && a[i] === b[i]) i++;
     while (ea > i && eb > i && a[ea - 1] === b[eb - 1]) { ea--; eb--; }
-    function line(x, s0, e0, cls, sign) { return '<code class="dline ' + cls + '"><span class="dsign" aria-hidden="true">' + sign + '</span>' + K.esc(x.slice(0, s0)) + (e0 > s0 ? '<mark>' + K.esc(x.slice(s0, e0)) + '</mark>' : '') + K.esc(x.slice(e0)) + '</code>'; }
+    function line(x, s0, e0, cls, sign) { return '<code class="dline ' + cls + '"><span class="dsign" aria-hidden="true">' + sign + '</span>' + K.keep(K.esc(x.slice(0, s0))) + (e0 > s0 ? '<mark>' + K.keep(K.esc(x.slice(s0, e0))) + '</mark>' : '') + K.esc(x.slice(e0)) + '</code>'; }
     return '<div class="bugdiff" aria-label="' + K.esc(tr('What changed')) + '"><p class="small">' + tr('What changed:') + '</p>' + line(a, i, ea, 'minus', '−') + line(b, i, eb, 'plus', '+') + '</div>';
   }
 
   /* mini game 1: build the pipeline (steps: [glyph, name, style]) */
   function block(b, id) {
-    return '<button type="button" class="mblock" data-b="' + id + '"><span class="glyph ' + (b[2] || '') + '">' + K.esc(b[0]) + '</span><span class="bname">' + K.esc(b[1]) + '</span></button>';
+    return '<button type="button" class="mblock" data-b="' + id + '"><span class="glyph ' + (b[2] || '') + '">' + K.esc(b[0]) + '</span><span class="bname">' + K.rich(b[1]) + '</span></button>';
   }
   function pipeBody(c) {
     var all = c.steps.map(function (b, n) { return { b: b, id: 's' + n }; }).concat((c.extra || []).map(function (b, n) { return { b: b, id: 'x' + n }; }));
@@ -995,9 +1012,9 @@ function kvLearnMain() {
     sec.classList.remove('is-right', 'is-wrong');
     sec.classList.add('answered', ok ? 'is-right' : 'is-wrong');
     sec.classList.toggle('solved-late', !ok && !!verdict);
-    var right = c.t === 'cmd' && !ok ? '<p class="small">' + tr('The right command:') + '</p><pre class="cright">' + K.esc(c.parts.join(' ')) + '</pre>' :
+    var right = c.t === 'cmd' && !ok ? '<p class="small">' + tr('The right command:') + '</p><pre class="cright">' + K.keep(K.esc(c.parts.join(' '))) + '</pre>' :
       c.t === 'bug' && c.fix ? bugDiff(c) :
-      c.t === 'order' && !ok ? '<p class="small">' + tr('The right order:') + '</p><ol class="right-order">' + c.items.map(function (x) { return '<li>' + K.esc(x) + '</li>'; }).join('') + '</ol>' : '';
+      c.t === 'order' && !ok ? '<p class="small">' + tr('The right order:') + '</p><ol class="right-order">' + c.items.map(function (x) { return '<li>' + K.rich(x) + '</li>'; }).join('') + '</ol>' : '';
     var finished = unitDone(u), last = c.pos === u.cards.length - 1;
     if (feedModes[j] === 'review' || feedModes[j] === 'mix') { extra = reviewNote[j] || ''; finished = false; last = false; }
     if (feedModes[j] === 'play') { extra = '<p class="revnote">' + tr('🎮 Game break done · it counts for today') + '</p>'; finished = false; last = false; }
@@ -1167,7 +1184,7 @@ function kvLearnMain() {
       li.querySelector('.tr-now').textContent = p.label;
       li.querySelector('.bar i').style.width = pct + '%';
       li.querySelector('.bar').setAttribute('aria-label', tr('{n} of {m} units done', { n: p.done, m: p.live }));
-      li.querySelector('.tr-count').textContent = tr('{n} of {m} units done', { n: p.done, m: p.live });
+      li.querySelector('.tr-count').textContent = countLine(t, p);
       var box = li.querySelector('.pathbox'); if (li.querySelector('details').open) box.innerHTML = pathHtml(t);
     });
   }
@@ -1440,7 +1457,7 @@ function kvLearnMain() {
       sec.querySelectorAll('.mslot').forEach(function (s) {
         var n = +s.getAttribute('data-slot'), b = c.steps[n];
         s.className = 'mslot filled ok'; s.setAttribute('data-b', 's' + n);
-        s.innerHTML = '<span class="mno">' + (n + 1) + '</span><span class="glyph ' + (b[2] || '') + '">' + K.esc(b[0]) + '</span><span class="bname">' + K.esc(b[1]) + '</span>';
+        s.innerHTML = '<span class="mno">' + (n + 1) + '</span><span class="glyph ' + (b[2] || '') + '">' + K.esc(b[0]) + '</span><span class="bname">' + K.rich(b[1]) + '</span>';
       });
       sec.querySelector('.mtray').hidden = true; sec.querySelector('.mhint').hidden = true; sec.querySelector('.mrun').hidden = true;
     } else if (c.t === 'indent') {
@@ -2034,8 +2051,7 @@ function kvLearnMain() {
     var cards = Object.keys(st.done).filter(function (id) { return CARD[id] && !st.done[id].skip; }).length, units = 0, games = 0, basic = 0;
     T.tracks.forEach(function (t) {
       units += liveUnits(t).filter(unitDone).length;
-      var b = t.units.filter(function (u) { return u.level === 'b' && live(u); });
-      if (b.length && b.every(unitDone)) basic++;
+      if (levelUnits(t, 'b').length && levelHeld(t, 'b')) basic++;
     });
     Object.keys(st.gb || {}).forEach(function (k) { games += st.gb[k].p || 0; });
     return { cards: cards, units: units, games: games, basic: basic, days: Object.keys(st.days).filter(function (d) { return st.days[d] > 0; }).length, notes: Object.keys(st.notes).length };
@@ -2262,12 +2278,22 @@ function kvLearnMain() {
   function chParse(key) { var m = /^([a-z0-9]+)-([bia])$/.exec(key || ''); return m && TR[m[1]] ? { t: TR[m[1]], lv: m[2] } : null; }
   function levelUnits(t, lv) { return t.units.filter(function (u) { return u.level === lv && live(u); }); }
   function levelLeft(t, lv) { return levelUnits(t, lv).filter(function (u) { return !unitDone(u); }).length; }
+  /* a level someone finished stays finished when we add units to it later: the challenge stays open, the badges stay */
+  function levelHeld(t, lv) { var e = st.chal[chKey(t, lv)]; return !levelLeft(t, lv) || !!(e && (e.seen || e.tries || e.best)); }
+  T.tracks.forEach(function (t) {
+    ['b', 'i', 'a'].forEach(function (lv) {
+      var us = levelUnits(t, lv), old = us.filter(function (u) { return !u.since; }), day = us.reduce(function (m, u) { return u.since ? Math.min(m, Date.parse(u.since) / DAY_MS) : m; }, 1e9);
+      if (day < 1e9 && old.length && old.every(function (u) { return u.cards.every(function (c) { return isDone(c) && st.done[c.id].d <= day; }); })) chEntry(chKey(t, lv)).seen = 1;
+    });
+  });
   function gradable(c) { return (c.t === 'choice' || c.t === 'output' || c.t === 'check') && c.a && c.w && c.w.length >= 2; }
   function chPoolSize(t, lv) { var n = 0; levelUnits(t, lv).forEach(function (u) { n += u.cards.filter(gradable).length; }); return n; }
   function chOpen(t, lv) { return levelUnits(t, lv).length > 0 && chPoolSize(t, lv) >= CH_N; }
   /* shuffle each unit, then take one card from each unit in turn so no unit takes over */
   function chPick(t, lv) {
-    var lists = K.shuffle(levelUnits(t, lv).map(function (u) { return K.shuffle(u.cards.filter(gradable)); })), out = [], more = true;
+    var us = levelUnits(t, lv), mine = us.filter(unitDone);      /* only what the learner has finished, as long as that is enough */
+    if (mine.reduce(function (n, u) { return n + u.cards.filter(gradable).length; }, 0) >= CH_N) us = mine;
+    var lists = K.shuffle(us.map(function (u) { return K.shuffle(u.cards.filter(gradable)); })), out = [], more = true;
     while (more && out.length < CH_N) { more = false; lists.forEach(function (l) { if (l.length && out.length < CH_N) { out.push(l.shift()); more = true; } }); }
     return K.shuffle(out);
   }
@@ -2305,7 +2331,7 @@ function kvLearnMain() {
   function chChip(t, lv) {
     if (!levelUnits(t, lv).length || !chOpen(t, lv)) return '';
     var key = chKey(t, lv), left = levelLeft(t, lv), e = st.chal[key];
-    if (left) return '<span class="chchip lock" role="img" aria-label="' + K.esc(tr('Challenge locked. Finish {n} more units of {level} to unlock.', { n: left, level: LEVEL[lv] })) + '">' + tr('🔒 {n} left', { n: left }) + '</span>';
+    if (!levelHeld(t, lv)) return '<span class="chchip lock" role="img" aria-label="' + K.esc(tr('Challenge locked. Finish {n} more units of {level} to unlock.', { n: left, level: LEVEL[lv] })) + '">' + tr('🔒 {n} left', { n: left }) + '</span>';
     if (e && e.best) return '<a class="chchip on" href="?challenge=' + key + '&view=best" data-chopen="' + key + '" data-view="best" data-from="profile" aria-label="' + K.esc(tr(MEDAL[medalOf(e.best.s)].short) + ' ' + e.best.s + '/10, ' + tr('Open badge')) + '">' + MEDAL[medalOf(e.best.s)].e + ' ' + e.best.s + '/10</a>';
     return '<a class="chchip on" href="?challenge=' + key + '" data-chopen="' + key + '" data-from="profile">' + tr('🏅 Challenge') + '</a>';
   }
@@ -2345,7 +2371,7 @@ function kvLearnMain() {
     CH = { key: key, t: p.t, lv: p.lv };
     if (e.run) return chFinish(true);                          /* a try was left open (reload / closed tab): score it fairly */
     var left = levelLeft(p.t, p.lv);
-    if (left) {
+    if (!levelHeld(p.t, p.lv)) {
       var us = levelUnits(p.t, p.lv), pct = Math.round((us.length - left) / us.length * 100);
       return chShell(p.t, chHead(p.t, p.lv) + '<p class="chmedal" aria-hidden="true">🔒</p><h2 class="uh-title">' + tr('Challenge locked') + '</h2>' +
         '<p class="uh-sub">' + tr('Finish all units of {skill} {level} first. {n} units left.', { skill: chSkill(p.t), level: LEVEL[p.lv], n: left }) + '</p>' +
@@ -2857,7 +2883,7 @@ function kvLearnMain() {
     var best = null, bestDay = -1;
     st.tracks.forEach(function (id) {
       ['b', 'i', 'a'].forEach(function (lv) {
-        var t = TR[id]; if (!chOpen(t, lv) || levelLeft(t, lv)) return;
+        var t = TR[id]; if (!chOpen(t, lv) || !levelHeld(t, lv)) return;
         var e = st.chal[chKey(t, lv)] || { tries: 0 };
         if (e.tries >= CH_TRIES || (e.best && e.best.s >= 9)) return;
         var d = levelUnits(t, lv).reduce(function (m, u) { return u.cards.reduce(function (mm, c) { return Math.max(mm, (st.done[c.id] && st.done[c.id].d) || 0); }, m); }, 0);
@@ -3107,7 +3133,7 @@ function kvLearnMain() {
     return K.shuffle(out);
   }
   function ivName(sk) { return TR[sk] ? TR[sk].name : sk; }
-  function ivLevelNow(sk) { var t = TR[sk]; if (!t) return 'b'; var nu = nextUnit(t); return nu ? nu.level : 'a'; }
+  function ivLevelNow(sk) { var t = TR[sk]; if (!t) return 'b'; var nu = openUnits(t).filter(function (u) { return !u.since; })[0]; return nu ? nu.level : 'a'; }
   function ivShell(t, inner) {
     if (IV && IV.timer) { clearInterval(IV.timer); IV.timer = null; }
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); });
@@ -3395,7 +3421,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=3f2c7ec5';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=39e142b9';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();
