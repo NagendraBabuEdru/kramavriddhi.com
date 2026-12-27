@@ -747,6 +747,9 @@ Independent page, not the government.
 Pinned comment: `Check the last date at your Gram Panchayat. Latest: kramavriddhi.com/updates/ 🛡️`
 
 **Reel 27 – AP Auto Driver Sevalo 2026-27, apply by 24 Dec (reported), English** (`short-27-auto-drivers-en.mp4`)
+
+> ⚠️ **Don't post (27 Dec 2026): applications were reported to close on 24 December.**
+
 ```
 🛺 AP auto, taxi and maxi-cab drivers: ₹15,000. News says apply by 24 December!
 
