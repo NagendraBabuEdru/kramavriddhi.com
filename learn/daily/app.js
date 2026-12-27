@@ -2134,14 +2134,23 @@ function kvLearnMain() {
       return { t: t, n: n, lv: lv };
     }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 4);
   }
+  /* our own font for the picture. A first visit shows the phone's fonts (see compose.py), so the font comes under a name of its own: the page keeps its look */
+  var PGF = '"KV Card", system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+  function pgFont() {
+    if (!PG.font) {
+      var f = new FontFace('KV Card', 'url(/learn/fonts/bricolage-normal-500-800-latin.woff2) format("woff2")', { weight: '500 800' }); document.fonts.add(f);
+      PG.font = f.load().catch(function () { PG.font = null; document.fonts.delete(f); });      /* offline, say: the next tap tries again */
+    }
+    return PG.font;
+  }
   function pgMake() {
     var box = document.getElementById('pgshare'); if (!box) return;
     box.innerHTML = '<p class="muted chmaking" role="status">' + tr('Making your picture…') + '</p>';
-    var te = LANG === 'te', fam = te ? '"Noto Sans Telugu", "Nirmala UI", "Gautami", system-ui, sans-serif' : '"Bricolage Grotesque", system-ui, "Segoe UI", Roboto, Arial, sans-serif', fonts = [];
-    try { fonts = ['500', '700', '800'].map(function (w) { return document.fonts.load(w + ' 40px ' + fam); }); } catch (e) { /* old browser: it draws with the phone's own font */ }
-    Promise.race([Promise.all(fonts), new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}).then(function () {
+    var te = LANG === 'te', fam = te ? '"Noto Sans Telugu", "Nirmala UI", "Gautami", system-ui, sans-serif' : PGF, fonts = [];
+    try { fonts = [pgFont()]; if (te) fonts = fonts.concat(['500', '700', '800'].map(function (w) { return document.fonts.load(w + ' 40px ' + fam, 'అ'); })); } catch (e) { /* old browser: it draws with the phone's own font */ }
+    Promise.race([Promise.all(fonts), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {}).then(function () {
       var x = totals(), dw = doneWords(x), s = streakNow(), name = (st.name || '').trim(), sk = pgSkills(), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
-      var ctx = cv.getContext('2d'), k = te ? 0.88 : 1, INK = '#0C0D12', GREY = '#5A564F', word = '"Bricolage Grotesque", system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+      var ctx = cv.getContext('2d'), k = te ? 0.88 : 1, INK = '#0C0D12', GREY = '#5A564F', word = PGF;
       function put(text, tx, ty, px, weight, color, align, maxW, f) { ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(fitText(ctx, text, maxW, Math.round(px * (f ? 1 : k)), Math.round(px * 0.55), weight, f || fam), tx, ty); }
       function steps(sx, sy, z, w, color) {      /* the rising steps of the logo */
         ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();

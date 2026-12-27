@@ -177,6 +177,13 @@ function learner({ units = 1, part = 0, tracks = ['py'], ok = () => true, streak
       await js(`const i = document.getElementById('pf-name'); i.value = 'Asha'; i.dispatchEvent(new Event('change', { bubbles: true }))`); check('a new name removes the old picture', await text('#pgshare') === '' && !await has('#pgshare img'));
       const named = await make(); check('the name changes the picture', !!named && named.sum !== a.sum && !/Want your name/.test(await text('#pgshare')));
       await js(`delete navigator.canShare; navigator.canShare = undefined`); await make(); check('a phone that cannot share pictures: WhatsApp text and Download', await js(`return [...document.querySelectorAll('#pgshare .chsharebtns > *')].map(e => e.innerText).join('|')`) === 'WhatsApp|Download image');
+      /* a first visit: the page shows the phone's own fonts, only the picture gets ours; without the font file there is still a picture */
+      await b.cdp('Network.setBypassServiceWorker', { bypass: true }); await b.cdp('Network.setCacheDisabled', { cacheDisabled: true });
+      const loaded = () => js(`return [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/"/g, '')).join()`), font = '/learn/fonts/bricolage-normal-500-800-latin.woff2';
+      await open(me, '?profile=1'); const before = await loaded(), ours = await make(); check('the picture has our font, the page keeps its own', before === '' && !!ours && await loaded() === 'KV Card', before + ' / ' + await loaded());
+      s.missing.add(font); await open(me, '?profile=1'); const without = await make(); check('no font file: still a picture, in the phone’s font', !!without && without.w === 1080 && without.sum !== ours.sum);
+      s.missing.delete(font); await js(`document.getElementById('pgshare').innerHTML = ''`); const again = await make(); check('the next tap tries the font again', !!again && again.sum === ours.sum);
+      await b.cdp('Network.setBypassServiceWorker', { bypass: false }); await b.cdp('Network.setCacheDisabled', { cacheDisabled: false });
       await open({ ...me, lang: 'te' }, '?profile=1'); const te = await make(); check('the Telugu picture', !!te && te.sum !== a.sum && te.alt.startsWith(TE.ui['My learning progress']), te && te.alt.slice(0, 60));
     },
 

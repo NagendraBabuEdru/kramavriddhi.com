@@ -18,10 +18,13 @@ Watch: 360 px, Telugu, dark mode, Reels; the page must not move after it opened;
 
 **Step 2 is built (23 Dec 2026).** Where: `learn/daily/app.js` (keepStreak, countGoal, goalCard, goalSwitch, backStrip, mixCards, dayCheck). Test: `node learn/_src/habit_test.js`. It moves the page's own calendar, so a week passes in seconds. Fixed on the way: with the app left open overnight, the next morning's cards were counted for the day before.
 
-**Step 3, decided while building step 2 (not built yet):**
-- Challenge link: `/learn/daily/#duel=py-b.01.3-b.01.4-b.02.1-b.02.5-b.03.2&s=4`. After `#`, so no server sees it. The page head (`compose.py`) moves it into `history.state` before Analytics loads, so it is gone from the address but a reload still works; the ready-made skill list must not show for it. Look every id up strictly.
-- Questions: the 5 answered last in one skill (choice, output, check; not skipped, no opened solution). Fewer than 5: keep "Share on WhatsApp".
-- Chiku's menu: a real link (`href`) in the list, because `window.open` after the sheet closes can be blocked.
-- The page reuses `.chalpage` looks with its own class and its own click handler before `chalClick`.
-- `app.js` needs the skill address list (SLUG) for share links; `check.js` compares it with `skills_info.py`.
-- Events: `duel_make`, `duel_open`, `duel_done`, `listen`, never with card ids or a score.
+**Step 3 is built (27 Dec 2026).** Where: `learn/daily/app.js` (SLUG and shareUrl; the blocks "Listen", "Challenge a friend" and "My progress card"). Test: `node learn/_src/share_test.js`.
+- Challenge link: `/learn/daily/#duel=py-b.01.3-b.01.4-b.02.1-b.02.5-b.03.2&s=4`. After `#`, so our host never sees it, and Analytics does not record that part (measured 24 Dec 2026). So it stays in the address: a reload or a bookmark still works. The ready-made skill list does not show for it (`compose.py`). Every id is looked up; unknown ones are left out.
+- Questions: the 5 answered last in one skill (choice, output, check; not skipped, no opened solution). Fewer than 5: "Share on WhatsApp" stays.
+- Chiku's menu: a real link (`href`) in the list, because a window opened after the sheet closes can be blocked. It stands below the places (UX expert, 27 Dec).
+- The page reuses the `.chalpage` looks with its own class (`duelpage`) and its own click handler before `chalClick`.
+- Listen: voices arrive late on Android, so `html.can-say` shows the button when a fitting one is there. English: a voice on the phone first, Indian English before others. Telugu only with a Telugu voice. `sayCode()` turns `code` in a sentence into words.
+- Progress picture: the fewer skills, the larger the text (WhatsApp shows it small). It loads our font under the name "KV Card", because a first visit shows the phone's own fonts and must not change while a picture is made.
+- Events never carry card ids or a score.
+
+**Step 4, item 14, approved by the UX expert (not built yet):** the date comes from the unit's data (the content reviewer updates it). "Facts checked: Dec 2026" in small grey text under the first link, only for the fast-changing units that have an official link; hidden when older than 6 months. The label of the first link names the page: "Official Azure page: Event Hubs". Start at `learnLinks(c)` in app.js.
