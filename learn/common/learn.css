@@ -1294,6 +1294,10 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .drillcard .drillopts { grid-template-columns: 1fr; }
 .drillcard .drillopts .choice pre { white-space: pre; word-break: normal; overflow-wrap: normal; }
 .editor.hascp { position: relative; }
+/* a first line that would reach under the Copy button starts below it. --len: its characters, 4ch: the line number, 84px: the button, 100%: the width of the box */
+.editor.hascp .snippet { --under: calc((var(--len, 0) * 1ch + 4ch + 84px - 100%) * 999); padding-top: clamp(12px, var(--under), 37px); }
+html.reels-mode .dcard[data-j] .editor.hascp .snippet { padding-top: clamp(8px, var(--under), 37px); }
+.chalpage .editor.hascp .snippet { padding-top: 12px; }      /* no Copy button there */
 .editor .cpbtn.float { position: absolute; top: 6px; right: 6px; z-index: 1; min-height: 28px; padding: 2px 10px; border: 1px solid rgb(255 255 255 / .28); border-radius: 8px; background: rgb(0 0 0 / .35); color: #fff; font: 600 .8rem var(--font-display); cursor: pointer; }
 .editor .cpbtn.float::before { content: ""; position: absolute; inset: -8px -4px; }
 .editor .cpbtn.float.ok { border-color: oklch(70% 0.14 150); color: oklch(85% 0.12 150); }

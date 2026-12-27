@@ -230,6 +230,8 @@ function learner({ units = 1, part = 0, tracks = ['py'], ok = () => true, streak
     /* nothing sticks out of its card, on small phones, in both languages */
     layout: async () => {
       const out = () => js(`const bad = []; document.querySelectorAll('#feed .dcard').forEach(d => { const p = (d.querySelector('.post, .dinner') || d).getBoundingClientRect(); d.querySelectorAll('.btn, .share-btn, .choice, .txtlink, .uh-title, .pfstats, .chalimg, .saybtn, .plearnbox a, .lnote').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > p.right + 1 || r.left < p.left - 1)) bad.push(e.innerText.slice(0, 30) || e.className); if (e.scrollWidth > e.clientWidth + 1 && e.matches('.btn')) bad.push('text too wide: ' + e.innerText.slice(0, 30)); }); }); return [...new Set(bad)].slice(0, 4).join(' | ')`);
+      const covered = () => js(`const all = [...document.querySelectorAll('#feed .hascp')], bad = all.filter(e => { const b = e.querySelector('.cpbtn').getBoundingClientRect(), w = document.createTreeWalker(e.querySelector('.snippet'), 4), r = document.createRange();
+        for (let t; (t = w.nextNode());) { if (t.parentNode.className === 'num') continue; r.selectNodeContents(t); if ([...r.getClientRects()].some(q => q.width > 1 && q.right > b.left + 1 && q.left < b.right && q.top + 2 < b.bottom && q.bottom - 2 > b.top)) return true; } return false; }); return { boxes: all.length, bad: bad.map(e => e.querySelector('.snippet').textContent.replace(/\\s+/g, ' ').slice(0, 40)) };`);
       for (const w of [320, 360]) for (const lang of ['en', 'te']) {
         await b.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: 640, deviceScaleFactor: 2, mobile: true }); const at = w + ' px, ' + lang + ': ', bad = [];
         await open(learner({ units: 1, streak: 2, shSeen: 1, goalDays: 3, lang })); await goalCard(true); bad.push(await out());
@@ -237,6 +239,8 @@ function learner({ units = 1, part = 0, tracks = ['py'], ok = () => true, streak
         await open(learner({ units: 3, streak: 2, lang }), '?profile=1'); bad.push(await out()); await tap('[data-progress]'); await b.until(`document.querySelector('#pgshare img')`, 4000); bad.push(await out());
         await open(lang === 'te' ? learner({ lang }) : null, LINK + '&s=4'); bad.push(await out()); await tap('[data-dugo]'); bad.push(await out()); await play(FIVE, () => true, lang === 'te'); await tap('[data-dunext]'); bad.push(await out());
         check(at + 'the goal card, the profile and the challenge fit', !bad.some(Boolean), bad.filter(Boolean).join(' / '));
+        const code = []; for (const reels of [false, true]) { await open(learner({ units: 3, lang, reels })); code.push(await covered()); }      /* unit 4 of Python has long first lines */
+        check(at + 'the Copy button covers no code', code.every(c => c.boxes >= 4 && !c.bad.length), JSON.stringify(code));
       }
     }
   };

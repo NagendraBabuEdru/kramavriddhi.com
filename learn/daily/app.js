@@ -377,7 +377,7 @@ function kvLearnMain() {
       ? '<ol class="bug-lines">' + lines.map(function (l, n) {
           return '<li><button type="button" class="bugline" data-line="' + n + '"><span class="num" aria-hidden="true">' + (n + 1) + '</span><span class="src">' + hlLine(l, lang) + '</span></button></li>';
         }).join('') + '</ol>'
-      : '<pre class="snippet">' + lines.map(function (l, n) { return '<span class="num" aria-hidden="true">' + (n + 1) + '</span>' + hlLine(l, lang); }).join('\n') + '</pre>') + '</div>';
+      : '<pre class="snippet"' + (copy && !file ? ' style="--len:' + lines[0].length + '"' : '') + '>' + lines.map(function (l, n) { return '<span class="num" aria-hidden="true">' + (n + 1) + '</span>' + hlLine(l, lang); }).join('\n') + '</pre>') + '</div>';
   }
   function shuffleDiff(items) {
     var a = items, tries = 0;
