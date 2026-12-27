@@ -1149,6 +1149,89 @@ for (const [id, en, te] of [[27, 'Apply only at your village or ward secretariat
   end.html = end.html.replace('Apply only on the official portal.', en).replace('అధికారిక పోర్టల్‌లో మాత్రమే దరఖాస్తు చేయండి', te);
 }
 
+// ---------------------------------------------------------------- Shorts 31-33: Aadhaar (facts from uidai.gov.in, 27 Dec 2026)
+SHORTS[31] = {
+  file: 'short-31-aadhaar-child-update-en', lang: 'en', duration: 33, tag: '🆓 Free for ages 5–17', tagColor: '#0f766e', music: { root: 57, seed: 3 },
+  scenes: [
+    { start: 0, dark: true, html: `
+      <div class="kicker" data-in="0" data-dur="0.4">Parents, check your child's Aadhaar</div>
+      <div class="mega" data-in="0.3" data-fx="pop" data-pulse>FREE</div>
+      <div class="h2" data-in="0.8">Biometric update, ages 5 to 17</div>
+      <div class="sub te mt" data-in="1.4">పిల్లల ఆధార్ బయోమెట్రిక్ అప్‌డేట్ ఉచితం</div>
+      <div class="pill" data-in="2.0" data-fx="pop">Till 30 September 2027</div>` },
+    { start: 4.5, cls: 'compact', html: `
+      <div class="label" data-in="0.1">Mandatory Biometric Update</div>
+      <div class="h2" data-in="0.2">When is it needed?</div>
+      ${point(5, 'Around age 5: give biometrics', '5 ఏళ్ల వయసులో వేలిముద్రలు, ఐరిస్', 1.0)}
+      ${point(15, 'At age 15: update them again', '15 ఏళ్లకు మళ్లీ అప్‌డేట్ చేయాలి', 2.8)}
+      <div class="warn" data-in="4.8" data-fx="pop">Under 5, biometrics are not taken<div class="e te">5 ఏళ్ల లోపు పిల్లలకు బయోమెట్రిక్స్ తీసుకోరు</div></div>` },
+    { start: 14, dark: true, cls: 'compact', html: `
+      <div class="label" data-in="0.1">What to do</div>
+      <div class="h2" data-in="0.2">Visit an Aadhaar centre</div>
+      ${point(1, 'Take your child along', 'పిల్లలను వెంట తీసుకెళ్లండి', 1.0)}
+      ${point(2, "Carry the child's Aadhaar", 'పిల్లల ఆధార్ తీసుకెళ్లండి', 2.6)}
+      ${point(3, 'Find a centre on uidai.gov.in', 'uidai.gov.in లో కేంద్రం వెతకండి', 4.2)}
+      <div class="para" data-in="5.8">Questions? Call 1947 (toll free)</div>` },
+    { start: 26, cls: 'end', html: endCardEn('Share with parents! 👨‍👩‍👧', 'తల్లిదండ్రులకు షేర్ చేయండి') },
+  ],
+};
+
+SHORTS[32] = {
+  file: 'short-32-aadhaar-app-en', lang: 'en', duration: 33, tag: '📱 Aadhaar App', tagColor: '#0f766e', music: { root: 55, seed: 4 },
+  scenes: [
+    { start: 0, dark: true, html: `
+      <div class="kicker" data-in="0" data-dur="0.4">New mobile number?</div>
+      <div class="h1" data-in="0.3" data-fx="pop">Update it in Aadhaar from your phone</div>
+      <div class="sub te mt" data-in="1.4">ఫోన్ నుంచే ఆధార్‌లో మొబైల్ నంబర్ మార్చుకోండి</div>
+      <div class="pill" data-in="2.0" data-fx="pop">📱 Official Aadhaar App</div>` },
+    { start: 4.5, cls: 'compact', html: `
+      <div class="label" data-in="0.1">In the Aadhaar App</div>
+      <div class="h2" data-in="0.2">What can you do?</div>
+      ${point('✓', 'Update your mobile number', 'మొబైల్ నంబర్ అప్‌డేట్', 1.0)}
+      ${point('✓', 'Update your address', 'చిరునామా అప్‌డేట్ (₹75 ఫీజు)', 2.6)}
+      ${point('✓', 'Lock or unlock your biometrics', 'బయోమెట్రిక్స్ లాక్ / అన్‌లాక్', 4.2)}
+      <div class="para" data-in="5.8">Address update fee: ₹75</div>` },
+    { start: 15, dark: true, cls: 'compact', html: `
+      <div class="label" data-in="0.1">Stay safe</div>
+      <div class="h2" data-in="0.2">Get the right app</div>
+      ${point(1, 'Name: Aadhaar, by UIDAI', 'UIDAI అధికారిక యాప్ మాత్రమే', 1.0)}
+      ${point(2, 'Play Store or App Store only', 'ప్లే స్టోర్ / యాప్ స్టోర్ నుంచే', 2.6)}
+      ${point('!', 'Never install it from a message link', 'మెసేజ్ లింక్ నుంచి ఇన్‌స్టాల్ చేయొద్దు', 4.2)}` },
+    { start: 26, cls: 'end', html: endCardEn('Share with your family! 📱', 'కుటుంబంతో షేర్ చేయండి') },
+  ],
+};
+
+SHORTS[33] = {
+  file: 'short-33-aadhaar-safety-en', lang: 'en', duration: 33, tag: '🔒 Aadhaar safety', tagColor: '#d97706', music: { root: 53, seed: 5 },
+  scenes: [
+    { start: 0, dark: true, html: `
+      <div class="kicker" data-in="0" data-dur="0.4">Someone calls about your Aadhaar?</div>
+      <div class="mega" data-in="0.3" data-fx="pop" data-pulse>STOP</div>
+      <div class="h2" data-in="0.9">Never tell anyone your OTP</div>
+      <div class="sub te mt" data-in="1.6">ఆధార్ OTP ఎవరికీ చెప్పొద్దు</div>` },
+    { start: 4.5, cls: 'compact', html: `
+      <div class="label" data-in="0.1">3 simple habits</div>
+      <div class="h2" data-in="0.2">Protect your Aadhaar</div>
+      ${point(1, 'Never share an OTP on a call or chat', 'కాల్ / చాట్‌లో OTP చెప్పొద్దు', 1.0)}
+      ${point(2, 'Do not open unknown "update" links', 'తెలియని అప్‌డేట్ లింక్‌లు తెరవొద్దు', 2.8)}
+      ${point(3, "Don't post your Aadhaar card online", 'ఆధార్ ఫోటో ఆన్‌లైన్‌లో పెట్టొద్దు', 4.6)}` },
+    { start: 14.5, dark: true, cls: 'compact', html: `
+      <div class="label" data-in="0.1">Extra protection</div>
+      <div class="h2" data-in="0.2">🔒 Lock your biometrics</div>
+      <div class="para" data-in="1.0">Use the official Aadhaar App or myAadhaar</div>
+      <div class="para" data-in="2.6">Unlock when you need your fingerprint or iris</div>
+      <div class="sub te" data-in="3.4">అవసరమైనప్పుడు అన్‌లాక్ చేసుకోండి</div>
+      <div class="warn" data-in="5.0" data-fx="pop">Aadhaar helpline: 1947<div class="e te">ఆధార్ హెల్ప్‌లైన్ 1947</div></div>` },
+    { start: 26, cls: 'end', html: endCardEn('Share with your parents! 🔒', 'అమ్మానాన్నలకు షేర్ చేయండి') },
+  ],
+};
+
+for (const id of [31, 32, 33]) {
+  const end = SHORTS[id].scenes[SHORTS[id].scenes.length - 1];
+  end.html = end.html.replace('Apply only on the official portal.', 'Use only official Aadhaar services.')
+    .replace('అధికారిక పోర్టల్‌లో మాత్రమే దరఖాస్తు చేయండి', 'అధికారిక ఆధార్ సేవలనే వాడండి');
+}
+
 // Step 2 of the checker demo: fields fill in after each tap, then the button is pressed.
 function phoneFrame(lt, root) {
   const on = (id, t) => { const v = lt >= t; root.querySelector('#v' + id).style.opacity = v ? 1 : 0; root.querySelector('#ph' + id).style.opacity = v ? 0 : 1; };

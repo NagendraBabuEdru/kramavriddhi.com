@@ -825,3 +825,51 @@ Independent page, not the government. We never ask for Aadhaar, OTP or money.
 #PMFBY #CropInsurance #PaddyFarmers #APFarmers #Kramavriddhi
 ```
 Pinned comment: `Guide: kramavriddhi.com/schemes/pm-fasal-bima-yojana/ · Paddy till 31 Dec 🌾`
+
+**Reel 31 – Aadhaar: child biometric update free till 30 Sept 2027, English** (`short-31-aadhaar-child-update-en.mp4`)
+```
+👧 Parents: your child's Aadhaar biometric update is FREE (ages 5–17) till 30 September 2027.
+
+✅ Needed around age 5 and again at 15
+🏢 Visit an Aadhaar centre with your child
+☎️ Helpline 1947
+
+⚠️ Independent channel, not UIDAI. Never share your OTP.
+Full details: link in bio
+
+#Aadhaar #AadhaarUpdate #UIDAI #Parents #Kramavriddhi
+```
+Pinned comment: `Free for ages 5-17 till 30 September 2027. Details: uidai.gov.in 💛`
+
+**Reel 32 – Aadhaar App: update mobile number from your phone, English** (`short-32-aadhaar-app-en.mp4`)
+```
+📱 New number? Update it in Aadhaar from the official Aadhaar App.
+
+✅ Mobile number update
+✅ Address update (₹75)
+✅ Biometric lock / unlock
+⚠️ Install only from Play Store / App Store
+
+⚠️ Independent channel, not UIDAI. Never share your OTP.
+Full details: link in bio
+
+#Aadhaar #AadhaarApp #UIDAI #AadhaarUpdate #Kramavriddhi
+```
+Pinned comment: `Install the Aadhaar app only from the Play Store / App Store. Helpline 1947.`
+
+**Reel 33 – Aadhaar safety: protect it from fraud, English** (`short-33-aadhaar-safety-en.mp4`)
+```
+🔒 Keep your Aadhaar safe.
+
+1️⃣ Never tell an OTP on a call or chat
+2️⃣ No unknown "update" links
+3️⃣ Don't post your card online
+🔒 Lock biometrics in the Aadhaar App
+☎️ Helpline 1947
+
+⚠️ Independent channel, not UIDAI.
+
+#Aadhaar #CyberSafety #OnlineFraud #UIDAI #Kramavriddhi
+```
+Pinned comment: `Share this with your parents. Aadhaar helpline 1947. 🔒`
+

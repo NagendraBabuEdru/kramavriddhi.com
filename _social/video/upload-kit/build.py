@@ -14,7 +14,7 @@ F = '`' * 3
 
 DEADLINE = {'23': '31 Mar', '28': '31 Dec', '29': '31 Dec', '30': '31 Dec'}
 CHECK = {'5'}  # date-sensitive: check the guide before posting
-APPROVAL = {'24', '25'}  # waiting for the owner's yes
+APPROVAL = {'24', '25', '31', '32', '33'}  # waiting for the owner's yes
 SKIP = {'27': 'closed 24 Dec', '26': 'camps ended 18 Dec', '10': 'closed 15 Dec', '1': 'old date', '2': 'outdated', '4': 'old date', '6': 'outdated',
         '7': 'old date', '8': 'old date', '14': 'paid 30 Oct',
         '15': 'period ended', '19': 'not confirmed', '22': 'launched, rules changed'}  # don't post
@@ -30,7 +30,8 @@ TOPIC = {
     '24': 'Kramavriddhi Learn: free tech skills', '25': 'Kramavriddhi Learn: try a card',
     '26': 'Indiramma Bima: register by 18 Dec (reported)',
     '27': 'AP Auto Driver Sevalo: apply by 24 Dec (reported)', '28': 'Pragati: last date 31 Dec',
-    '29': 'Central Sector Scholarship: last date 31 Dec', '30': 'AP paddy insurance: by 31 Dec'}
+    '29': 'Central Sector Scholarship: last date 31 Dec', '30': 'AP paddy insurance: by 31 Dec',
+    '31': 'Aadhaar: free child update', '32': 'Aadhaar App: mobile number', '33': 'Aadhaar safety'}
 
 shorts = []
 for m in re.finditer(r'^## Short (\d+): (.*?) \(`(.*?)`\)\n(.*?)(?=^## |^# |\Z)', up, re.S | re.M):
