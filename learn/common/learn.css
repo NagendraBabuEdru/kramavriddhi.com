@@ -652,7 +652,7 @@ html.reels-mode .daily .dcard.sharedhead { background: var(--color-paper); borde
 /* Learn feed v9: checkpoints and test-out */
 .post .dtype.check-type { display: inline-block; border-radius: var(--crad, 999px); padding: 4px 12px; background: color-mix(in oklab, var(--color-success) 16%, var(--cbox, var(--color-paper))); color: var(--cink, var(--color-ink)); letter-spacing: 0.04em; margin-bottom: var(--space-sm); }
 .uh-test { display: grid; gap: 6px; margin: var(--space-md) 16px 0; }
-.uh-test .btn { justify-self: start; border-radius: 999px; box-shadow: none; }
+.uh-test .btn { justify-self: start; border-radius: 24px; box-shadow: none; white-space: normal; text-align: left; }
 .uh-test span { font-size: var(--text-sm); color: var(--color-muted); }
 .dcard.skipped { display: none; }
 
@@ -892,7 +892,7 @@ html.reels-mode .memecard .meme { min-height: 46svh; }
 @media (prefers-reduced-motion: reduce) { .swcard, .swcard.goL, .swcard.goR { transition: none; transform: none; } }
 .arcplay { user-select: none; -webkit-user-select: none; }
 .swnext { display: block; margin: 8px auto 0; border-radius: 999px; box-shadow: none; }
-.introbtns .btn { min-width: 0; white-space: normal; text-align: center; }
+.introbtns .btn { min-width: 0; white-space: normal; text-align: center; line-height: 1.3; padding-block: 6px; }
 .swrules { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--color-paper); border: 1px dashed var(--color-rule-2); font-size: .92rem; }
 .swrules ul { margin: 4px 0 0; padding-left: 18px; }
 .swrules li { margin: 2px 0; }
@@ -974,7 +974,7 @@ html.reels-mode .dcard[data-j] .phead { padding-block: 8px; margin-bottom: 8px; 
 html.reels-mode .dcard[data-j] .snippet { padding-block: 8px; }
 html.reels-mode .helpbar { flex-wrap: nowrap; gap: 6px; }
 html.reels-mode .hbtn { min-height: 44px; padding: 4px 10px; }
-html.reels-mode .dcard.answered .dtype { display: none; }
+html.reels-mode .dcard.answered .dtype, html.reels-mode .dcard.answered .sayrow { display: none; }
 /* ux7 right/wrong also shown by a mark, not only colour */
 .choice.right::after, .bugline.right::after, .ord.right::after { content: "✓"; margin-left: auto; padding-left: 8px; font: 800 1.25rem var(--font-display); color: var(--ok-ink); }
 .choice.wrong::after, .bugline.wrong::after, .ord.wrong::after { content: "✗"; margin-left: auto; padding-left: 8px; font: 800 1.25rem var(--font-display); color: var(--err-ink); }
@@ -988,8 +988,8 @@ html.reels-mode .dcard.answered .dtype { display: none; }
 /* ux9 daily goal card */
 .goalcard .post { text-align: center; padding: var(--space-lg) var(--space-md); }
 .goalcard .goalfire { margin: 0; font: 800 3.5rem/1 var(--font-display); }
-.goalcard .goalbtns { display: grid; gap: 8px; margin-top: var(--space-md); }
-.goalcard .goalbtns .btn { justify-content: center; border-radius: 12px; min-height: 48px; }
+.goalcard .goalbtns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: var(--space-md); }
+.goalcard .goalbtns .btn { justify-content: center; border-radius: 12px; min-height: 48px; white-space: normal; text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .goalcard .post { animation: goalin 420ms var(--ease-out); } }
 @keyframes goalin { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
 /* ux10 intro extras folded away */
@@ -1057,9 +1057,9 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .chstats strong { font-size: 1.25rem; }
 .chshare { margin-top: var(--space-md); }
 .chalimg { display: block; width: 100%; max-width: 360px; margin: 8px auto; border-radius: 12px; box-shadow: 0 4px 18px rgb(0 0 0 / .18); }
-.chsharebtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: var(--space-sm) 0; }
+.chsharebtns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: var(--space-sm) 0; }
 .chsharebtns .btn.go { grid-column: 1 / -1; }
-.chsharebtns > * { justify-content: center; min-height: 44px; display: inline-flex; align-items: center; border-radius: 12px; }
+.chsharebtns > * { justify-content: center; min-height: 44px; display: inline-flex; align-items: center; border-radius: 12px; padding-inline: 6px; white-space: normal; text-align: center; line-height: 1.2; }
 .chsharebtns .share-btn.li { background: #0A66C2; color: #fff; }
 .chname { display: grid; gap: 8px; text-align: left; }
 .chname input { min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--color-rule); font: inherit; }
@@ -1256,7 +1256,7 @@ html.reels-mode .daily .dcard[data-j] .pactions { margin-top: auto; }
 .bsgrab { display: block; width: 40px; height: 4px; margin: 4px auto 10px; border-radius: 2px; background: var(--color-rule, #ccc); }
 .bspanel h2 { margin: 0 0 8px; font: 800 1.15rem var(--font-display); }
 .bslist { list-style: none; margin: 0; padding: 0; }
-.bsitem { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--color-rule, #eee); background: none; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.bsitem { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--color-rule, #eee); background: none; text-align: left; text-decoration: none; color: inherit; font: inherit; cursor: pointer; }
 .bsitem:focus-visible { background: var(--color-paper-2, #f3f3f3); }
 @media (hover: hover) { .bsitem:hover { background: var(--color-paper-2, #f3f3f3); } }
 .bsic { width: 28px; text-align: center; font-size: 1.25rem; flex: none; }
@@ -1547,3 +1547,26 @@ html.reels-mode .inreels { display: inline; }
 .backstrip .kicker { flex: 1 1 100%; font-size: 1.0625rem; letter-spacing: 0; text-transform: none; color: var(--color-ink); }
 .backstrip .small { font-size: 1rem; color: var(--color-ink-2); }
 .backstrip .txtlink { order: 4; padding: 0; justify-content: flex-start; text-align: left; }
+
+/* ===== Challenge a friend (audit Batch 5, 27 Dec 2026): the friend's page has the look of the level challenge ===== */
+.duelpage .dres { text-align: left; }
+.duelpage .duscore { grid-template-columns: 1fr 1fr; }
+.duelpage .duscore strong { font-size: 2rem; }
+.duelpage .duscore .win { background: var(--color-accent-paper); box-shadow: inset 0 0 0 2px var(--go); }
+.duleave { margin-top: var(--space-md); }
+
+/* ===== Listen: beside the "Learn" label. It has its own place, so nothing moves when the phone's voices arrive late ===== */
+.sayrow { position: relative; }
+.saybtn { display: none; position: absolute; right: -10px; bottom: calc(var(--space-sm) - 8px); place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+html.can-say .saybtn { display: grid; }
+.saybtn svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.saybtn.on { background: var(--cbtn, var(--go)); color: var(--cbtn-ink, var(--color-accent-ink)); }
+@media (hover: hover) { .saybtn:not(.on):hover { background: color-mix(in oklab, currentColor 10%, transparent); } }
+
+/* ===== My progress card ===== */
+.profile .share .btn { flex: 1 1 100%; border-radius: 12px; box-shadow: none; }
+.profile p > .btn { white-space: normal; text-align: center; border-radius: 12px; box-shadow: none; }      /* "Try Interview Prep: ..." ran off a narrow phone */
+.chalimg[width] { height: auto; }
+
+/* very narrow phones (or a large text size): the two main buttons of the first screen and the profile stand below each other */
+@media (max-width: 340px) { .introbtns { grid-template-columns: minmax(0, 1fr); } }

@@ -36,7 +36,7 @@ DAILY_HEAD = """(function(){
       have=localStorage.getItem('kv-sw')==='1'||Date.now()-localStorage.getItem('kv-fonts')<6e5}catch(e){}
     te=/[?&]lang=te/.test(q)||(/"lang":"te"/.test(r)&&!/[?&]lang=en/.test(q));
     if(te)add({rel:'preload',as:'script',href:'/learn/daily/te.js?v=auto'});
-    if(!/"tracks":\\["/.test(r)&&!/card=/.test(location.hash)&&!/[?&](skill|interview|profile|challenge)=/.test(q)){
+    if(!/"tracks":\\["/.test(r)&&!/(card|duel)=/.test(location.hash)&&!/[?&](skill|interview|profile|challenge)=/.test(q)){
       H.className+=te?' pick-te lang-te':' pick-en';if(te)H.lang='te'}
     if(have)d.write('<link rel="preload" href="/learn/fonts/bricolage-normal-500-800-latin.woff2" as="font" type="font/woff2" crossorigin>'+
       '<link rel="stylesheet" href="/learn/common/fonts.css?v=auto">'+(te?'<link rel="stylesheet" href="/learn/common/fonts-te.css?v=auto">':''));

@@ -43,6 +43,11 @@ function kvLearnMain() {
     return '<div class="langsw" role="group" aria-label="Language / భాష"><button type="button" data-lang="en" aria-pressed="' + (lang === 'en') + '">English</button><button type="button" data-lang="te" lang="te" aria-pressed="' + (lang === 'te') + '">తెలుగు</button></div>';
   } /* langSwitch */
   var URL = 'https://kramavriddhi.com/learn/daily/';
+  /* the public page of each skill: the same list as in learn/_src/skills_info.py (check.js compares them) */
+  var SLUG = { py: 'python', az: 'azure-data-engineering', de: 'data-engineering', snow: 'snowflake', aws: 'aws', gcp: 'google-cloud', git: 'git', lx: 'linux', rh: 'red-hat',
+    sql: 'sql', pbi: 'power-bi', dk: 'docker', k8s: 'kubernetes', ans: 'ansible', ops: 'devops-ci-cd' };
+  /* where a shared text leads: about one skill, to the page of that skill (its preview names it; those pages are in English), else to the feed */
+  function shareUrl(ids) { return LANG === 'te' ? URL + '?lang=te' : ids.length === 1 ? 'https://kramavriddhi.com/learn/skills/' + SLUG[ids[0]] + '/' : URL; }
   var DAY_MS = 86400000, FULL_DAY = T.goal || 6, GOAL = FULL_DAY;      /* GOAL: cards a day, 1, 3 or 6, the learner's own choice */
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LEVEL = { b: tr('Basic'), i: tr('Intermediate'), a: tr('Advanced') };
@@ -311,6 +316,8 @@ function kvLearnMain() {
     user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg>',
     reels: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M3.5 8.5h17M8 3.5l3 5M13.5 3.5l3 5M10.5 12v5l4.3-2.5z"/></svg>',
     book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8v14c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8zM12 6.3v14"/></svg>',
+    say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l5 4.5V5l-5 4.5zM16 9.2a4.2 4.2 0 0 1 0 5.6M18.6 6.6a7.8 7.8 0 0 1 0 10.8"/></svg>',
+    hush: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>',
     logo: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24h6v-5h6v-5h6V8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
@@ -718,7 +725,7 @@ function kvLearnMain() {
     var s = K.installState(), t = st.remTime || '19:00';
     return '<div class="appbox" id="appbox">' +
       (s === 'installed' ? '' : '<div class="approw">' +
-        (s === 'prompt' ? '<button type="button" class="btn go" data-install>' + tr('📲 Install the app') + '</button>' : '<button type="button" class="btn ghost" data-installhelp aria-expanded="false">' + tr('📲 Get the app') + '</button>') +
+        (s === 'prompt' ? '<button type="button" class="btn ' + (st.rem ? 'ghost' : 'go') + '" data-install>' + tr('📲 Install the app') + '</button>' : '<button type="button" class="btn ghost" data-installhelp aria-expanded="false">' + tr('📲 Get the app') + '</button>') +
         '<button type="button" class="btn ghost" data-rem aria-expanded="false">' + tr('⏰ Daily reminder') + '</button></div>' +
         (s === 'prompt' ? '' : '<p class="apphelp" id="installhelp" hidden>' + INSTALL_HELP[s] + '</p>')) +
       (s === 'installed' ? '<div class="approw one"><button type="button" class="btn ghost" data-rem aria-expanded="false">' + tr('⏰ Daily reminder') + '</button></div>' : '') +
@@ -743,7 +750,7 @@ function kvLearnMain() {
       return;
     }
     var nm = e.target.closest('[data-name]');
-    if (nm) { st.name = nm.value.trim().slice(0, 40); save(); var av = document.getElementById('pf-av'); if (av) av.innerHTML = avatar(); return; }
+    if (nm) { st.name = nm.value.trim().slice(0, 40); save(); var av = document.getElementById('pf-av'); if (av) av.innerHTML = avatar(); var pg = document.getElementById('pgshare'); if (pg) pg.innerHTML = ''; return; }      /* a picture with the old name goes away */
     var ti = e.target.closest('[data-remtime]'); if (!ti || !ti.value) return;
     st.remTime = ti.value; save();
     var g = feed.querySelector('[data-remg]'); if (g) g.href = K.reminderGoogle(ti.value);
@@ -836,7 +843,8 @@ function kvLearnMain() {
       '<span class="dcount">' + (rev ? '🔁' : mix ? '🔀' : (c.pos + 1) + '/' + u.cards.length) + '</span>' +
       (rev || mix ? '' : '<span class="ubar" aria-hidden="true"><i style="width:' + Math.round((c.pos + 1) / u.cards.length * 100) + '%"></i></span>') + '</header>' +
       (rev ? '<p class="dtype review-type">🔁 ' + tr('Review') + (st.review[c.id] && st.review[c.id].step ? ' ' + tr('{n} of 3', { n: st.review[c.id].step + 1 }) : '') + '</p>' : mix ? '<p class="dtype review-type">🔀 ' + tr('Mixed practice') + ' · ' + tr('Unit {n}', { n: u.n }) + '</p>' : '') +
-      '<p class="dtype' + (isGame ? ' game-type' : c.t === 'learn' ? ' learn-type' : c.t === 'check' ? ' check-type' : '') + '">' + (isGame ? '🎮 ' : c.t === 'learn' ? '💡 ' : c.t === 'check' ? '✅ ' : '') + (c.t === 'output' ? (c.q ? TYPE.choice : stdText(c)) : TYPE[c.t]) + '</p>';
+      (c.t === 'learn' ? '<div class="sayrow"><p class="dtype learn-type">💡 ' + TYPE.learn + '</p><button type="button" class="saybtn" data-say aria-label="' + tr('Listen') + '">' + ICON.say + '</button></div>'
+        : '<p class="dtype' + (isGame ? ' game-type' : c.t === 'check' ? ' check-type' : '') + '">' + (isGame ? '🎮 ' : c.t === 'check' ? '✅ ' : '') + (c.t === 'output' ? (c.q ? TYPE.choice : stdText(c)) : TYPE[c.t]) + '</p>');
     var body = '';
     if (c.t === 'learn') body = '<h2 class="dq">' + K.esc(c.title) + '</h2><p class="lbody">' + gl(K.rich(c.body)) + '</p>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
       '<div class="mbar"><button type="button" class="btn go" data-got>' + tr('Got it ✓') + '</button></div>';
@@ -1081,10 +1089,11 @@ function kvLearnMain() {
     setTimeout(function () { liveBox.textContent = text; }, 120);
   }
   /* the card right after the one that reached the goal (UX expert, 23 Dec 2026): three buttons at most. The reminder is the main one until it is set;
-     after three goal days without a tap it is only a link. The Home screen is offered once, on the second goal day */
+     after three goal days without a tap it is only a link. The Home screen is offered once, on the second goal day. "Challenge a friend" carries the
+     result; with fewer than five answered questions it is a plain share */
   function goalCard(sec) {
     if (!sec || !feed.contains(sec) || document.getElementById('c-goal')) return;
-    var s = streakNow() || 1, n = shields(), app = K.installState(), rem = !st.rem && (st.remAsk || 0) < 3, addApp = goalDays() > 1 && app !== 'installed' && !st.appAsk;
+    var s = streakNow() || 1, n = shields(), app = K.installState(), rem = !st.rem && (st.remAsk || 0) < 3, addApp = goalDays() > 1 && app !== 'installed' && !st.appAsk, du = duelPick();
     var line = s > 1 ? tr('{n} days in a row.', { n: s }) + ' ' + tr('Come back tomorrow to keep your streak.') + (st.best > s ? ' ' + tr('Your best: {n}.', { n: st.best }) : '')
       : st.best > 1 ? tr('New start today. Your best is {n} days.', { n: st.best }) : tr('Good place to stop. Come back tomorrow to keep your streak.');
     var sh = !st.shSeen && n ? tr(n > 1 ? '🛡️ You have {n} shields: if you miss a day, your streak is safe.' : '🛡️ You have 1 shield: if you miss a day, your streak is safe.', { n: n }) : newShield ? tr('🛡️ New shield earned') : '';
@@ -1093,7 +1102,8 @@ function kvLearnMain() {
       '<p class="kicker">' + todayLine() + '</p><p class="goalfire" aria-hidden="true">🔥' + s + '</p><h2 class="uh-title">' + tr('Daily goal done!') + '</h2>' +
       '<p class="uh-sub">' + line + '</p>' + (sh ? '<p class="shline">' + sh + '</p>' : '') +
       '<div class="goalbtns">' + (rem ? '<a class="btn go" ' + remLink : '<button type="button" class="btn go" data-next>' + tr('Keep going ↓') + '</button>') +
-      '<a class="btn ghost" href="' + K.wa(tr('I finished my daily goal on Kramavriddhi Learn. Streak: {n} days 🔥', { n: s }) + ' ' + URL + (LANG === 'te' ? '?lang=te' : '')) + '" target="_blank" rel="noopener">' + tr('Share on WhatsApp') + '</a>' +
+      (du ? '<a class="btn ghost" data-duel="goal" href="' + K.wa(duelText(du)) + '" target="_blank" rel="noopener">' + tr('💬 Challenge a friend') + '</a>'
+        : '<a class="btn ghost" href="' + K.wa(tr('I finished my daily goal on Kramavriddhi Learn. Streak: {n} days 🔥', { n: s }) + ' ' + shareUrl(st.tracks)) + '" target="_blank" rel="noopener">' + tr('Share on WhatsApp') + '</a>') +
       (rem ? '<button type="button" class="btn ghost" data-next>' + tr('Keep going ↓') + '</button>' : st.rem ? '' : '<a class="txtlink" ' + remLink) +
       (addApp ? '<button type="button" class="txtlink" data-goalapp' + (app === 'prompt' ? '' : ' aria-expanded="false"') + '>' + tr('📲 Add Learn to your Home screen') + '</button><p class="apphelp" hidden>' + (INSTALL_HELP[app] || '') + '</p>' : '') +
       '</div></div></section>');
@@ -1226,6 +1236,7 @@ function kvLearnMain() {
     var io = e.target.closest('[data-ivopen]'); if (io) { e.preventDefault(); ivOpen(io.getAttribute('data-ivopen') || null, io.getAttribute('data-from') || 'profile'); return; }
     if (ivClick(e)) return;
     var cp = e.target.closest('[data-copy]'); if (cp && !e.target.closest('.chalpage')) { copyCode(cp); return; }
+    var sy = e.target.closest('[data-say]'); if (sy) { sayCard(sy); return; }
     if (e.target.closest('[data-bopen]')) { if (BUD) BUD.open(); return; }
     if (e.target.closest('[data-drill]')) { drillStart(e.target.closest('.dcard').previousElementSibling); return; }
     var dsec = e.target.closest('.drillcard'); if (dsec) { drillClick(e, dsec); return; }
@@ -1239,7 +1250,7 @@ function kvLearnMain() {
     var bm = e.target.closest('[data-bmode]');
     if (bm) { st.buddy = st.buddy || {}; st.buddy.mode = bm.getAttribute('data-bmode'); save(); K.track('buddy_setting', { mode: st.buddy.mode, calm: st.buddy.calm ? 1 : 0 }); renderProfile(); return; }
     if (e.target.closest('[data-bcalm]')) { st.buddy = st.buddy || {}; st.buddy.calm = !st.buddy.calm; save(); K.track('buddy_setting', { mode: st.buddy.mode || 'on', calm: st.buddy.calm ? 1 : 0 }); renderProfile(); if (BUD) BUD.place(); return; }
-    if (chalClick(e)) return;
+    if (duelClick(e) || chalClick(e) || pgClick(e)) return;
     if (e.target.closest('[data-profile]')) { e.preventDefault(); openProfile(); return; }
     if (e.target.closest('[data-back]')) { e.preventDefault(); history.replaceState(null, '', location.pathname); renderFeed(true); return; }
     if (e.target.closest('[data-reels]')) { setReels(!st.reels); return; }
@@ -1302,7 +1313,7 @@ function kvLearnMain() {
     if (isDone(c) && sec.classList.contains('answered')) return;
     var hb = e.target.closest('[data-hint], [data-reveal]');
     if (hb) { if (!sec.classList.contains('answered')) helpClick(sec, j, c, hb); return; }
-    if (c.t === 'learn') { if (e.target.closest('[data-got]')) { e.target.closest('.mbar').hidden = true; record(j, true); result(j, true, false, tr('✓ Got it')); } return; }
+    if (c.t === 'learn') { if (e.target.closest('[data-got]')) { sayStop(); e.target.closest('.mbar').hidden = true; record(j, true); result(j, true, false, tr('✓ Got it')); } return; }
     if (c.t === 'pipe') return pipeClick(sec, j, e);
     if (c.t === 'indent') return indentClick(sec, j, e);
     if (c.t === 'cmd') return cmdClick(sec, j, e);
@@ -1390,7 +1401,7 @@ function kvLearnMain() {
     (function one() { var el = next.shift(); if (el) quiet(function () { el.style.contentVisibility = 'visible'; one(); }, { timeout: 1500 }); })();
   }
   function scrollToCard(el) {
-    slideTo(el); setTimeout(function () { ahead(el); }, 400);
+    sayStop(); slideTo(el); setTimeout(function () { ahead(el); }, 400);
     focusSoon(el.querySelector('.dtype, .kicker, .dq, .uh-title, h2') || el.querySelector('button:not([disabled]):not([hidden]), a'), 400);   /* the card's first words, not answer A */
   }
 
@@ -1915,7 +1926,7 @@ function kvLearnMain() {
     var n = todayCount(), s = streakNow(), more = qi < queue.length;
     var open = st.tracks.some(function (id) { return !!nextUnit(TR[id]); });   /* the last units can be on screen but not answered yet */
     var left = feedCards.some(function (c, j) { return (feedModes[j] === 'review' || feedModes[j] === 'mix') && !reviewNote[j]; });      /* today's practice that is still open */
-    var share = 'I am learning ' + st.tracks.map(function (id) { return TR[id].name; }).join(', ') + ' step by step on Kramavriddhi Learn' + (s > 1 ? ' (' + s + '-day streak 🔥)' : '') + '. Free, in a scrolling feed: ' + URL;
+    var share = 'I am learning ' + st.tracks.map(function (id) { return TR[id].name; }).join(', ') + ' step by step on Kramavriddhi Learn' + (s > 1 ? ' (' + s + '-day streak 🔥)' : '') + '. Free, in a scrolling feed: ' + shareUrl(st.tracks);
     el.innerHTML =
       '<p class="kicker">' + todayLine() + '</p>' +
       (n >= GOAL
@@ -1966,7 +1977,7 @@ function kvLearnMain() {
      ===================================================================== */
   function applyReels() { document.documentElement.classList.toggle('reels-mode', !!st.reels); }
   function setReels(on) {
-    var cur = null, best = 1e9;
+    var cur = null, best = 1e9; sayStop();
     feed.querySelectorAll('.dcard').forEach(function (d) { var t = Math.abs(d.getBoundingClientRect().top); if (t < best) { best = t; cur = d; } });
     st.reels = !!on; save(); applyReels(); updatePill();
     K.track('reels_mode', { on: on ? 1 : 0 });
@@ -2017,6 +2028,8 @@ function kvLearnMain() {
     Object.keys(st.gb || {}).forEach(function (k) { games += st.gb[k].p || 0; });
     return { cards: cards, units: units, games: games, basic: basic, days: Object.keys(st.days).filter(function (d) { return st.days[d] > 0; }).length, notes: Object.keys(st.notes).length };
   }
+  /* the words under the numbers of totals(): 1 card done, 2 cards done */
+  function doneWords(x) { return [tr(x.cards === 1 ? 'card done' : 'cards done'), tr(x.units === 1 ? 'unit done' : 'units done'), tr(x.days === 1 ? 'day active' : 'days active')]; }
   var BADGES = [
     ['🌱', 'First step', 'Answer your first card', function (x) { return x.cards >= 1; }],
     ['📘', 'First unit', 'Finish a whole unit', function (x) { return x.units >= 1; }],
@@ -2064,17 +2077,16 @@ function kvLearnMain() {
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); });
     document.documentElement.classList.remove('snap-feed', 'reels-mode');
     pill.hidden = true;
-    var x = totals(), s = streakNow(), mine = T.tracks.filter(function (t) { return st.tracks.indexOf(t.id) >= 0 || t.units.some(function (u) { return u.cards.some(isDone); }); });
+    var x = totals(), dw = doneWords(x), s = streakNow(), mine = T.tracks.filter(function (t) { return st.tracks.indexOf(t.id) >= 0 || t.units.some(function (u) { return u.cards.some(isDone); }); });
     var first = Object.keys(st.days).map(Number).filter(function (d) { return st.days[d] > 0; }).sort()[0];
     var earned = BADGES.filter(function (b) { return b[3](x); }).length;
-    var share = tr('I have done {n} cards on Kramavriddhi Learn', { n: x.cards }) + (st.best > 1 ? ' (🔥 ' + st.best + ')' : '') + ': ' + mine.map(function (t) { return t.name; }).join(', ') + '. ' + URL;
     var notes = Object.keys(st.notes).filter(function (id) { return CARD[id]; });
     feed.innerHTML = '<section class="dcard profilepage" aria-label="' + K.esc(tr('My profile')) + '"><div class="dinner post profile">' +
       '<p class="pfback"><a href="' + location.pathname + '" data-back>← ' + tr('Back to my feed') + '</a></p>' +
       '<div class="prow"><span class="pav big" id="pf-av">' + avatar() + '</span><div class="pfname"><label for="pf-name">' + tr('Your name') + '</label>' +
       '<input id="pf-name" data-name type="text" maxlength="40" autocomplete="name" value="' + K.esc(st.name || '') + '" placeholder="' + K.esc(tr('Type your name')) + '">' +
       '<p class="pfsince">' + (first ? tr('Learning since {d}', { d: niceDate(first) }) : tr('Start your first card today!')) + '</p></div></div>' +
-      '<div class="pfstats">' + [[s ? '🔥' + s : '0', tr('streak')], [st.best || 0, tr('best streak')], [x.cards, tr('cards done')], [x.units, tr('units done')], ['🪙 ' + st.cr, tr('credits')], [x.days, tr('days active')]]
+      '<div class="pfstats">' + [[s ? '🔥' + s : '0', tr('streak')], [st.best || 0, tr('best streak')], [x.cards, dw[0]], [x.units, dw[1]], ['🪙 ' + st.cr, tr('credits')], [x.days, dw[2]]]
         .map(function (v) { return '<div><strong>' + v[0] + '</strong><span>' + v[1] + '</span></div>'; }).join('') + '</div>' +
       shieldLine() + goalSwitch() +
       '<div class="crbox"><h2 class="pfh">🪙 ' + tr('Credits') + ': ' + st.cr + '</h2><p><strong>' + tr('Earn:') + '</strong> ' + tr('+1 right answer · +2 checkpoint · +3 unit complete · +1 to +5 daily goal · +1 each right answer in a speed round') + '</p>' +
@@ -2092,7 +2104,8 @@ function kvLearnMain() {
       }).join('') + '</ul>' : '<p class="muted">' + tr('Tap 💬 on any card to write a note or a doubt.') + '</p>') +
       revealedList() + savedList() +
       '<div class="introbtns"><a class="btn go" href="' + location.pathname + '" data-back>' + tr('Back to my feed') + ' ↓</a><a class="btn ghost" href="?pick=1" data-pick>' + tr('Change skills') + '</a></div>' +
-      '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
+      '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(pgText()) + '" target="_blank" rel="noopener">WhatsApp</a>' +
+        (x.cards ? '<button type="button" class="btn ghost" data-progress>' + tr('🖼️ My progress card') + '</button></div><div class="chshare" id="pgshare"></div>' : '</div>') +
       ivProfileSection() + buddySettings() +
       '<p class="memerow">😂 ' + tr('Memes in my feed') + ' <button type="button" class="btn ghost" data-memetoggle aria-pressed="' + !st.memesOff + '">' + tr(st.memesOff ? 'Off' : 'On') + '</button></p>' +
       langSwitch(LANG) + '<p class="nhelp">' + tr('Your profile is saved only on this phone. A public profile with login is planned for later.') + '</p>' +
@@ -2107,6 +2120,83 @@ function kvLearnMain() {
         '<div class="introbtns"><button type="button" class="btn ghost" data-delno>' + tr('Keep my data') + '</button><button type="button" class="btn go pfdelyes" data-delyes>' + tr('Yes, delete') + '</button></div></div>' +
         '<p class="pfdatamsg" role="status"></p></div>' +
       '</div></section>';
+  }
+
+  /* ---------- "My progress card" (audit item 30; UX expert design, 23 Dec 2026): a picture of the learner's own numbers, drawn on this phone
+     with canvas (1080 x 1350) and sent nowhere. The name is on it only if the learner typed one. Always in light colours, no emoji (they differ by phone) */
+  var PG = {};
+  function pgSkills() {      /* up to four skills, most cards first; each level is filled by its finished cards */
+    return T.tracks.map(function (t) {
+      var n = 0, lv = ['b', 'i', 'a'].map(function (l) {
+        var all = 0, dn = 0; t.units.forEach(function (u) { if (u.level === l && live(u)) u.cards.forEach(function (c) { all++; if (isDone(c)) { dn++; if (!st.done[c.id].skip) n++; } }); });
+        return all ? dn / all : 0;
+      });
+      return { t: t, n: n, lv: lv };
+    }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 4);
+  }
+  function pgMake() {
+    var box = document.getElementById('pgshare'); if (!box) return;
+    box.innerHTML = '<p class="muted chmaking" role="status">' + tr('Making your picture…') + '</p>';
+    var te = LANG === 'te', fam = te ? '"Noto Sans Telugu", "Nirmala UI", "Gautami", system-ui, sans-serif' : '"Bricolage Grotesque", system-ui, "Segoe UI", Roboto, Arial, sans-serif', fonts = [];
+    try { fonts = ['500', '700', '800'].map(function (w) { return document.fonts.load(w + ' 40px ' + fam); }); } catch (e) { /* old browser: it draws with the phone's own font */ }
+    Promise.race([Promise.all(fonts), new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}).then(function () {
+      var x = totals(), dw = doneWords(x), s = streakNow(), name = (st.name || '').trim(), sk = pgSkills(), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+      var ctx = cv.getContext('2d'), k = te ? 0.88 : 1, INK = '#0C0D12', GREY = '#5A564F', word = '"Bricolage Grotesque", system-ui, "Segoe UI", Roboto, Arial, sans-serif';
+      function put(text, tx, ty, px, weight, color, align, maxW, f) { ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(fitText(ctx, text, maxW, Math.round(px * (f ? 1 : k)), Math.round(px * 0.55), weight, f || fam), tx, ty); }
+      function steps(sx, sy, z, w, color) {      /* the rising steps of the logo */
+        ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();
+        [[7, 24], [13, 24], [13, 19], [19, 19], [19, 14], [25, 14], [25, 8]].forEach(function (p) { ctx.lineTo(sx + p[0] * z, sy + p[1] * z); }); ctx.stroke();
+      }
+      ctx.fillStyle = '#F5BE3F'; ctx.fillRect(0, 0, 1080, 1350); steps(-330, 20, 54, 150, 'rgba(255,255,255,0.26)'); ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#A46400'; rrect(ctx, 60, 60, 80, 80, 20); ctx.fill(); steps(60, 60, 2.5, 7.5, '#fff');
+      put('Kramavriddhi Learn', 162, 102, 42, '800', INK, 'left', 520, word); put(niceDate(today), 1020, 102, 32, '700', '#2A2B31', 'right', 320);
+      /* the headline and the white box sit in the middle; the fewer skills, the larger the text in the box (WhatsApp shows the picture small) */
+      var head = name ? 176 : 112, z = Math.min(1.25, (1034 - head) / (318 + 118 * sk.length)), row = 118 * z, boxH = 318 * z + sk.length * row, y = 186 + Math.max(0, (1034 - head - boxH) / 2);
+      if (name) { put(name, 60, y + 44, 84, '800', INK, 'left', 960); put(tr('My learning progress'), 60, y + 120, 44, '700', '#2A2B31', 'left', 960); }
+      else put(tr('My learning progress'), 60, y + 40, 78, '800', INK, 'left', 960);
+      y += head; ctx.fillStyle = '#fff'; rrect(ctx, 60, y, 960, boxH, 40); ctx.fill();
+      [s ? [s, tr('day streak')] : st.best > 0 ? [st.best, tr('best streak')] : [x.days, dw[2]], [x.cards, dw[0]], [x.units, dw[1]]].forEach(function (v, i) {
+        var bx = 100 + i * 300;
+        ctx.fillStyle = '#F8EACE'; rrect(ctx, bx, y + 40, 280, 150 * z, 24); ctx.fill();
+        put(String(v[0]), bx + 140, y + 40 + 56 * z, 74 * z, '800', INK, 'center', 250, word); put(v[1], bx + 140, y + 40 + 116 * z, 34 * z, '500', '#4A463F', 'center', 260);
+      });
+      y += 40 + 188 * z; ['b', 'i', 'a'].forEach(function (l, i) { put(LEVEL[l], 100 + i * 300, y, 32 * z, '500', GREY, 'left', 270); });
+      sk.forEach(function (q) {
+        var col = chDark(chColors(q.t).tc), n = tr(q.n === 1 ? '1 card' : '{n} cards', { n: q.n }), h = 26 * z;
+        put(n, 980, y + 58 * z, 34 * z, '500', GREY, 'right', 240); put(q.t.name, 100, y + 58 * z, 40 * z, '700', INK, 'left', 600);
+        q.lv.forEach(function (p, i) {
+          var bx = 100 + i * 300, by = y + 87 * z;
+          ctx.save(); rrect(ctx, bx, by, 280, h, h / 2); ctx.clip(); ctx.fillStyle = '#E5E1D9'; ctx.fillRect(bx, by, 280, h);
+          if (p) { ctx.fillStyle = col; ctx.fillRect(bx, by, Math.max(20, 280 * p), h); } ctx.restore();
+        });
+        y += row;
+      });
+      put(tr('Self-check, not a certificate'), 540, y + 49 * z, 31 * z, '500', GREY, 'center', 860);
+      put('kramavriddhi.com/learn', 540, 1284, 44, '800', INK, 'center', 960, word);
+      cv.toBlob(function (blob) { if (blob) pgShow(blob, x, s, sk); else box.innerHTML = ''; }, 'image/png');
+    });
+  }
+  function pgText() {
+    var mine = T.tracks.filter(function (t) { return st.tracks.indexOf(t.id) >= 0 || t.units.some(function (u) { return u.cards.some(isDone); }); });
+    return tr('I have done {n} cards on Kramavriddhi Learn', { n: totals().cards }) + (st.best > 1 ? ' (🔥 ' + st.best + ')' : '') + ': ' + mine.map(function (t) { return t.name; }).join(', ') + '. ' + shareUrl(mine.map(function (t) { return t.id; }));
+  }
+  function pgShow(blob, x, s, sk) {
+    var box = document.getElementById('pgshare'); if (!box) return;
+    if (PG.url) URL_.revokeObjectURL(PG.url);
+    PG.url = URL_.createObjectURL(blob); PG.file = null; try { PG.file = new File([blob], 'kramavriddhi-my-progress.png', { type: 'image/png' }); } catch (e) { /* old browser: Download still works */ }
+    var can = !!(PG.file && navigator.canShare && navigator.canShare({ files: [PG.file] })), ios = K.installState && K.installState() === 'ios';
+    box.innerHTML = '<img class="chalimg" src="' + PG.url + '" width="1080" height="1350" alt="' + K.esc(tr('My learning progress') + ': ' + (s ? s + ' ' + tr('day streak') + ', ' : '') + x.cards + ' ' + doneWords(x)[0] + ', ' + x.units + ' ' + doneWords(x)[1] + '. ' + sk.map(function (q) { return q.t.name; }).join(', ')) + '">' +
+      '<div class="chsharebtns">' + (can ? '<button type="button" class="btn go" data-pgnative>' + tr('Share image') + '</button>' : '') +
+      '<a class="share-btn wa" href="' + K.wa(pgText()) + '" target="_blank" rel="noopener" data-pgshare="wa">' + tr('WhatsApp') + '</a>' +
+      '<a class="btn ghost" href="' + PG.url + '" download="kramavriddhi-my-progress.png" data-pgshare="download">' + tr('Download image') + '</a></div>' +
+      (ios ? '<p class="small muted chtip">' + tr('Long-press the image to save it.') + '</p>' : '') + ((st.name || '').trim() ? '' : '<p class="small muted chtip">' + tr('Want your name on it? Type it at the top of this page and make the picture again.') + '</p>');
+    box.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function pgClick(e) {
+    if (e.target.closest('[data-progress]')) { K.track('progress_card', {}); pgMake(); return true; }
+    if (e.target.closest('[data-pgnative]')) { if (PG.file && navigator.share) navigator.share({ files: [PG.file], text: pgText() }).catch(function () {}); K.track('progress_share', { how: 'native' }); return true; }
+    var a = e.target.closest('[data-pgshare]'); if (a) K.track('progress_share', { how: a.getAttribute('data-pgshare') });
+    return !!a;
   }
 
   /* ---------- copy a code block (UX feature f1): plain text, never the highlighted HTML */
@@ -2212,11 +2302,11 @@ function kvLearnMain() {
 
   /* ---------- the challenge page (?challenge=py-b) */
   function chStopTimer() { if (CH && CH.timer) { clearInterval(CH.timer); CH.timer = null; } }
-  function chShell(t, inner) {
+  function chShell(t, inner, duel) {
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); });
     document.documentElement.classList.remove('snap-feed', 'reels-mode');
     pill.hidden = true; if (window.KVBuddy) window.KVBuddy.setInert(true);
-    feed.innerHTML = '<section class="dcard chalpage t-' + tkey(t.topic) + '" aria-label="' + K.esc(chLabel(t, CH ? CH.lv : '')) + '"><div class="dinner post" id="chbody">' + inner + '</div><p class="chsr" aria-live="polite" id="chsr"></p></section>';
+    feed.innerHTML = '<section class="dcard chalpage' + (duel ? ' duelpage' : '') + ' t-' + tkey(t.topic) + '"' + (duel && LANG === 'te' ? ' lang="en"' : '') + ' aria-label="' + K.esc(duel ? 'Challenge from a friend' : chLabel(t, CH ? CH.lv : '')) + '"><div class="dinner post" id="chbody">' + inner + '</div><p class="chsr" aria-live="polite" id="chsr"></p></section>';
     window.scrollTo(0, 0);
     var h2 = feed.querySelector('.chalpage h2'); if (h2) { h2.setAttribute('tabindex', '-1'); h2.focus({ preventScroll: true }); }
   }
@@ -2273,13 +2363,15 @@ function kvLearnMain() {
       setTimeout(function () { chFinish(false, 'timeout'); }, 1000);
     }
   }
+  function chAsk(c) {      /* one question with its options, also for a friend's challenge */
+    return '<h2 class="gbq chq" tabindex="-1">' + (stdQ(c) ? stdText(c) : K.rich(c.q)) + '</h2>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') + choiceList(c);
+  }
   function chQuestion() {
     var c = CH.qs[CH.i];
     var html = '<div class="chtop"><button type="button" class="btn ghost chquit" data-chquit>' + tr('✕ Quit') + '</button>' + (CH.practice ? '<span class="chtag">' + tr('Practice') + '</span>' : '') + '</div>' +
       (CH.practice ? '' : '<div class="gbbar" aria-hidden="true"><i style="width:' + ((CH_MS - CH.ms) / CH_MS * 100) + '%"></i></div>') +
       '<p class="gbmeta"><span>' + tr('Question {n} of {m}', { n: CH.i + 1, m: CH.qs.length }) + '</span><span class="gbtime">' + (CH.practice ? '' : mmss(CH_MS - CH.ms)) + '</span><span>' + tr('✓ {n}', { n: CH.right }) + '</span></p>' +
-      '<h2 class="gbq chq" tabindex="-1">' + (stdQ(c) ? stdText(c) : K.rich(c.q)) + '</h2>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
-      choiceList(c) + '<p class="gbflash" role="status" aria-live="polite"></p>' +
+      chAsk(c) + '<p class="gbflash" role="status" aria-live="polite"></p>' +
       '<div class="mbar chnextbar" hidden><button type="button" class="btn primary" data-chnext>' + tr('Next →') + '</button></div>' +
       '<div class="chquitbox" hidden><p>' + tr(CH.practice ? 'Stop this practice round? It does not use any of your tries.' : 'Quit this try? It will count as 1 of your 3 tries, with the answers you gave so far.') + '</p>' +
       '<div class="mbar"><button type="button" class="btn primary" data-chkeep>' + tr('Keep going') + '</button><button type="button" class="btn ghost" data-chquityes>' + tr('Quit') + '</button></div></div>';
@@ -2507,6 +2599,156 @@ function kvLearnMain() {
   }
   feed.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'ch-name') { e.preventDefault(); var b = document.querySelector('[data-chname]'); if (b) b.click(); } });
 
+  /* =====================================================================
+     Listen (audit item 62; UX expert design, 23 Dec 2026): the phone's own voice reads a Learn card, its title and text, never the code box.
+     The button shows only when the phone has a voice for the language on the screen (html.can-say); on Android the list of voices comes late.
+     It stops on a second tap, on "Got it", on another card, in a hidden tab and when Reels mode changes.
+     ===================================================================== */
+  var SAY = { v: null, b: null, timer: 0, on: 0, n: 0, q: [] }, SYN = null;
+  var SAYS = { '==': 'double equals', '!=': 'not equal to', '**': 'double star', '//': 'double slash', '::': 'double colon', '>>': 'double greater than', '=': 'equals', '+': 'plus', '*': 'star', '/': 'slash', '%': 'percent',
+    ':': 'colon', '|': 'pipe', '$': 'dollar', '@': 'at', '#': 'hash', '!': 'exclamation mark', '~': 'tilde', '<': 'less than', '>': 'greater than', '-': 'minus', '.': 'dot' };
+  /* `code` inside a sentence, in words: git commit -m "message" becomes "git commit dash m message" */
+  function sayCode(x) {
+    var row = /^([<=>])\1{3,}$/.exec(x);
+    if (row) return 'a row of ' + SAYS[row[1]] + ' signs';
+    if (SAYS[x]) return SAYS[x];
+    if (/^\{\{[\s}]*$/.test(x)) return 'double curly brackets';
+    return x.replace(/<(\w[\w ]*)>/g, '$1').replace(/\.\.\.|["'()[\]{}]+/g, ' ').replace(/__(\w+?)__/g, ' double underscore $1 ').replace(/_/g, ' ')
+      .replace(/:\s*$/, '').replace(/(^|\s)-(?=\d)/g, '$1minus ').replace(/(^|\s)--(?=\w)/g, '$1dash dash ').replace(/(^|\s)-(?=\w)/g, '$1dash ')
+      .replace(/\.(?=[A-Za-z*])|(^|\s)\.(?=\s|$)/g, ' dot ').replace(/==|!=|\*\*|\/\/|::|>>|[=+*\/%:|$@#!~<>]/g, function (m) { return ' ' + SAYS[m] + ' '; }).replace(/\s+/g, ' ').trim() || 'brackets';
+  }
+  /* one sentence at a time: long texts stop halfway on some phones */
+  function sayParts(c) {
+    return (c.title + '\n' + c.body).split('`').map(function (x, i) {
+      return i % 2 ? sayCode(x) : x.replace(/\*\*/g, '').replace(/[_\/]/g, ' ').replace(/ > /g, ', ').replace(/[=+]/g, function (m) { return ' ' + SAYS[m] + ' '; });
+    }).join('').replace(/([.!?;])\s+/g, '$1\n').split('\n').filter(function (p) { return /[\w\u0C00-\u0C7F]/.test(p); });
+  }
+  /* the best voice: one that works without internet first, then Indian, British, American, any English. Telugu needs a Telugu voice */
+  function sayVoices() {
+    var best = null, low = 99, vs = []; try { vs = SYN.getVoices() || []; } catch (e) { /* no speech engine */ }
+    for (var i = 0; i < vs.length; i++) {
+      var l = String(vs[i].lang).toLowerCase().replace(/_/g, '-'),
+        r = LANG === 'te' ? (/^tel?(-|$)/.test(l) ? 0 : 99) : /^eng?-in/.test(l) ? 0 : /^eng?-(gb|uk)/.test(l) ? 1 : /^eng?-us/.test(l) ? 2 : /^eng?(-|$)/.test(l) ? 3 : 99;
+      if (vs[i].localService === false) r += 10;
+      if (r < low) { low = r; best = r < 99 ? vs[i] : null; }
+    }
+    SAY.v = best; document.documentElement.classList.toggle('can-say', !!best);
+  }
+  function sayStop() {
+    if (!SAY.b) return;
+    clearInterval(SAY.timer); try { SYN.cancel(); } catch (e) { /* nothing is playing */ }
+    SAY.b.classList.remove('on'); SAY.b.innerHTML = ICON.say; SAY.b.setAttribute('aria-label', tr('Listen')); SAY.b = null; SAY.q = [];
+  }
+  function sayCard(b) {
+    if (SAY.b === b) { sayStop(); return; }
+    sayStop(); if (!SAY.v) return;
+    var sec = b.closest('.dcard'), c = feedCards[+sec.getAttribute('data-j')];
+    SAY.b = b; SAY.on = SAY.n = 0;
+    b.classList.add('on'); b.innerHTML = ICON.hush; b.setAttribute('aria-label', tr('Stop'));
+    SAY.q = sayParts(c).map(function (p) { var u = new window.SpeechSynthesisUtterance(p); u.voice = SAY.v; u.lang = SAY.v.lang; u.rate = 0.95; SYN.speak(u); return u; });
+    /* finished, another card on the screen, or no sound after 4 seconds (10 while the engine is still starting): the button goes back to "Listen".
+       The "end" event is not reliable on every phone */
+    SAY.timer = setInterval(function () {
+      var r = sec.getBoundingClientRect(), h = window.innerHeight, busy = SYN.speaking || SYN.pending;
+      if (SYN.speaking) SAY.on = 1;
+      if (!sec.isConnected || r.bottom < h * 0.25 || r.top > h * 0.75 || (SAY.on ? !busy : ++SAY.n > (busy ? 33 : 13))) sayStop();
+    }, 300);
+    K.track('listen', { lang: LANG });
+  }
+  function sayInit() {      /* after the first card is drawn: starting the phone's speech engine takes time */
+    SYN = window.SpeechSynthesisUtterance && window.speechSynthesis; if (!SYN) return;
+    SYN.onvoiceschanged = sayVoices; sayVoices();      /* Safari has no addEventListener here */
+    document.addEventListener('visibilitychange', function () { if (document.hidden) sayStop(); });
+    window.addEventListener('pagehide', sayStop);
+  }
+
+  /* =====================================================================
+     Challenge a friend (audit item 31; UX expert design, 23 Dec 2026). Five questions the learner has answered go into one link:
+       /learn/daily/#duel=py-b.01.3-b.01.4-b.02.1-b.02.5-b.03.2&s=4      the skill, the card numbers, how many were right
+     Nothing is sent to a server: a browser keeps what stands after the # to itself, Google Analytics leaves it out (measured 24 Dec 2026), and
+     our events carry no card and no score. The friend's page is in English (owner decision 6d) and has no clock, no names and no saved result.
+     ===================================================================== */
+  var DUEL_N = 5, DU = null;
+  function duelPick() {      /* the five questions answered last in one skill, or null */
+    var ids = Object.keys(st.done), by = {}, i, c, d, l;
+    for (i = ids.length - 1; i >= 0; i--) {
+      c = CARD[ids[i]]; d = st.done[ids[i]];
+      if (!c || !gradable(c) || d.skip || st.revealed[c.id]) continue;
+      l = by[c.unit.track.id] = by[c.unit.track.id] || []; l.unshift(c);
+      if (l.length === DUEL_N) return { t: c.unit.track, cards: l, s: l.filter(function (x) { return st.done[x.id].ok; }).length };
+    }
+    return null;
+  }
+  function duelLink(t, cards, s) { return URL + '#duel=' + t.id + cards.map(function (c) { return '-' + c.id.slice(t.id.length + 1); }).join('') + '&s=' + s; }
+  function duelText(p) {
+    return (todayCount() < GOAL ? '' : tr(GOAL === 1 ? 'I did my card on Kramavriddhi Learn today.' : 'I did my {n} cards on Kramavriddhi Learn today.', { n: GOAL }) + ' ') +
+      tr(p.s < DUEL_N ? 'I got {s} of 5 right on these {skill} questions. Can you beat me?' : 'I got 5 of 5 right on these {skill} questions. Can you do it too?', { s: p.s, skill: p.t.name }) + ' ' + duelLink(p.t, p.cards, p.s);
+  }
+  /* the link is read strictly: a known skill, known questions, one digit. Questions that are gone are left out; with none left, the page opens as usual */
+  function duelParse() {
+    var m = /duel=([a-z0-9]+)((?:-[bia]\.\d\d\.\d{1,2}){1,5})(?:&s=([0-5]))?/.exec(location.hash), t = m && TR[m[1]]; if (!t) return null;
+    var ids = m[2].slice(1).split('-'), cards = ids.map(function (x) { return CARD[t.id + '.' + x]; }).filter(function (c, i, a) { return c && gradable(c) && a.indexOf(c) === i; });
+    return cards.length ? { t: t, cards: cards, n: ids.length, s: m[3] === undefined ? -1 : Math.min(+m[3], ids.length) } : null;
+  }
+  function duelShell(inner) {
+    chShell(DU.t, '<header class="phead"><span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(DU.t.topic)] || TOPIC.devops).ab) + '</span><span class="pwho"><strong>' + K.esc(DU.t.name) + '</strong><span>Challenge from a friend</span></span></header>' + inner, true);
+  }
+  function renderDuel(p) {
+    var k = p.cards.length; chStopTimer(); CH = null; DU = { t: p.t, cards: p.cards, n: p.n, s: p.s, i: 0, right: 0 };
+    K.track('duel_open', { track: p.t.id, new_user: Object.keys(st.done).length ? 0 : 1 });
+    duelShell('<p class="chmedal" aria-hidden="true">🎯</p><h2 class="uh-title">' + (p.s < 0 ? 'Your friend challenges you!' : 'Your friend got ' + p.s + ' of ' + p.n + '. Can you ' + (p.s < p.n ? 'beat it?' : 'do it too?')) + '</h2>' +
+      '<p class="uh-sub">' + k + ' ' + K.esc(p.t.name) + (k > 1 ? ' questions' : ' question') + '. No clock, no sign-up.</p>' +
+      '<div class="introbtns chgo"><button type="button" class="btn go" data-dugo>Start</button><button type="button" class="btn ghost" data-duquit>Not now</button></div>' +
+      '<p class="nhelp">Kramavriddhi Learn is a free way to learn tech skills with short cards. Your answers stay on this phone.</p>');
+  }
+  function duelAsk() {
+    var c = DU.cards[DU.i];
+    duelShell('<p class="gbmeta"><span>Question ' + (DU.i + 1) + ' of ' + DU.cards.length + '</span><span class="duok">✓ ' + DU.right + '</span>' + (DU.s < 0 ? '' : '<span>Friend: ' + DU.s + ' of ' + DU.n + '</span>') + '</p>' +
+      '<div' + (LANG === 'te' ? ' lang="te"' : '') + '>' + chAsk(c) + '</div><div class="dres" hidden></div><p class="duleave"><button type="button" class="txtlink" data-duquit>Leave the challenge</button></p>');
+    var h = feed.querySelector('.chq'); if (h) h.focus({ preventScroll: true });
+  }
+  function duelAnswer(opt) {
+    var c = DU.cards[DU.i], ok = opt === c.a, sec = feed.querySelector('.duelpage'), res = sec.querySelector('.dres');
+    markChoices(sec, c, opt); if (ok) DU.right++; sec.querySelector('.duok').textContent = '✓ ' + DU.right;
+    sec.classList.add(ok ? 'is-right' : 'is-wrong'); sec.querySelector('.duleave').hidden = true;
+    res.innerHTML = '<p class="verdict">' + (ok ? '✓ Correct!' : '✗ Not quite.<span class="vh"> Correct answer: ' + K.esc(optBare(c, c.a)) + '.</span>') + '</p>' +
+      (c.why ? '<p' + (LANG === 'te' ? ' lang="te"' : '') + '>' + K.rich(c.why) + '</p>' : '') +
+      '<button type="button" class="btn primary" data-dunext>' + (DU.i + 1 < DU.cards.length ? 'Next question →' : 'See the result →') + '</button>';
+    res.hidden = false; res.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    sayVerdict(res.querySelector('.verdict'));
+  }
+  function duelEnd() {
+    var k = DU.cards.length, me = DU.right, s = DU.s, d = s < 0 ? 0 : me * DU.n - s * k, name = K.esc(DU.t.name), mine = me + ' of ' + k, theirs = s + ' of ' + DU.n;
+    function box(v, label, win) { return '<div' + (win ? ' class="win"' : '') + '><strong>' + v + '</strong><span>' + label + '</span></div>'; }
+    var text = (s < 0 ? 'I got ' + mine + ' right on your ' + DU.t.name + ' questions.' : d > 0 ? 'I got ' + mine + ' right on your ' + DU.t.name + ' questions. You got ' + theirs + ' 😄 Your turn!'
+      : d < 0 ? 'I got ' + mine + ' right on your ' + DU.t.name + ' questions. You win with ' + theirs + ' 👏' : 'I got ' + mine + ' right on your ' + DU.t.name + ' questions, the same as you 🤝') + ' ' + (d > 0 ? duelLink(DU.t, DU.cards, me) : URL);
+    K.track('duel_done', { track: DU.t.id });
+    duelShell('<p class="chmedal' + (reduce ? '' : ' pop') + '" aria-hidden="true">' + (s < 0 ? '🎯' : d > 0 ? '🏆' : d < 0 ? '👏' : '🤝') + '</p>' +
+      '<h2 class="uh-title">' + (s < 0 ? 'You got ' + mine + ' right' : d > 0 ? 'You win!' : d < 0 ? 'Your friend wins this time' : 'It is a tie!') + '</h2>' +
+      (s < 0 ? '' : '<div class="pfstats duscore">' + box(me + '/' + k, 'you', d > 0) + box(s + '/' + DU.n, 'your friend', d < 0) + '</div>') +
+      '<p class="uh-sub">' + (d < 0 ? 'Learn a few ' + name + ' cards and ask for a rematch.' : 'Tell your friend how it went.') + '</p>' +
+      '<div class="introbtns chgo"><a class="btn go" data-dureply href="' + K.wa(text) + '" target="_blank" rel="noopener">💬 Send my score back</a>' +
+      (st.tracks.indexOf(DU.t.id) < 0 ? '<button type="button" class="btn ghost" data-dulearn>Learn ' + name + ' free</button>' : '<button type="button" class="btn ghost" data-duquit>Back to my feed</button>') + '</div>');
+  }
+  function duelLeave(learn) {
+    var id = DU.t.id; DU = null;
+    history.replaceState(null, '', location.pathname);
+    if (learn) { if (st.tracks.indexOf(id) < 0) st.tracks.push(id); save(); K.track('skill_link', { track: id, from: 'duel' }); }
+    if (st.tracks.length) renderFeed(true); else { renderPicker(); window.scrollTo(0, 0); }
+  }
+  function duelClick(e) {
+    var mk = e.target.closest('[data-duel]'); if (mk) { K.track('duel_make', { from: mk.getAttribute('data-duel') }); return false; }      /* the link itself opens WhatsApp */
+    if (!DU || !e.target.closest('.duelpage')) return false;
+    var ch = e.target.closest('.choice');
+    if (ch) { if (!ch.disabled) duelAnswer(ch.getAttribute('data-opt')); }
+    else if (e.target.closest('[data-dugo]')) duelAsk();
+    else if (e.target.closest('[data-dunext]')) { if (++DU.i < DU.cards.length) duelAsk(); else duelEnd(); }
+    else if (e.target.closest('[data-dureply]')) K.track('duel_reply', { track: DU.t.id });
+    else if (e.target.closest('[data-dulearn]')) duelLeave(true);
+    else if (e.target.closest('[data-duquit]')) duelLeave(false);
+    return true;
+  }
+
   /* ---------- Pocket CLI drill (UX feature f2): fill the gap in commands the learner already built.
      No new facts: the blank is one word of a finished cmd card, the wrong choices are that card's reviewed extra words. */
   var DRILL = null;
@@ -2637,7 +2879,7 @@ function kvLearnMain() {
     if (due) out.push({ icon: '🔁', label: tr('Reviews due'), sub: tr('{n} left today', { n: due }), run: navReviews });
     var rc = readyChallenge();
     if (rc) out.push({ icon: '🏅', label: tr('Challenge ready'), sub: rc.e.best ? tr('{skill} {level} · best {s}/10', { skill: rc.t.name, level: LEVEL[rc.lv], s: rc.e.best.s }) : rc.t.name + ' ' + LEVEL[rc.lv], run: function () { goChallenge(chKey(rc.t, rc.lv)); } });
-    var ivd = ivDueAll();
+    var ivd = ivDueAll(), du = duelPick();
     out.push({ icon: '🎤', label: tr('Interview Prep'), sub: ivd ? tr('{n} to revisit', { n: ivd }) : tr('5 questions · say it aloud'), run: function () { ivOpen(null, 'buddy'); } });
     if (inFeed && drillOpen()) out.push({ icon: '⚡', label: tr('Pocket CLI drill'), sub: tr('5 quick commands · 1 min'), run: function () { drillStart(nearestCard()); } });
     if (inFeed && feed.querySelector('.dcard.cleanhead')) out.push({ icon: '🧹', label: tr('Cloud clean-up check'), run: function () { scrollToCard(feed.querySelector('.dcard.cleanhead')); } });
@@ -2645,6 +2887,7 @@ function kvLearnMain() {
       var x = totals(), earned = BADGES.filter(function (b) { return b[3](x); }).length;
       out.push({ icon: '👤', label: tr('My profile and badges'), sub: tr('{earned}/{total} badges', { earned: earned, total: BADGES.length }), run: openProfile });
     }
+    if (du) out.push({ icon: '💬', label: tr('Challenge a friend'), sub: tr('Send 5 {skill} questions on WhatsApp', { skill: du.t.name }), href: K.wa(duelText(du)), run: function () { K.track('duel_make', { from: 'menu' }); } });
     out.push({ icon: '🧭', label: tr('Change skills'), run: function () { history.replaceState(null, '', location.pathname + '?pick=1'); renderPicker(); window.scrollTo(0, 0); } });
     if (inFeed) out.push({ icon: '🎬', label: tr('Reels mode'), sw: !!st.reels, keepOpen: true, run: function (btn) { setReels(!st.reels); btn.setAttribute('aria-checked', !!st.reels); } });
     out.push({ icon: 'అ', label: tr('Language'), sub: LANG === 'te' ? 'తెలుగు → English' : 'English → తెలుగు', run: function () { st.lang = LANG === 'te' ? 'en' : 'te'; save(); K.track('lang_switch', { lang: st.lang }); location.href = location.pathname + '?lang=' + st.lang; } });
@@ -3086,7 +3329,7 @@ function kvLearnMain() {
 
   keepStreak();
   try { history.scrollRestoration = 'manual'; } catch (e) { /* old browser */ }
-  window.addEventListener('hashchange', function () { if (/card=/.test(location.hash) && st.tracks.length) renderFeed(); });
+  window.addEventListener('hashchange', function () { var d = duelParse(); if (d) renderDuel(d); else if (/card=/.test(location.hash) && st.tracks.length) renderFeed(); });
 
   /* a shared #card= link: add that card's skill so the card shows first, even for a brand-new visitor */
   var shm = /card=([\w.]+)/.exec(location.hash), shc = shm && CARD[shm[1]];
@@ -3105,7 +3348,9 @@ function kvLearnMain() {
   if (ivm && !st.tracks.length && IV_SKILLS.indexOf(ivm[1]) >= 0) { st.tracks.push(ivm[1]); save(); }
   /* the ready-made picker (prepick.js) is replaced by the real one: a keyboard user stays on the same button */
   var on = document.activeElement, was = on && on.closest && on.closest('.prepick') ? on.dataset : null;
-  if (!st.tracks.length || /[?&]pick=1/.test(location.search)) renderPicker();
+  var duel = duelParse();
+  if (duel) renderDuel(duel);
+  else if (!st.tracks.length || /[?&]pick=1/.test(location.search)) renderPicker();
   else if (/[?&]profile=1/.test(location.search)) renderProfile();
   else if (/[?&]challenge=/.test(location.search)) renderChallenge();
   else if (/[?&]interview=/.test(location.search)) renderInterview();
@@ -3116,7 +3361,7 @@ function kvLearnMain() {
 
   /* the first card is drawn: now the memes, games and word meanings, and Google Analytics last (kvGA in the page head) */
   var restOn = false;
-  function rest() { if (restOn) return; restOn = true; loadLater(); ahead(feed.querySelector('.dcard[data-j]')); setTimeout(function () { if (window.kvGA) window.kvGA(); }, 1500); }
+  function rest() { if (restOn) return; restOn = true; loadLater(); sayInit(); ahead(feed.querySelector('.dcard[data-j]')); setTimeout(function () { if (window.kvGA) window.kvGA(); }, 1500); }
   requestAnimationFrame(function () { setTimeout(rest, 50); });
   setTimeout(rest, 3000);      /* a page opened in the background draws nothing until it is shown */
 }
@@ -3126,7 +3371,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=adf164e7';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=34205e1b';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

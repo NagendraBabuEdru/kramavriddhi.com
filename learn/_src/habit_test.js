@@ -110,6 +110,9 @@ function learner({ units = 1, part = 0, ago = 10, last = 1, streak = 0, ...more 
       await use(learner({ units: 1, part: 3, last: 4 })); await tap('[data-less]'); check('one tap sets 3 cards a day', (await st()).goal === 3 && await segments() === '3/0' && /3 cards a day/.test(await text('.backstrip')), await text('.backstrip'));
       await use(learner({ units: 1, part: 3, last: 4, review: { [PY.units[0].cards[2].id]: { due: T0 - 1, step: 0 } } }));
       check('with reviews: they come first, and the strip says so', await topIs('.backstrip') && await js(`return document.querySelector('.backstrip').nextElementSibling.classList.contains('reviewhead')`) && /Reviews first/.test(await text('.backstrip')));
+      await use(learner({ units: 1, part: 3, last: 4 })); await many(6); await b.until(`document.getElementById('c-goal')`, 3000);      /* the strip is far above now, the goal card is on the screen */
+      await js(`document.getElementById('c-goal').scrollIntoView({ block: 'start' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); KVBuddy.say('test', 'Test message', { prio: 1, own: true })`); await sleep(4500);
+      check('after some days away Chiku is quiet on the goal card too', !!await text('.backstrip') && !!await text('#c-goal') && !await text('.bbubble:not([hidden])'), await text('.bbubble:not([hidden])'));
       await go('#card=' + PY.units[3].cards[1].id); check('a shared card: no strip', await topIs('.sharedhead') && !await text('.backstrip'));
 
     },

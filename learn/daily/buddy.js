@@ -150,8 +150,8 @@
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false;
     if (document.querySelector('.bsheet:not([hidden]), .ivpage, .chalpage')) return false;
     if (document.querySelector('.gpop:not([hidden])')) return false;
-    var own = document.querySelector('.goalcard, .backstrip'), at = own && own.getBoundingClientRect();
-    if (at && at.bottom > 0 && at.top < window.innerHeight) return false;                          /* these two speak for themselves; a message would cover them */
+    /* these two speak for themselves; a message would cover them (after some days away both can be in the feed) */
+    if ([].some.call(document.querySelectorAll('.goalcard, .backstrip'), function (x) { var r = x.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; })) return false;
     if (!el || !el.isConnected || el.offsetParent === null || inert || document.hidden) return false;
     return true;
   }
@@ -195,6 +195,7 @@
         if (e.target.closest('[data-brename]')) { closeSheet(true, openRename); return; }
         var it = e.target.closest('[data-bi]'); if (!it) return;
         var item = sheet._items[+it.getAttribute('data-bi')];
+        if (item.href) { item.run(); setTimeout(function () { closeSheet(true); }, 0); return; }      /* a real link: the browser opens it (a window opened later by the program could be blocked) */
         if (item.keepOpen) { item.run(it); return; }
         closeSheet(true, item.run);
       });
@@ -214,7 +215,8 @@
     sheet.querySelector('[data-brename]').setAttribute('aria-label', tr('Rename {name}', { name: bname() }));
     sheet.querySelector('.bsclose').textContent = tr('Close');
     sheet.querySelector('.bslist').innerHTML = items.map(function (it, i) {
-      return '<li><button type="button" class="bsitem" data-bi="' + i + '"' + (it.sw !== undefined ? ' role="switch" aria-checked="' + !!it.sw + '"' : '') + '><span class="bsic" aria-hidden="true">' + it.icon + '</span><span class="bstx"><strong>' + A.esc(it.label) + '</strong>' + (it.sub ? '<span>' + A.esc(it.sub) + '</span>' : '') + '</span>' + (it.sw !== undefined ? '<span class="bssw" aria-hidden="true"></span>' : '') + '</button></li>';
+      var link = it.href ? ' href="' + A.esc(it.href) + '" target="_blank" rel="noopener"' : '', tag = link ? 'a' : 'button';
+      return '<li><' + tag + (link || ' type="button"') + ' class="bsitem" data-bi="' + i + '"' + (it.sw !== undefined ? ' role="switch" aria-checked="' + !!it.sw + '"' : '') + '><span class="bsic" aria-hidden="true">' + it.icon + '</span><span class="bstx"><strong>' + A.esc(it.label) + '</strong>' + (it.sub ? '<span>' + A.esc(it.sub) + '</span>' : '') + '</span>' + (it.sw !== undefined ? '<span class="bssw" aria-hidden="true"></span>' : '') + '</' + tag + '></li>';
     }).join('');
     sheet.hidden = false;
     document.documentElement.classList.add('bs-open');

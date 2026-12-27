@@ -9,7 +9,7 @@
    4. text: ` and ** come in pairs, no invisible or look-alike characters (they break a copied command)
    5. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses; no backticks in the big meme text;
       the code a learner sees is exactly the code in the card (the colouring must not change it)
-   6. pages: every /link points to a real file, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages, the data for Google is valid;
+   6. pages: every /link points to a real file, the addresses of the skill pages in app.js are the real ones, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages, the data for Google is valid;
       the number of skills on the hub is right; the feed page carries the current ready-made picker (prepick.js); every :hover in learn.css is inside @media (hover: hover) (on a phone it looks like a chosen answer) */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), cp = require('child_process');
@@ -201,6 +201,8 @@ for (const sk of IV_SKILLS) {
   const m = new RegExp('\\b' + sk + ": '([0-9A-Za-z]+)'").exec(ivv), v = ver('/learn/daily/interview-' + sk + '.js');
   if (!m || m[1] !== v) bad('learn/daily/app.js IV_V.' + sk, 'out of date (should be ' + v + '); run python learn/_src/stamp.py');
 }
+const slugs = (src, name) => { const m = new RegExp(name + ' = \\{([^}]*)\\}').exec(src); return m ? (m[1].match(/[\w-]+/g) || []).join(' ') : name + ' not found'; };
+if (slugs(app, 'SLUG') !== slugs(read('learn/_src/skills_info.py'), 'SLUG')) bad('learn/daily/app.js SLUG', 'is not the same list as in learn/_src/skills_info.py; shared links would lead to a missing page');
 const sw = read('learn/sw.js');
 if (!/var CACHE = 'kv-learn-\d+'/.test(sw)) bad('learn/sw.js', "the cache name must look like 'kv-learn-<n>'");
 for (const list of ['PAGES', 'EXTRA']) {
