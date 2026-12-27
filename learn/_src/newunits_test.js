@@ -72,8 +72,8 @@ function learner({ units = [], then = null, part = 0, ago = 30, ...more } = {}) 
       await open(learner({ units: [...OLD('b'), ...OLD('i')], then: OLD('a')[0], part: 2 })); const mine = await tags();
       check('the Path says "new" at the new units, for someone who had begun the skill before', mine.length === NEW().length && NEW().every(u => mine.includes(u.title)), mine.join(' / '));
       await all(3); const l = await added(); check('the first card of a new unit says when we added it', l.length > 1 && !l[0] && l.slice(1, 3).every(x => /We added this unit to Basic on \d+\s\w{3}\s\d{4}\./.test(x)), l.slice(0, 3).join(' / '));
-      const row = () => text(`[data-trow="${T.id}"] .tr-txt`); await open(learner({ units: OLD() })); const r1 = await row();
-      check('a skill that was finished goes on, and says how many units are new', r1.includes(NEW('b')[0].title) && r1.includes(`${OLD().length} of ${T.units.length} units done · ${NEW().length} new`), r1);
+      const row = async () => (await text(`[data-trow="${T.id}"] .tr-txt`)).replace(/\u00a0/g, ' '); await open(learner({ units: OLD() })); const r1 = await row();
+      check('a skill that was finished goes on, and says how many units are new', r1.includes(NEW('b')[0].title) && r1.includes(`${OLD().length} of ${T.units.length} done · ${NEW().length} new`), r1);
       await open(learner({ units: OLD(), then: NEW('b')[0], part: 1 })); const r2 = await row(), t3 = await tags();
       check('a new unit that was begun is not called new any more', r2.includes(`· ${NEW().length - 1} new`) && !t3.includes(NEW('b')[0].title), r2);
       const n = learner({ units: OLD('b').slice(0, 1), ago: 1 }); await open(n); const t2 = await tags(); await all(3);
@@ -89,6 +89,10 @@ function learner({ units = [], then = null, part = 0, ago = 30, ...more } = {}) 
       const C = TRACKS.flatMap(t => t.units.flatMap(u => u.cards)).filter(c => c.why && /`[^`]* -\w/.test(c.why) && c.w).slice(0, 1)[0];
       await open(learner({ units: [] }), '#card=' + C.id); await b.until(`document.querySelector('.choice')`); await js(`document.querySelector('#feed .dcard[data-j] .choice').click()`); await sleep(150);
       check('an option like -f never breaks after its "-"', await js(`const l = [...document.querySelectorAll('#feed .dcard[data-j] .dres .nb')]; return l.length > 0 && l.every(e => getComputedStyle(e).whiteSpace.startsWith('nowrap') || getComputedStyle(e).textWrapMode === 'nowrap') && l.every(e => e.getClientRects().length === 1)`), C.id);
+      const B = TRACKS.flatMap(t => t.units.flatMap(u => u.cards)).find(c => { if (c.t !== 'bug' || !c.fix) return 0; const a = c.code[c.bad]; let p = 0; while (a[p] === c.fix[p]) p++; return /\d/.test(a[p - 1] || '') && /\d/.test(a[p] || ''); });
+      await open(learner({ units: [] }), '#card=' + B.id); await b.until(`document.querySelector('.bugline')`); await js(`document.querySelectorAll('#feed .bugline')[${B.bad}].click()`); await sleep(150);
+      const cut = await js(`return [...document.querySelectorAll('#feed .bugdiff .dline')].map(l => { const m = l.querySelector('mark'), t = l.innerText, i = t.indexOf(m.innerText); return m.innerText + (/\\d\\d/.test(t[i - 1] + t[i]) || /\\d\\d/.test(t[i + m.innerText.length - 1] + t[i + m.innerText.length]) ? ' (cut)' : ''); }).join(' -> ')`);
+      check('"What changed" never cuts a number in two', !!cut && !/cut/.test(cut), B.id + ' ' + cut);
       check('the code font shows >= as two signs, and 0 is not a small o', await js(`const c = document.querySelector('#feed .snippet, #feed code'); return !/Cascadia Code/.test(getComputedStyle(c).fontFamily) && /lining|normal/.test(getComputedStyle(document.querySelector('#feed .dres p')).fontVariantNumeric)`));
     }
   };

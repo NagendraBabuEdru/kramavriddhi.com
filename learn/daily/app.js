@@ -792,10 +792,10 @@ function kvLearnMain() {
   }
   function answeredToday(id) { return feedCards.some(function (c, j) { return c.id === id && feedModes[j] === 'review' && reviewNote[j]; }); }
 
-  /* 8 of 17 units done · 5 new */
+  /* "8 of 17 units done"; while there are units we added later: "8 of 17 done · 5 new" (one line on a phone; the last two words stay together) */
   function countLine(t, p) {
     var k = liveUnits(t).filter(isNew).length;
-    return tr('{n} of {m} units done', { n: p.done, m: p.live }) + (k ? ' · ' + tr('{n} new', { n: k }) : '');
+    return k ? tr('{n} of {m} done · {k} new', { n: p.done, m: p.live, k: k }).replace(/ (\S+)$/, '\u00a0$1') : tr('{n} of {m} units done', { n: p.done, m: p.live });
   }
   function trackRow(t) {
     var p = levelProgress(t), pct = p.live ? Math.round(p.done / p.live * 100) : 0;
@@ -971,6 +971,9 @@ function kvLearnMain() {
     if (a === b) return '';
     while (i < ea && i < eb && a[i] === b[i]) i++;
     while (ea > i && eb > i && a[ea - 1] === b[eb - 1]) { ea--; eb--; }
+    function dig(x, n) { return /\d/.test(x.charAt(n)); }      /* a number is marked as a whole: 644 -> 600, not 6[44] -> 6[00] */
+    while (i && dig(a, i - 1) && (dig(a, i) || dig(b, i))) i--;
+    while (dig(a, ea) && (dig(a, ea - 1) || dig(b, eb - 1))) { ea++; eb++; }
     function line(x, s0, e0, cls, sign) { return '<code class="dline ' + cls + '"><span class="dsign" aria-hidden="true">' + sign + '</span>' + K.keep(K.esc(x.slice(0, s0))) + (e0 > s0 ? '<mark>' + K.keep(K.esc(x.slice(s0, e0))) + '</mark>' : '') + K.esc(x.slice(e0)) + '</code>'; }
     return '<div class="bugdiff" aria-label="' + K.esc(tr('What changed')) + '"><p class="small">' + tr('What changed:') + '</p>' + line(a, i, ea, 'minus', '−') + line(b, i, eb, 'plus', '+') + '</div>';
   }
@@ -3421,7 +3424,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=39e142b9';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=300e4ff9';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();
