@@ -42,7 +42,7 @@ GUIDE_UPDATED = {
 }
 GUIDE_UPDATED.update(dict.fromkeys(["ts-rythu-bharosa", "ts-rajiv-yuva-vikasam"], "2026-12-17"))
 GUIDE_UPDATED.update(dict.fromkeys(["aicte-pragati-scholarship", "central-sector-scholarship"], "2026-12-17"))
-GUIDE_UPDATED.update(dict.fromkeys(["ap-auto-drivers-sevalo"], "2026-12-21"))
+GUIDE_UPDATED.update(dict.fromkeys(["ap-auto-drivers-sevalo", "ts-rythu-bharosa", "ap-thalliki-vandanam", "ts-indiramma-atmiya-bharosa", "pm-kisan"], "2026-12-28"))
 MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
           "te": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"]}
 # Link preview images (rendered by og.py at the end of this script)
@@ -177,7 +177,7 @@ SCHEMES = [
          summary="Collateral-free loans of ₹15,000, ₹25,000 and ₹50,000 for street vendors, with a 7% interest subsidy. Open until 2030."),
     dict(slug="ap-auto-drivers-sevalo", name="Auto Drivers Sevalo (Andhra Pradesh)", short="Auto Drivers Sevalo",
          state="ap", cat="business", cat_label="Business & Self-employment", icon="🛺",
-         summary="₹15,000 a year for auto, taxi and maxi-cab owner-drivers in AP. New applications 17–24 Dec 2026; launch planned 10 Jan 2027 (reported)."),
+         summary="₹15,000 a year for auto, taxi and maxi-cab owner-drivers in AP. New applications closed 24 Dec 2026; e-KYC 1–5 Jan, launch planned 10 Jan 2027 (reported)."),
     dict(slug="ap-nethanna-sevalo", name="Nethanna Sevalo for Handloom Weavers (Andhra Pradesh)", short="Nethanna Sevalo",
          state="ap", cat="business", cat_label="Business & Self-employment", icon="🧵",
          summary="₹25,000 a year for BPL handloom weaver families who own a loom. 2nd phase payment date not yet announced."),
@@ -410,7 +410,8 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 
         <h2>Latest update</h2>
         <p>The <strong>24th instalment</strong> was released on <strong>30 October 2026</strong> at Banaskantha, Gujarat. According to PIB, about <strong>₹18,690 crore</strong> reached <strong>9.34 crore farmers</strong> (₹2,000 each). The 23rd instalment came on 20 June 2026.</p>
-        <div class="note"><strong>Did not get the 24th instalment?</strong> Check "Know Your Status" on pmkisan.gov.in. The usual reasons are pending eKYC, land seeding not done, or a bank account not linked to Aadhaar. <strong>25th instalment:</strong> instalments come about every four months, so it is likely in early 2027, but no date has been announced (2 November 2026). Ignore dates shared on WhatsApp until PIB or pmkisan.gov.in confirms them.</div>
+        <div class="note"><strong>Did not get the 24th instalment?</strong> Check "Know Your Status" on pmkisan.gov.in. The usual reasons are pending eKYC, land seeding not done, or a bank account not linked to Aadhaar. <strong>25th instalment:</strong> instalments come about every four months, so it is likely in early 2027, but no date has been announced (28 December 2026). Ignore dates shared on WhatsApp until PIB or pmkisan.gov.in confirms them.</div>
+        <div class="note"><strong>Checks on who qualifies:</strong> pmkisan.gov.in says payments are held back in some suspected cases until physical verification is done, for example land bought after 1 February 2019, or more than one member of a family getting the money. On 27 December 2026, news reports said the Centre will also check ration card data, and that a family may be left out if any one member pays income tax. We have not found the official order for this. Check "Know Your Status" to see if your payment is on hold.</div>
         <p>On <strong>31 July 2026</strong>, the Union Cabinet approved <strong>continuing PM-KISAN from 2026-27 to 2030-31</strong> with an outlay of ₹3.15 lakh crore, so the ₹6,000 a year support will continue.</p>
 
         <h2>Benefits</h2>
@@ -482,11 +483,12 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         ("Can a tenant farmer get PM-KISAN?", "The scheme is for land-holding farmer families whose names are in the state land records. Tenant farmers who do not own land are generally not covered."),
         ("Can both husband and wife get PM-KISAN separately?", "No. The benefit is per farmer family (husband, wife and minor children), so only one member of the family receives it."),
         ("Has the PM-KISAN 24th instalment been released?", "Yes. It was released on 30 October 2026: about ₹18,690 crore to 9.34 crore farmers, ₹2,000 each (PIB)."),
-        ("When will the PM-KISAN 25th instalment come?", "No date has been announced yet (2 November 2026). Instalments come about every four months, so it is likely in early 2027. Wait for PIB or pmkisan.gov.in."),
+        ("When will the PM-KISAN 25th instalment come?", "No date has been announced yet (28 December 2026). Instalments come about every four months, so it is likely in early 2027. Wait for PIB or pmkisan.gov.in."),
         ("Why did my PM-KISAN instalment stop?", "Common reasons are pending eKYC, bank account not seeded with Aadhaar, land seeding not done, or the family falling into an exclusion category. Check 'Know Your Status' on pmkisan.gov.in."),
     ],
     sources=[
         ("PM-KISAN official portal", "https://pmkisan.gov.in"),
+        ("Munsif Daily: Centre tightens PM-KISAN norms, ration card data (27 Dec 2026, news report)", "https://munsifdaily.com/centre-tightens-pm-kisan-eligibility-norms-ration-card-data/"),
         ("PIB: Eligibility criteria of PM-KISAN", "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2146932"),
         ("PIB: Cabinet approves continuation of PM-KISAN from 2026-27 to 2030-31", "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2292437"),
         ("PIB Backgrounder: 24th instalment of PM-KISAN (30 Oct 2026)", "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2330414&reg=48&lang=2"),
@@ -1374,14 +1376,14 @@ s = BY_SLUG["ap-thalliki-vandanam"]
 write(f"schemes/{s['slug']}/index.html", article(s,
     lede="Thalliki Vandanam is the Andhra Pradesh government's education support scheme. For every school-going child in Classes 1 to 12, the mother gets ₹13,000 a year in her bank account, and ₹2,000 more goes to the school's maintenance.",
     description="Thalliki Vandanam (Andhra Pradesh) explained: ₹15,000 per child per year, ₹13,000 to mothers, eligibility, 75% attendance rule, 2026-27 release and how to check.",
-    facts=[("Per child", "₹15,000 / year"), ("To mother", "₹13,000"), ("1st phase 2026-27", "Paid 22 July 2026"), ("2nd phase", "Delayed (not confirmed by 2 Nov)")],
+    facts=[("Per child", "₹15,000 / year"), ("To mother", "₹13,000"), ("1st phase 2026-27", "Paid 22 July 2026"), ("2nd phase", "Delayed (not confirmed by 28 Dec)")],
     body='''
         <h2>What is Thalliki Vandanam?</h2>
         <p>Thalliki Vandanam (also written Talliki Vandanam) supports families so their children can keep going to school. The benefit is given <strong>for every eligible child</strong> in the family, with no limit on the number of children.</p>
 
         <h2>Latest update</h2>
         <p>For the <strong>2026-27</strong> academic year, the first phase was paid on <strong>22 July 2026</strong>: about <strong>64.77 lakh students</strong>, with the money credited to the accounts of about 42.70 lakh mothers. Beneficiary lists were displayed at village (Swarna Gramam) and ward offices.</p>
-        <p><strong>2nd phase (new admissions):</strong> students who newly joined <strong>Class 1</strong> or <strong>Intermediate first year</strong>, and students left out of the first phase because of incomplete records, are paid in a second phase. It was due on 30 August 2026 but was delayed. In early October the State Cabinet approved a revised sanction for <strong>3,29,201 second-phase students</strong>, raising the year's total to about 68.06 lakh students (₹10,208.69 crore), and on <strong>10 October 2026</strong> the School Education Department issued the order (G.O.Ms.No.26). News reports said the ₹13,000 would be credited before Dasara (20 October), but as of <strong>2 November 2026</strong> we found no official confirmation that it has been paid, and no new date has been announced.</p>
+        <p><strong>2nd phase (new admissions):</strong> students who newly joined <strong>Class 1</strong> or <strong>Intermediate first year</strong>, and students left out of the first phase because of incomplete records, are paid in a second phase. It was due on 30 August 2026 but was delayed. In early October the State Cabinet approved a revised sanction for <strong>3,29,201 second-phase students</strong>, raising the year's total to about 68.06 lakh students (₹10,208.69 crore), and on <strong>10 October 2026</strong> the School Education Department issued the order (G.O.Ms.No.26). News reports said the ₹13,000 would be credited before Dasara (20 October), but that did not happen. A 29 November news report said the local body election code had held it up and that it was expected in December. As of <strong>28 December 2026</strong> we found no official confirmation that it has been paid, and no date has been announced.</p>
 
         <h2>Benefits</h2>
         <ul>
@@ -1420,7 +1422,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
     faqs=[
         ("How much money is given under Thalliki Vandanam?", "₹15,000 per child per year: ₹13,000 is credited to the mother's account and ₹2,000 goes to school maintenance."),
         ("When was Thalliki Vandanam 2026-27 released?", "The first phase was paid on 22 July 2026 to about 64.77 lakh students."),
-        ("When will new Class 1 and Inter first-year students get Thalliki Vandanam?", "In the second phase, for 3,29,201 students. The sanction order was issued on 10 October 2026. News reports said the money would be credited before Dasara, but as of 2 November 2026 it is not confirmed as paid and no new date has been announced."),
+        ("When will new Class 1 and Inter first-year students get Thalliki Vandanam?", "In the second phase, for 3,29,201 students. The sanction order was issued on 10 October 2026. News reports said the money would be credited before Dasara, and later in December, but as of 28 December 2026 it is not confirmed as paid and no date has been announced."),
         ("Is Thalliki Vandanam given for all children in a family?", "Yes. The benefit is given for every eligible school-going child, not just one."),
         ("Do private school students get Thalliki Vandanam?", "Students in recognised private schools are covered along with government and aided schools, subject to the family meeting the eligibility conditions."),
         ("What if my child's name is not in the list?", "Contact your village or ward secretariat or the school with the child's and mother's Aadhaar to check and correct the details."),
@@ -1428,6 +1430,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
     sources=[
         ("Deccan Chronicle: AP Govt to release Thalliki Vandanam funds on July 22 (2026)", "https://www.deccanchronicle.com/southern-states/andhra-pradesh/ap-govt-to-release-thalliki-vandanam-funds-on-july-22-1971425"),
         ("Andhra Jyothy: 2nd phase of Thalliki Vandanam before Dasara, 3,29,201 students (10 Oct 2026)", "https://www.andhrajyothy.com/2026/andhra-pradesh/second-installment-of-thalliki-vandanam-to-be-paid-before-dasara-1566291.html"),
+        ("AP7AM: pending Thalliki Vandanam funds delayed by election code, expected in December (29 Nov 2026, Telugu)", "https://www.ap7am.com/tn/888431/ap-all-set-to-release-pending-thalliki-vandanam-funds-soon"),
         ("The Hans India: Cabinet gives revised sanction, Talliki Vandanam now covers 68.06 lakh students (Oct 2026)", "https://www.thehansindia.com/news/cities/amaravati/talliki-vandanam-expanded-the-scheme-now-covers-6806-lakh-students-1129947"),
         ("Government of Andhra Pradesh portal", "https://www.ap.gov.in"),
     ]))
@@ -1444,7 +1447,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 
         <h2>Latest update</h2>
         <p>The Telangana government released Rythu Bharosa funds for the <strong>2026 Kharif (Vanakalam) season</strong> from 30 June 2026. A ₹500 per quintal bonus for notified fine rice varieties was also approved for the Kharif season.</p>
-        <p><strong>Next: Rabi (Yasangi) 2026-27.</strong> As of 17 December 2026 the government has not announced when the Yasangi payment will be released. News reports in December say a Farmer Registry ID is being asked for, which the opposition wants removed; ask your Agriculture Extension Officer whether you need to register. Last Yasangi, payments began on 22 March 2026 (Ugadi) and were released in phases by acreage. Dates on unofficial websites are guesses.</p>
+        <p><strong>Next: Rabi (Yasangi) 2026-27.</strong> The date is still not fixed. On 20 December 2026, news reports said Agriculture Minister Tummala Nageswara Rao announced that the Yasangi money will be released <strong>within the next two months</strong>, without giving a date. He has also asked every farmer to complete <strong>Farmer Registry</strong> enrolment and get a Farmer ID to receive Rythu Bharosa and PM-KISAN. A news report says officials were told to finish this by the end of December. The opposition wants this condition removed. You can enrol at a MeeSeva centre or CSC, through your Agriculture Extension Officer, or on the Farmer Registry TL app. Last Yasangi, payments began on 22 March 2026 (Ugadi) and were released in phases by acreage. Dates on unofficial websites are guesses.</p>
 
         <h2>Benefits</h2>
         <ul>
@@ -1486,12 +1489,14 @@ write(f"schemes/{s['slug']}/index.html", article(s,
     faqs=[
         ("How much is Rythu Bharosa per acre?", "₹12,000 per acre per year, paid as ₹6,000 per acre for each of the Kharif and Rabi seasons."),
         ("When was Rythu Bharosa released for Kharif 2026?", "The Telangana government began releasing Kharif 2026 Rythu Bharosa funds from 30 June 2026."),
-        ("When will Rythu Bharosa for Yasangi (Rabi) 2026-27 come?", "Not announced yet (17 December 2026). Last Yasangi, payments started on 22 March 2026 and were released in phases."),
+        ("When will Rythu Bharosa for Yasangi (Rabi) 2026-27 come?", "No date yet (28 December 2026). On 20 December the Agriculture Minister was reported as saying it will be released within the next two months. Last Yasangi, payments started on 22 March 2026 and were released in phases."),
         ("Is Rythu Bharosa paid for non-agricultural land?", "No. Real-estate layouts, industrial and mining lands and non-cultivable land are excluded."),
         ("Do I need to apply every season for Rythu Bharosa?", "Usually not. Farmers are identified from land records. If payment is missing, contact your Agriculture Extension Officer."),
         ("Is Rythu Bharosa the same as Rythu Bandhu?", "Rythu Bharosa replaced Rythu Bandhu, with a higher amount and changes in which lands qualify."),
     ],
     sources=[
+        ("Munsif Daily: Rythu Bharosa funds to be released within two months, says Tummala (20 Dec 2026)", "https://munsifdaily.com/rythu-bharosa-funds-to-be-released-within-two-months-tummala/"),
+        ("Hyderabad Mail: Telangana links farmer schemes to the Farmer Registry (11 Dec 2026)", "https://hyderabadmail.com/telangana-farmer-registry-mandatory-rythu-bharosa-schemes/"),
         ("Suryapet district (telangana.gov.in): Rythu Bharosa", "https://suryapet.telangana.gov.in/scheme/rythu-bharosa/"),
         ("Siasat: Revanth Reddy to release Rythu Bharosa funds on June 30 (2026)", "https://www.siasat.com/revanth-reddy-to-release-rythu-bharosa-funds-on-june-30-3491822/"),
         ("ETV Bharat: Rythu Bharosa Yasangi funds credited from 22 March 2026", "https://www.etvbharat.com/te/state/cm-release-rythu-bharosa-funds-amount-to-be-credited-to-farmers-accounts-tomorrow-telangana-news-tgs26032201762"),
@@ -2888,7 +2893,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         <h2>What is Auto Drivers Sevalo?</h2>
         <p>The Andhra Pradesh government launched <strong>Auto Drivers Sevalo</strong> on <strong>4 October 2025</strong> in Vijayawada. About <strong>2.9 lakh drivers</strong> received <strong>₹15,000 each</strong> (about ₹436 crore in total) directly in their bank accounts. The government said the scheme supports drivers whose income was affected by <a href="/schemes/ap-stree-shakti/">Stree Shakti</a> free bus travel for women.</p>
 
-        <div class="note"><strong>2026-27 status (21 December 2026):</strong> an order (G.O.Rt.No.142, dated 17 November 2026) released <strong>₹231.13 crore</strong> for the second year, ₹15,000 per driver. On 16 December the Transport Minister announced this plan (news reports): <strong>new applications from 17 to 24 December 2026</strong>, checking of applications till 27 December, data verification 28 to 31 December, <strong>e-KYC for eligible drivers 1 to 5 January 2027</strong>, final list 6 to 7 January, and <strong>launch of the scheme on 10 January 2027</strong>. Ask at your village or ward secretariat how to apply and whether last year's beneficiaries must apply again; reports do not say. The 10 January date is a plan, not a confirmed payment. Applying is free: never pay anyone or share your OTP.</div>
+        <div class="note"><strong>2026-27 status (28 December 2026):</strong> new applications closed on 24 December; we found no report of an extension. If you applied, complete your <strong>e-KYC between 1 and 5 January 2027</strong>. Background: an order (G.O.Rt.No.142, dated 17 November 2026) released <strong>₹231.13 crore</strong> for the second year, ₹15,000 per driver. On 16 December the Transport Minister announced this plan (news reports): <strong>new applications from 17 to 24 December 2026</strong>, checking of applications till 27 December, data verification 28 to 31 December, <strong>e-KYC for eligible drivers 1 to 5 January 2027</strong>, final list 6 to 7 January, and <strong>launch of the scheme on 10 January 2027</strong>. Ask at your village or ward secretariat how to apply and whether last year's beneficiaries must apply again; reports do not say. The 10 January date is a plan, not a confirmed payment. Applying is free: never pay anyone or share your OTP.</div>
 
         <h2>Who is eligible?</h2>
         <ul>
@@ -3790,10 +3795,10 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 s = BY_SLUG["ts-indiramma-atmiya-bharosa"]
 write(f"schemes/{s['slug']}/index.html", article(s,
     lede="Indiramma Atmiya Bharosa is Telangana's scheme to give ₹12,000 a year to landless farm labour families. It started on 26 January 2025, but only part of the first ₹6,000 instalment was paid before it stopped, and we have not found any confirmed payment since.",
-    description="Indiramma Atmiya Bharosa (Telangana) explained: ₹12,000 a year in two instalments for landless farm labour families with an MGNREGA job card, who is eligible, what was paid in 2025, and its status in October 2026.",
-    facts=[("Amount", "₹12,000 / year (2 × ₹6,000)"), ("For", "Landless farm labour families"), ("Paid so far", "Part of 1st instalment (2025)"), ("Status (Oct 2026)", "No confirmed payment since")],
+    description="Indiramma Atmiya Bharosa (Telangana) explained: ₹12,000 a year in two instalments for landless farm labour families with an MGNREGA job card, who is eligible, what was paid in 2025, and its status in December 2026.",
+    facts=[("Amount", "₹12,000 / year (2 × ₹6,000)"), ("For", "Landless farm labour families"), ("Paid so far", "Part of 1st instalment (2025)"), ("Status (Dec 2026)", "No confirmed payment since")],
     body='''
-        <div class="note"><strong>Status: stalled (24 October 2026).</strong> Only part of the first instalment was paid in January–February 2025. We have not found any official order or report of further payments since then. We will update this page when the government releases money.</div>
+        <div class="note"><strong>Status: stalled (28 December 2026).</strong> Only part of the first instalment was paid in January–February 2025. We have not found any official order or report of further payments since then. On 23 December 2026, Minister Seethakka told the Assembly that the State Cabinet will discuss the scheme and finalise how it will be implemented; no date was given (news reports). We will update this page when the government releases money.</div>
 
         <h2>What is the scheme?</h2>
         <p>Indiramma Atmiya Bharosa gives <strong>₹12,000 a year</strong> to landless agricultural labour families in Telangana, in <strong>two instalments of ₹6,000</strong>, paid by DBT to the bank account of the head of the family. It was launched on <strong>26 January 2025</strong>, along with Rythu Bharosa, Indiramma Indlu and new ration cards. The Panchayat Raj and Rural Development department runs it.</p>
@@ -3810,7 +3815,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
           <li>On <strong>26 January 2025</strong>, the first ₹6,000 was paid to families in one village per mandal.</li>
           <li>Payments then stopped because of the MLC election code. On <strong>26 February 2025</strong>, ₹39.98 crore more was paid to labourers in the erstwhile Ranga Reddy and Mahabubnagar districts, where the code was not in force.</li>
           <li>News reports put the total at about <strong>83,420 families and ₹50.88 crore</strong> by the end of February 2025.</li>
-          <li>We have not found any official report of payments to the remaining families, or of a second instalment, as of 24 October 2026.</li>
+          <li>We have not found any official report of payments to the remaining families, or of a second instalment, as of 28 December 2026.</li>
         </ul>
 
         <h2>What you can do</h2>
@@ -3824,10 +3829,12 @@ write(f"schemes/{s['slug']}/index.html", article(s,
     faqs=[
         ("How much is Indiramma Atmiya Bharosa?", "₹12,000 a year, paid in two instalments of ₹6,000 to the head of the family."),
         ("Who is eligible for Indiramma Atmiya Bharosa?", "Landless agricultural labour families with an MGNREGA job card who did at least 20 days of MGNREGA work in 2023-24. Families with any agricultural land are not eligible."),
-        ("Has the money been paid?", "Partly. About 83,420 families got the first ₹6,000 in January–February 2025. As of 24 October 2026 we have found no confirmed payment since then."),
+        ("Has the money been paid?", "Partly. About 83,420 families got the first ₹6,000 in January–February 2025. As of 28 December 2026 we have found no confirmed payment since then."),
         ("How do I apply?", "There is no online application. Beneficiaries were identified from MGNREGA records and gram sabhas. Ask your gram panchayat or MPDO office."),
     ],
     sources=[
+        ("The Hindu (via KhanList): Govt to soon finalise modalities for Indiramma Atmiya Bharosa (23 Dec 2026)", "https://khanlist.com/story/govt-to-soon-finalise-modalities-for-indiramma-atmiya-3da959d4"),
+        ("IND Today: Telangana Assembly debate over Atmiya Bharosa (23 Dec 2026)", "https://indtoday.com/telangana-assembly-debate-over-atmiya-bharosa/"),
         ("V6 Velugu: Indiramma Atmiya Bharosa guidelines, two instalments (14 Jan 2025)", "https://www.v6velugu.com/telangana-govt-unveils-indiramma-atmiya-bharosa-schemes-for-farmers"),
         ("Andhra Jyothy: ₹39.98 crore released for Atmiya Bharosa (27 Feb 2025)", "https://www.andhrajyothy.com/2025/telangana/tg-govt-releases-3998-crore-for-indiramma-atmeya-bharosa-scheme-1375744.html"),
         ("Deccan Chronicle: Telangana releases Atmiya Bharosa funds", "https://deccanchronicle.com/southern-states/telangana/telangana-releases-rs39-crore-atmiya-bharosa-funds-1863687"),
@@ -4023,7 +4030,7 @@ CHECKER_TEXT = {
             eshram="Free e-Shram card for unorganised workers aged 16–59, linking you to welfare schemes.",
             pmsym="Workers earning up to ₹15,000 a month can get a ₹3,000 pension at 60; the government matches your payment.",
             svanidhi="Street vendors get collateral-free loans of ₹15,000, ₹25,000 and ₹50,000 with a 7% interest subsidy.",
-            apAuto="AP auto, taxi and maxi-cab owner-drivers get ₹15,000 a year (2026-27: new applications 17–24 Dec 2026, launch planned 10 Jan 2027, reported).",
+            apAuto="AP auto, taxi and maxi-cab owner-drivers get ₹15,000 a year (2026-27: new applications closed on 24 Dec 2026; e-KYC 1–5 Jan, launch planned 10 Jan 2027, reported).",
             pmfby="Farmers can insure notified crops for a small premium: at most 1.5% for Rabi food and oilseed crops.",
             pmfbyAp="AP Rabi paddy: insure by 31 December. Other Rabi crops closed on 15 December.",
             pmfbyTs="Telangana plans crop insurance from Yasangi 2026-27, but it is not notified yet. Ask your AEO.",
@@ -4127,7 +4134,7 @@ CHECKER_TEXT = {
             eshram="16–59 ఏళ్ళ అసంఘటిత కార్మికులకు ఉచిత ఈ-శ్రమ్ కార్డు: సంక్షేమ పథకాలకు లింక్.",
             pmsym="నెలకు ₹15,000 లోపు సంపాదించే కార్మికులకు 60 ఏళ్ళ తర్వాత నెలకు ₹3,000 పింఛన్; మీరు కట్టినంత ప్రభుత్వం కలుపుతుంది.",
             svanidhi="వీధి వ్యాపారులకు హామీ లేకుండా ₹15,000, ₹25,000, ₹50,000 రుణాలు, 7% వడ్డీ రాయితీ.",
-            apAuto="ఏపీలో సొంత ఆటో, ట్యాక్సీ, మ్యాక్సీ క్యాబ్ నడిపేవారికి ఏడాదికి ₹15,000 (2026-27: కొత్త దరఖాస్తులు 17–24 డిసెంబర్ 2026, 10 జనవరి 2027న ప్రారంభం అని వార్తలు).",
+            apAuto="ఏపీలో సొంత ఆటో, ట్యాక్సీ, మ్యాక్సీ క్యాబ్ నడిపేవారికి ఏడాదికి ₹15,000 (2026-27: కొత్త దరఖాస్తులు 24 డిసెంబర్ 2026న ముగిశాయి; ఈకేవైసీ 1–5 జనవరి, 10 జనవరి 2027న ప్రారంభం అని వార్తలు).",
             pmfby="నోటిఫై చేసిన పంటలకు తక్కువ ప్రీమియంతో బీమా: రబీ ఆహార, నూనెగింజల పంటలకు గరిష్ఠంగా 1.5%.",
             pmfbyAp="ఏపీ రబీ వరి: 31 డిసెంబర్ లోపు బీమా చేయండి. ఇతర రబీ పంటల గడువు 15 డిసెంబర్‌న ముగిసింది.",
             pmfbyTs="యాసంగి 2026-27 నుంచి పంటల బీమా తెస్తామని తెలంగాణ ప్రకటించింది, కానీ ఇంకా నోటిఫై చేయలేదు. మీ AEOను అడగండి.",
@@ -4856,25 +4863,37 @@ write("games/index.html",
 # ---------------------------------------------------------------- latest updates & deadlines (added 8 Oct 2026)
 # Newest first. kind: "deadline" | "expected" | "news" | "rate". until = last useful day (YYYY-MM-DD) for deadlines.
 UPDATES = [
-    dict(kind="deadline", date="21 Dec 2026", until="2026-12-24",
-         title="AP Auto Driver Sevalo 2026-27: new applications 17–24 December, money from 10 January",
-         text="The Transport Minister said on 16 December that new applications for ₹15,000 under Auto Driver Sevalo are taken from 17 to 24 December 2026 (news reports). Eligible drivers then do e-KYC from 1 to 5 January 2027, and the scheme is to be launched on 10 January 2027. ₹231.13 crore was released by an order of 17 November. Ask at your village or ward secretariat; applying is free.",
+    dict(kind="deadline", date="28 Dec 2026", until="2027-01-05",
+         title="AP Auto Driver Sevalo 2026-27: e-KYC 1–5 January, launch planned 10 January",
+         text="New applications for ₹15,000 closed on 24 December 2026; we found no report of an extension. Eligible drivers must do e-KYC from 1 to 5 January 2027. The final list is due on 6–7 January and the launch is planned for 10 January (news reports; the payment is not yet confirmed). Ask at your village or ward secretariat. It is free: never pay anyone or share your OTP.",
          link="/schemes/ap-auto-drivers-sevalo/"),
-    dict(kind="deadline", date="17 Dec 2026", until="2026-12-31",
+    dict(kind="deadline", date="28 Dec 2026", until="2026-12-31",
          title="Scholarships reopened: Pragati and Central Sector, apply by 31 December",
-         text="The National Scholarship Portal now shows 31 December 2026 as the last date for the Central Sector Scholarship (college students) and the AICTE Pragati (girls), Saksham (students with disabilities) and Swanath scholarships. It was 31 October earlier. Colleges must verify applications by 15 January 2027.",
+         text="The National Scholarship Portal (checked again on 28 December) shows 31 December 2026 as the last date for the Central Sector Scholarship (college students) and the AICTE Pragati (girls), Saksham (students with disabilities) and Swanath scholarships. It was 31 October earlier. Colleges must verify applications by 15 January 2027.",
          link="/schemes/central-sector-scholarship/"),
+    dict(kind="news", date="28 Dec 2026",
+         title="AP: ₹20,000 for poor families who lost their main earner",
+         text="On 26 December the AP government said it gives a one-time ₹20,000 to BPL families whose main earner, aged 18 to 60, died on or after 1 April 2026, from natural causes or an accident (news reports, G.O.Ms.No.168 of 5 November). This is the old National Family Benefit Scheme, now called PM Parivar Labh Yojana. A person who was getting an NTR Bharosa pension is not counted as the main earner. The form is on the NTR Bharosa pension portal; give it at the RDO office with the death certificate and the Aadhaar cards of the person who died and the applicant. Only 10,906 families are targeted in 2026-27, so applying does not guarantee the money. Never pay an agent or share your OTP.",
+         link="/schemes/andhra-pradesh/"),
+    dict(kind="news", date="28 Dec 2026",
+         title="PM-KISAN: tighter checks using ration card data (reported)",
+         text="News reports of 27 December say the Centre will also use ration card data to check new and existing PM-KISAN farmers, and that a family may be left out if any one member pays income tax. We have not found the official order. The PM-KISAN website does say that payments in some suspected cases are held back until physical verification. Check Know Your Status on pmkisan.gov.in.",
+         link="/schemes/pm-kisan/"),
+    dict(kind="news", date="28 Dec 2026",
+         title="Indiramma Atmiya Bharosa: rules still to be decided by the Cabinet",
+         text="On 23 December, Minister Seethakka told the Telangana Assembly that the State Cabinet will discuss the ₹12,000 a year for landless farm labour families and finalise how to implement it (news reports). No date was given, and we found no payment since early 2025.",
+         link="/schemes/ts-indiramma-atmiya-bharosa/"),
     dict(kind="news", date="23 Nov 2026",
          title="Telangana: one crore Indiramma sarees for women, distribution under way",
          text="News reports say distribution of one crore sarees began on 19 November. The village phase was reported to end on 9 December; towns and cities get theirs in a second phase planned for 1 to 8 March. Collect yours from your ward or village distribution point; it is free, so never pay anyone. Details are from news reports, not an official notice.",
          link="/schemes/telangana/"),
-    dict(kind="news", date="21 Dec 2026",
+    dict(kind="news", date="28 Dec 2026",
          title="Telangana: ₹5 lakh family life insurance launched on 19 November",
-         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (age 18 to 59, checked against the date of birth on Aadhaar), with the premium paid by the government. A 21 November report says the Planning Department issued enrolment guidelines: month-long camps at gram panchayats and urban wards, one application per ration card, and you need Aadhaar, ration card and mobile number; you can name more than one nominee. The camps were to end on 18 December, and as of 21 December we found no report of an extension. If your family is eligible and not registered, ask at your Gram Panchayat or ward office whether you can still enrol. A news report says the government is also thinking of covering families without a ration card; nothing is decided yet. Applying is free: never pay anyone. We have not found the official order, so details may change.",
+         text="News reports say Chief Minister Revanth Reddy launched Indiramma Kutumba Jeevitha Bima at Siddipet on 19 November: a ₹5 lakh life cover for one earning member of each family (age 18 to 59, checked against the date of birth on Aadhaar), with the premium paid by the government. A 21 November report says the Planning Department issued enrolment guidelines: month-long camps at gram panchayats and urban wards, one application per ration card, and you need Aadhaar, ration card and mobile number; you can name more than one nominee. The camps were to end on 18 December, and as of 28 December we found no report of an extension. If your family is eligible and not registered, ask at your Gram Panchayat or ward office whether you can still enrol. A news report says the government is also thinking of covering families without a ration card; nothing is decided yet. Applying is free: never pay anyone. We have not found the official order, so details may change.",
          link="/schemes/telangana/"),
-    dict(kind="news", date="17 Dec 2026",
-         title="Rythu Bharosa Yasangi 2026-27: no release date yet",
-         text="Some news sites said the money may come on 7 December, but the government has not confirmed any date. As of 17 December the Telangana government has not announced when the ₹6,000 per acre Yasangi (Rabi) instalment will be paid. No announcement was made at the Chief Minister's farmers' meeting on 9 November, and opposition leaders were still asking for the release on 27 November. A 14 December report says Farmer Registry enrolment is being made a condition, and the BRS has asked for it to be dropped; ask your Agriculture Extension Officer about registering (news reports).",
+    dict(kind="expected", date="28 Dec 2026",
+         title="Rythu Bharosa Yasangi 2026-27: “within two months”, no date yet",
+         text="On 20 December news reports said Agriculture Minister Tummala Nageswara Rao announced that the ₹6,000 per acre Yasangi (Rabi) money will be released within the next two months. He gave no date. Farmers are also being asked to complete Farmer Registry enrolment to receive it; a report says officials were told to finish this by the end of December. Enrol at a MeeSeva centre or CSC, or ask your Agriculture Extension Officer.",
          link="/schemes/ts-rythu-bharosa/"),
     dict(kind="news", date="30 Oct 2026",
          title="PM-KISAN 24th instalment paid on 30 October",
@@ -4884,9 +4903,9 @@ UPDATES = [
          title="Annadata Sukhibhava 2nd instalment paid on 30 October",
          text="News reports say ₹7,000 per family (₹5,000 state + ₹2,000 PM-KISAN) was credited to about 46.86 lakh farmer families. About 17,828 farmers did not get it because of technical problems; ask at your Rythu Seva Kendram.",
          link="/schemes/ap-annadata-sukhibhava/"),
-    dict(kind="expected", date="17 Dec 2026",
+    dict(kind="expected", date="28 Dec 2026",
          title="Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed",
-         text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara but is not officially confirmed as paid by 17 December.",
+         text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara. A 29 November report said the local body election code had delayed it and that it was expected in December. As of 28 December it is not officially confirmed as paid.",
          link="/schemes/ap-thalliki-vandanam/"),
     dict(kind="deadline", date="16 Dec 2026", until="2026-12-31",
          title="AP Rabi crop insurance: only paddy is still open, till 31 December",
@@ -4937,7 +4956,7 @@ UPDATES = [
          text="Final-year UG and PG students aged 18–25 can apply with an NOC from their college. Interns get at least ₹9,000 a month.",
          link="/schemes/pm-internship-scheme/"),
 ]
-UPDATES_CHECKED = "21 December 2026"  # change when you re-check the list
+UPDATES_CHECKED = "28 December 2026"  # change when you re-check the list
 KIND_LABEL = {"deadline": "Deadline", "expected": "Expected", "news": "News", "rate": "Rate"}
 
 def update_item(u):
@@ -4987,23 +5006,29 @@ with open(os.path.join(os.path.dirname(__file__), "home_updates.html"), "w", enc
 # ---- Telugu updates page (added 18 Oct 2026). Every item in UPDATES needs a Telugu entry here (keyed by the English title).
 TE_UPDATES = {
     "Scholarships reopened: Pragati and Central Sector, apply by 31 December": ("ప్రగతి, సెంట్రల్ సెక్టార్ స్కాలర్‌షిప్‌లు: 31 డిసెంబర్ లోపు దరఖాస్తు చేయండి",
-        "సెంట్రల్ సెక్టార్ స్కాలర్‌షిప్ (కాలేజీ విద్యార్థులు), AICTE ప్రగతి (అమ్మాయిలు), సక్షమ్ (దివ్యాంగ విద్యార్థులు), స్వనాథ్ స్కాలర్‌షిప్‌లకు నేషనల్ స్కాలర్‌షిప్ పోర్టల్ ఇప్పుడు 31 డిసెంబర్ 2026ను చివరి తేదీగా చూపుతోంది. ఇంతకు ముందు 31 అక్టోబర్. కాలేజీ 15 జనవరి 2027 లోపు దరఖాస్తును పరిశీలించాలి."),
+        "సెంట్రల్ సెక్టార్ స్కాలర్‌షిప్ (కాలేజీ విద్యార్థులు), AICTE ప్రగతి (అమ్మాయిలు), సక్షమ్ (దివ్యాంగ విద్యార్థులు), స్వనాథ్ స్కాలర్‌షిప్‌లకు నేషనల్ స్కాలర్‌షిప్ పోర్టల్ (28 డిసెంబర్‌న మళ్ళీ చూశాం) 31 డిసెంబర్ 2026ను చివరి తేదీగా చూపుతోంది. ఇంతకు ముందు 31 అక్టోబర్. కాలేజీ 15 జనవరి 2027 లోపు దరఖాస్తును పరిశీలించాలి."),
     "Telangana: one crore Indiramma sarees for women, distribution under way": ("తెలంగాణ: మహిళలకు కోటి ఇందిరమ్మ చీరలు, పంపిణీ జరుగుతోంది",
         "వార్తల ప్రకారం కోటి చీరల పంపిణీ 19 నవంబర్‌న మొదలైంది: గ్రామాల దశ 9 డిసెంబర్‌తో ముగిసినట్లు వార్తలు; పట్టణాలు, నగరాల్లో రెండో దశ మార్చి 1–8న. మీ వార్డు లేదా గ్రామ పంపిణీ కేంద్రంలో తీసుకోండి; ఉచితం, ఎవరికీ డబ్బు ఇవ్వకండి. వివరాలు వార్తల నుంచి, అధికారిక ప్రకటన కాదు."),
     "Telangana: ₹5 lakh family life insurance launched on 19 November": ("తెలంగాణ: కుటుంబానికి ₹5 లక్షల జీవిత బీమా 19 నవంబర్‌న ప్రారంభం",
-        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59, ఆధార్‌లోని పుట్టిన తేదీ ప్రకారం) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ప్రణాళికా శాఖ నమోదు మార్గదర్శకాలు ఇచ్చిందని 21 నవంబర్ వార్త చెబుతోంది: గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు, రేషన్ కార్డుకు ఒక్క దరఖాస్తే, ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలి; ఒకరికంటే ఎక్కువ నామినీలను పెట్టవచ్చు. శిబిరాలు 18 డిసెంబర్‌తో ముగియాల్సి ఉంది; 21 డిసెంబర్ నాటికి పొడిగింపు వార్త మాకు కనిపించలేదు. మీ కుటుంబం అర్హమై నమోదు కాకపోతే, ఇంకా చేరవచ్చా అని మీ గ్రామ పంచాయతీ లేదా వార్డు కార్యాలయంలో అడగండి. రేషన్ కార్డు లేని కుటుంబాలకు కూడా ఇవ్వాలని ప్రభుత్వం ఆలోచిస్తోందని ఒక వార్త; ఇంకా నిర్ణయం కాలేదు. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
-    "Rythu Bharosa Yasangi 2026-27: no release date yet": ("రైతు భరోసా యాసంగి 2026-27: విడుదల తేదీ ఇంకా లేదు",
-        "7 డిసెంబర్‌న డబ్బులు రావచ్చని కొన్ని వార్తా సైట్లు చెప్పాయి, కానీ ప్రభుత్వం ఏ తేదీనీ నిర్ధారించలేదు. 17 డిసెంబర్ నాటికి ఎకరానికి ₹6,000 యాసంగి విడత ఎప్పుడు ఇస్తారో తెలంగాణ ప్రభుత్వం ఇంకా ప్రకటించలేదు. 9 నవంబర్‌న ముఖ్యమంత్రి రైతు సభలో కూడా ప్రకటన రాలేదు; 27 నవంబర్‌న కూడా ప్రతిపక్ష నాయకులు విడుదల కోసం అడిగారు. ఫార్మర్ రిజిస్ట్రీ నమోదును షరతుగా పెడుతున్నారని, దాన్ని తీసేయాలని BRS కోరిందని 14 డిసెంబర్ వార్త చెబుతోంది; నమోదు గురించి మీ వ్యవసాయ విస్తరణ అధికారిని అడగండి (వార్తలు)."),
+        "వార్తల ప్రకారం ముఖ్యమంత్రి రేవంత్ రెడ్డి 19 నవంబర్‌న సిద్దిపేటలో ఇందిరమ్మ కుటుంబ జీవిత బీమాను ప్రారంభించారు: ప్రతి కుటుంబంలో సంపాదించే ఒకరికి (వయసు 18–59, ఆధార్‌లోని పుట్టిన తేదీ ప్రకారం) ₹5 లక్షల జీవిత బీమా, ప్రీమియం ప్రభుత్వమే కడుతుంది. ప్రణాళికా శాఖ నమోదు మార్గదర్శకాలు ఇచ్చిందని 21 నవంబర్ వార్త చెబుతోంది: గ్రామ పంచాయతీలు, పట్టణ వార్డుల్లో నెల రోజుల శిబిరాలు, రేషన్ కార్డుకు ఒక్క దరఖాస్తే, ఆధార్, రేషన్ కార్డు, మొబైల్ నంబర్ కావాలి; ఒకరికంటే ఎక్కువ నామినీలను పెట్టవచ్చు. శిబిరాలు 18 డిసెంబర్‌తో ముగియాల్సి ఉంది; 28 డిసెంబర్ నాటికి పొడిగింపు వార్త మాకు కనిపించలేదు. మీ కుటుంబం అర్హమై నమోదు కాకపోతే, ఇంకా చేరవచ్చా అని మీ గ్రామ పంచాయతీ లేదా వార్డు కార్యాలయంలో అడగండి. రేషన్ కార్డు లేని కుటుంబాలకు కూడా ఇవ్వాలని ప్రభుత్వం ఆలోచిస్తోందని ఒక వార్త; ఇంకా నిర్ణయం కాలేదు. దరఖాస్తు ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు, వివరాలు మారవచ్చు."),
+    "Rythu Bharosa Yasangi 2026-27: “within two months”, no date yet": ("రైతు భరోసా యాసంగి 2026-27: “రెండు నెలల్లో” అన్నారు, తేదీ ఇంకా లేదు",
+        "ఎకరానికి ₹6,000 యాసంగి డబ్బును వచ్చే రెండు నెలల్లో విడుదల చేస్తామని వ్యవసాయ మంత్రి తుమ్మల నాగేశ్వరరావు చెప్పారని 20 డిసెంబర్ వార్తలు. తేదీ మాత్రం చెప్పలేదు. ఈ డబ్బు రావాలంటే ఫార్మర్ రిజిస్ట్రీలో నమోదు పూర్తి చేయాలని కూడా రైతులను కోరుతున్నారు; డిసెంబర్ చివరిలోగా పూర్తి చేయాలని అధికారులకు చెప్పారని ఒక వార్త. మీసేవ లేదా CSCలో నమోదు చేసుకోండి, లేదా మీ వ్యవసాయ విస్తరణ అధికారిని అడగండి."),
+    "AP: ₹20,000 for poor families who lost their main earner": ("ఏపీ: సంపాదించే వ్యక్తిని కోల్పోయిన పేద కుటుంబాలకు ₹20,000",
+        "కుటుంబాన్ని పోషించే 18–60 ఏళ్ళ వ్యక్తి 1 ఏప్రిల్ 2026న లేదా ఆ తర్వాత చనిపోతే (సహజ మరణం లేదా ప్రమాదం), ఆ BPL కుటుంబానికి ఒకేసారి ₹20,000 ఇస్తామని ఏపీ ప్రభుత్వం 26 డిసెంబర్‌న చెప్పింది (వార్తలు, 5 నవంబర్ G.O.Ms.No.168). ఇది పాత జాతీయ కుటుంబ ప్రయోజన పథకమే, ఇప్పుడు పేరు పీఎం పరివార్ లాభ్ యోజన. ఎన్టీఆర్ భరోసా పింఛన్ తీసుకుంటున్న వ్యక్తిని కుటుంబాన్ని పోషించే వ్యక్తిగా లెక్కించరు. ఫారం ఎన్టీఆర్ భరోసా పింఛన్ పోర్టల్‌లో ఉంటుంది; మరణ ధ్రువీకరణ పత్రం, చనిపోయిన వ్యక్తి, దరఖాస్తుదారు ఆధార్ కార్డులతో ఆర్డీఓ కార్యాలయంలో ఇవ్వండి. 2026-27లో 10,906 కుటుంబాలకే లక్ష్యం, కాబట్టి దరఖాస్తు చేసినంత మాత్రాన డబ్బు ఖాయం కాదు. ఏజెంట్లకు డబ్బు ఇవ్వకండి, OTP చెప్పకండి."),
+    "PM-KISAN: tighter checks using ration card data (reported)": ("పీఎం కిసాన్: రేషన్ కార్డు వివరాలతో మరింత కఠిన తనిఖీ (వార్తలు)",
+        "కొత్త, పాత పీఎం కిసాన్ రైతుల అర్హతను రేషన్ కార్డు వివరాలతో కూడా తనిఖీ చేస్తారని, కుటుంబంలో ఒక్కరు ఆదాయపన్ను కట్టినా ఆ కుటుంబానికి డబ్బు రాకపోవచ్చని 27 డిసెంబర్ వార్తలు చెబుతున్నాయి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు. అనుమానం ఉన్న కొన్ని కేసుల్లో నేరుగా పరిశీలన పూర్తయ్యే వరకు డబ్బు ఆపుతున్నట్లు పీఎం కిసాన్ వెబ్‌సైట్ చెబుతోంది. pmkisan.gov.in లో Know Your Status చూడండి."),
+    "Indiramma Atmiya Bharosa: rules still to be decided by the Cabinet": ("ఇందిరమ్మ ఆత్మీయ భరోసా: విధివిధానాలు ఇంకా మంత్రివర్గం నిర్ణయించాలి",
+        "భూమిలేని వ్యవసాయ కూలీ కుటుంబాలకు ఏడాదికి ₹12,000 ఇచ్చే పథకంపై రాష్ట్ర మంత్రివర్గం చర్చించి, ఎలా అమలు చేయాలో ఖరారు చేస్తుందని మంత్రి సీతక్క 23 డిసెంబర్‌న తెలంగాణ అసెంబ్లీలో చెప్పారు (వార్తలు). తేదీ చెప్పలేదు. 2025 మొదటి నెలల తర్వాత చెల్లింపు జరిగినట్లు మాకు కనిపించలేదు."),
     "AP Rabi crop insurance: only paddy is still open, till 31 December": ("ఏపీ రబీ పంటల బీమా: ఇప్పుడు వరికి మాత్రమే అవకాశం, 31 డిసెంబర్ వరకు",
         "వరి కాకుండా ఇతర రబీ పంటల గడువు 15 డిసెంబర్‌న ముగిసింది; అధికారిక పొడిగింపు మాకు కనిపించలేదు. వరి రైతులు పీఎం ఫసల్ బీమాలో ఇంకా చేరవచ్చు. బ్యాంకు, CSC లేదా రైతు సేవా కేంద్రంలో చేరండి; అగ్రిస్టాక్ రైతు ఐడీ అవసరం."),
     "Annadata Sukhibhava 2nd instalment paid on 30 October": ("అన్నదాత సుఖీభవ రెండో విడత 30 అక్టోబర్‌న జమ",
         "ఒక్కో కుటుంబానికి ₹7,000 (రాష్ట్రం ₹5,000 + పీఎం కిసాన్ ₹2,000) సుమారు 46.86 లక్షల రైతు కుటుంబాల ఖాతాల్లో జమ అయిందని వార్తలు చెబుతున్నాయి. సాంకేతిక సమస్యల వల్ల సుమారు 17,828 మందికి రాలేదు; రైతు సేవా కేంద్రంలో అడగండి."),
     "Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed": ("తల్లికి వందనం రెండో విడత: కొత్త విద్యార్థులకు ₹13,000 ఆలస్యం",
-        "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నా, 17 డిసెంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
+        "రెండో విడతలో 3,29,201 మంది విద్యార్థులు: కొత్తగా 1వ తరగతి, ఇంటర్ మొదటి సంవత్సరంలో చేరినవారు, జూలైలో రానివారు. 10 అక్టోబర్‌న ఉత్తర్వు వచ్చింది. దసరా లోపు వస్తుందనుకున్నారు. స్థానిక సంస్థల ఎన్నికల కోడ్ వల్ల ఆలస్యమైందని, డిసెంబర్‌లో రావచ్చని 29 నవంబర్ వార్త చెప్పింది. 28 డిసెంబర్ నాటికి జమ అయినట్లు అధికారిక నిర్ధారణ లేదు."),
     "PM-KISAN 24th instalment paid on 30 October": ("పీఎం కిసాన్ 24వ విడత 30 అక్టోబర్‌న జమ",
         "PIB ప్రకారం 9.34 కోట్ల రైతులకు ఒక్కొక్కరికి ₹2,000 చొప్పున సుమారు ₹18,690 కోట్లు జమ అయ్యాయి. రాలేదా? pmkisan.gov.in లో Know Your Status చూడండి (ఈకేవైసీ, ల్యాండ్ సీడింగ్, ఆధార్ బ్యాంకు లింక్). 25వ విడత తేదీ ఇంకా ప్రకటించలేదు."),
-    "AP Auto Driver Sevalo 2026-27: new applications 17–24 December, money from 10 January": ("ఏపీ ఆటో డ్రైవర్ సేవలో 2026-27: కొత్త దరఖాస్తులు 17–24 డిసెంబర్, 10 జనవరి నుంచి డబ్బు",
-        "ఆటో డ్రైవర్ సేవలో కింద ₹15,000 కోసం కొత్త దరఖాస్తులు 17 నుంచి 24 డిసెంబర్ 2026 వరకు తీసుకుంటారని రవాణా మంత్రి 16 డిసెంబర్‌న చెప్పారు (వార్తలు). అర్హులైన డ్రైవర్లు 1 నుంచి 5 జనవరి 2027 మధ్య ఈకేవైసీ చేయాలి, పథకాన్ని 10 జనవరి 2027న ప్రారంభిస్తారు. 17 నవంబర్ ఉత్తర్వుతో ₹231.13 కోట్లు విడుదలయ్యాయి. మీ గ్రామ లేదా వార్డు సచివాలయంలో అడగండి; దరఖాస్తు ఉచితం."),
+    "AP Auto Driver Sevalo 2026-27: e-KYC 1–5 January, launch planned 10 January": ("ఏపీ ఆటో డ్రైవర్ సేవలో 2026-27: ఈకేవైసీ 1–5 జనవరి, 10 జనవరిన ప్రారంభం (ప్రణాళిక)",
+        "₹15,000 కోసం కొత్త దరఖాస్తులు 24 డిసెంబర్ 2026న ముగిశాయి; పొడిగింపు వార్త మాకు కనిపించలేదు. అర్హులైన డ్రైవర్లు 1 నుంచి 5 జనవరి 2027 మధ్య ఈకేవైసీ చేయాలి. తుది జాబితా 6–7 జనవరిన, పథకం ప్రారంభం 10 జనవరిన అని ప్రణాళిక (వార్తలు; చెల్లింపు ఇంకా నిర్ధారణ కాలేదు). మీ గ్రామ లేదా వార్డు సచివాలయంలో అడగండి. ఇది ఉచితం: ఎవరికీ డబ్బు ఇవ్వకండి, OTP చెప్పకండి."),
     "Nethanna Sevalo 2nd phase: ₹25,000 for weavers, date awaited": ("నేతన్నల సేవలో రెండో విడత: నేతన్నలకు ₹25,000, తేదీ కోసం ఎదురుచూపు",
         "రెండో విడతకు 36,632 మంది చేనేత కార్మికులు దరఖాస్తు చేశారు, జాబితా 3 అక్టోబర్ నాటికి ఖరారు కావాలి. చెల్లింపు తేదీ ఇంకా ప్రకటించలేదు."),
     "Deepam-2: December–March free cylinder, book by 31 March": ("దీపం-2: డిసెంబర్–మార్చి ఉచిత సిలిండర్, 31 మార్చి లోపు బుక్ చేయండి",
