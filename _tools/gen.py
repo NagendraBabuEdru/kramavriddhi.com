@@ -4833,7 +4833,7 @@ write("te/schemes/index.html",
 # ---------------------------------------------------------------- games (added 6 Oct 2026)
 GAMES = [
     dict(slug="rex-adventure", name="Rex's Big Adventure", emoji="🦖",
-         summary="Help Rex the T-Rex rescue his friends and grow bigger. Pick your dino buddy and play right in your browser.",
+         summary="Four dinosaur storybooks in one game. Run and roar, find lost things, solve star riddles, and light the sky in little dreams. Play right in your browser.",
          tags=["Adventure", "For kids", "Free"]),
 ]
 def game_card(x):
@@ -5110,7 +5110,7 @@ APPS_LIVE = [
          note="Study material in this app is AI-generated and not reviewed by subject experts. Use it alongside your textbooks, never as clinical guidance."),
     dict(name="Rex's Big Adventure", emoji="🦖", url="/games/rex-adventure/",
          tags=["Game", "For kids", "Free"],
-         summary="Help Rex the T-Rex rescue his friends and grow bigger. Pick your dino buddy and play right in your browser."),
+         summary="Four dinosaur storybooks in one game. Run and roar, find lost things, solve star riddles, and light the sky in little dreams. Play right in your browser."),
     dict(name="Azure Data Engineering Course", emoji="📊", url="/courses/azure-data-engineering/", cta="See course plan",
          tags=["Course", "Free", "YouTube"],
          summary="A free YouTube course from basics to advanced: Azure Data Factory, Databricks, Microsoft Fabric, Delta Lake, streaming, governance and CI/CD, with a hands-on project at every level."),
