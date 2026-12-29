@@ -1,10 +1,11 @@
-/* Kramavriddhi Learn: offline support (service worker, scope /learn/).
-   Pages: from the network. The saved copy comes when the phone is offline or the network has not answered within WAIT; the new page is then saved
+/* Kramavriddhi Learn: quick second visits (service worker, scope /learn/).
+   WEB ONLY (owner, 29 Dec 2026): without internet no lesson opens, the reader sees the page of noNet(). OFFLINE = true brings offline lessons back.
+   Pages: from the network. The copy of the last visit comes when the network has not answered within WAIT; the new page is then saved
    for the next visit. Files with ?v= and fonts: the saved copy, downloaded only once, because a new version always gets a new URL (stamp.py).
-   A page is saved only after every file it needs is saved, so the saved app always works.
+   A page is saved only after every file it needs is saved, so the saved copy always works.
    On install only the feed is saved, with the files it loads later. Other Learn pages are saved when somebody opens them (audit Batch 4). */
 'use strict';
-var CACHE = 'kv-learn-3', WAIT = 1000;
+var CACHE = 'kv-learn-3', WAIT = 1000, OFFLINE = false;
 var PAGES = ['/learn/daily/'];
 var EXTRA = ['/learn/manifest.webmanifest', '/learn/icons/icon-192.png', '/learn/icons/icon-512.png'];
 
@@ -34,6 +35,21 @@ function savePage(c, key, res) {
       .then(function () { return c.put(key, res); })
       .then(function () { return dropOld(c, files); });
   });
+}
+
+/* no internet: a page with everything inside, because no file can arrive now. It opens the lessons by itself when the phone is online again: at once when
+   the browser says so, or when the site answers (asked after 3, 6, 12 … seconds, because a weak network often comes back without a word) */
+function noNet() {
+  return new Response('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>You are offline</title><style>' +
+    ':root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f4ef;color:#0c0d12;font:1.125rem/1.55 system-ui,"Noto Sans Telugu",sans-serif}' +
+    'main{max-width:22rem;padding:24px;text-align:center}h1{font-size:1.6rem;line-height:1.25;margin:0 0 .6rem}p{margin:0 0 1rem}.i{font-size:3rem;line-height:1;margin:0 0 .8rem}' +
+    'button{font:inherit;font-weight:700;min-height:48px;padding:8px 24px;border:0;border-radius:12px;background:#ad7323;color:#0c0d12}button:focus-visible{outline:3px solid;outline-offset:3px}' +
+    '@media (prefers-color-scheme:dark){body{background:#0a1111;color:#f1eee7}button{background:#edbc5c;color:#181003}}</style></head><body><main><p class="i" aria-hidden="true">🌐</p><h1>You are offline</h1>' +
+    '<p>Learn needs internet to open. Check your connection, then try again.</p><p><b>Your progress is safe on this phone.</b></p>' +
+    '<p lang="te">మీరు offline లో ఉన్నారు. Learn తెరవడానికి internet కావాలి. Connection చూసుకుని మళ్ళీ ప్రయత్నించండి. <b>మీ progress ఈ phone లో భద్రంగా ఉంది.</b></p>' +
+    '<button type="button">Try again</button></main><script>var b=document.querySelector("button");function go(){b.textContent="Checking…";setTimeout(function(){location.reload()},400)}b.onclick=go;addEventListener("online",go);' +
+    '(function ask(s){setTimeout(function(){fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(go,function(){ask(s*2)})},s)})(3000)</script></body></html>',
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 self.addEventListener('install', function (e) {
@@ -66,9 +82,10 @@ self.addEventListener('fetch', function (e) {
       return caches.open(CACHE).then(function (c) { return savePage(c, key, copy); });
     }).catch(function () {}));
     e.respondWith(caches.match(key).then(function (saved) {
-      if (!saved) return net.catch(function () { return caches.match('/learn/daily/').then(function (feed) { return feed || Response.error(); }); });
+      var none = function () { return !OFFLINE ? noNet() : saved || caches.match('/learn/daily/').then(function (feed) { return feed || noNet(); }); };
+      if (!saved) return net.catch(none);
       return Promise.race([
-        net.then(function (r) { return r.status < 500 ? r : saved; }, function () { return saved; }),
+        net.then(function (r) { return r.status < 500 ? r : saved; }, none),
         new Promise(function (ok) { setTimeout(function () { ok(saved); }, WAIT); })
       ]);
     }));

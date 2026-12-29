@@ -10,6 +10,7 @@ const FEED = '/learn/daily/', COMMIT = process.argv[2] || 'origin/main';
   const OLD = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-test-old-'));
   execFileSync('git', ['archive', '--format=tar', '-o', path.join(OLD, 'old.tar'), COMMIT, 'learn', 'assets'], { cwd: REPO }); execFileSync('tar', ['-xf', 'old.tar'], { cwd: OLD });
   const version = dir => /app\.js\?v=([0-9a-f]+)/.exec(fs.readFileSync(path.join(dir, 'learn/daily/index.html'), 'utf8'))[1], vOld = version(OLD), vNew = version(REPO);
+  const WEB = /OFFLINE = false/.test(fs.readFileSync(path.join(REPO, 'learn/sw.js'), 'utf8'));      // web only since 29 Dec 2026
   const { check, done } = report('upgrade_test.js'), b = await browser(); let s = await site(OLD).start(); const port = s.port, U = s.url;
   console.log('from ' + COMMIT + ' (app.js ' + vOld + ') to this folder (app.js ' + vNew + ')' + (vOld === vNew ? ': the same version, nothing to upgrade' : ''));
   try {
@@ -31,13 +32,20 @@ const FEED = '/learn/daily/', COMMIT = process.argv[2] || 'origin/main';
     check('progress, streak and credits are kept', Object.keys(p.done).length >= 3 && p.streak.n >= 3 && p.cr >= 77, Object.keys(p.done).length + ' cards, streak ' + p.streak.n + ', ' + p.cr + ' credits');
     await sleep(300); await answer(); check('a card can be answered', await b.js(`return !!document.querySelector('.dcard.answered')`));
     const changed = execFileSync('git', ['diff', '--name-only', COMMIT, '--', 'learn/sw.js'], { cwd: REPO }).length > 0;
-    if (changed) check('the new offline script takes over during the visit', await wait(2, 20000)); else console.log('      sw.js has not changed');
+    if (changed) check('the new sw.js takes over during the visit', await wait(2, 20000)); else console.log('      sw.js has not changed');
     await b.until(`(await (await caches.open('kv-learn-3')).keys()).some(k => k.url.includes('app.js?v=${vNew}'))`); await sleep(700);
 
     await goOffline(); await b.open(U + FEED);
+    if (WEB) {
+      const notice = () => b.until(`document.title === 'You are offline' && !document.querySelector('.dcard')`);
+      check('then without internet: the saved lessons no longer open, the notice shows', await notice());
+      await b.open(U + '/learn/'); check('the same for a page saved before the release', await notice());
+      await goOnline(REPO); await b.open(U + FEED); check('back online: the lessons open in the new version, with the progress', await ready() && await running() === vNew && await b.js(`return Object.keys(JSON.parse(localStorage.getItem('kv-learn-feed')).done).length`) >= 4); await goOffline();
+    } else {
     check('then without internet: the lessons open in the new version', await ready() && await running() === vNew);
     await b.open(U + '/learn/'); await sleep(900);
     check('a page saved before the release still works', await b.js(`return document.styleSheets.length > 1 && document.body.innerText.length > 300`), await b.js('return document.title'));
+    }
     await goOnline(REPO); await b.open(U + '/learn/'); await sleep(900);
     check('back online: the start page is the new one', await b.js(`return document.documentElement.innerHTML.includes(${JSON.stringify(/learn\.js\?v=[0-9a-f]+/.exec(fs.readFileSync(path.join(REPO, 'learn/index.html'), 'utf8'))[0])})`));
     check('no script errors', !b.errors.length, b.errors.join(' | ').slice(0, 300));

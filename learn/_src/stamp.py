@@ -1,7 +1,7 @@
 """Automatic ?v= version stamps for Learn (audit 7 Dec 2026, item 57).
 
 Every Learn file that a page loads gets ?v=<first 8 hex characters of the md5 of the file>. A changed file therefore always
-gets a new URL, and the offline cache (sw.js serves ?v= files cache-first) can never keep an old copy.
+gets a new URL, and the files saved on the phone (sw.js serves ?v= files cache-first) can never keep an old copy.
 Site files in /assets/ use the site's own rule from _tools/parts.py (one md5 over tokens.css, base.css, style.css, site.js),
 so Learn pages load exactly the same URLs as the rest of the site.
 

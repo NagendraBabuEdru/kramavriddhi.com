@@ -17,7 +17,7 @@ A senior engineer and teacher with real, hands-on expertise in:
 - Each unit: 1 **learn** card (explainer), 6–8 practice cards (choice, output, bug, order) incl. **mini games** (`pipe` = build the pipeline, `indent` = fix the YAML/Python indentation), then 2 **checkpoints**.
 - Between cards: **game breaks** (speed round, puzzle, full games), **meme breaks** (every 10 cards, each meme has a real 📚 lesson), **spaced review** (missed cards return after 1, 3, 7 days).
 - **Reels mode** (full screen, swipe up), **likes, saves, share to WhatsApp**, 💬 **notes and "Ask a doubt"**, 👤 **profile** (streak calendar, badges), **credits 🪙** (earn by answering; spend 1 on 💡 50/50 or 3 on 🔓 Show solution; opened solutions are saved and come back for review).
-- **English + Telugu** (simple spoken Telugu, tech words in English letters). Works offline as an installable app.
+- **English + Telugu** (simple spoken Telugu, tech words in English letters). A website, not an app: it needs internet (owner, 29 Dec 2026).
 - Each skill card looks like that technology's own website (brand colours).
 - Audience: students and job seekers in Andhra Pradesh and Telangana. Names like Asha, Ravi, Lakshmi; places like Guntur, Pune; ₹.
 
@@ -47,7 +47,7 @@ A senior engineer and teacher with real, hands-on expertise in:
 - `i` = 1-based position of the card in that unit's array. Give a verdict for **every** card.
 - When you mark `fix`, give a complete corrected card in `fixed` (same format), so it can be applied directly.
 - **Memes:** 3 per skill you review, original captions only (no famous meme templates, film scenes, real people or brands mocked), funny for students, kind, and the `lesson` must be a true fact. Short captions (each ≤ 60 characters).
-- **Game ideas** (2–3) and **feature ideas** (1–3): fit the Instagram-style scrolling feed, work on a phone, work offline without a server, teach something real.
+- **Game ideas** (2–3) and **feature ideas** (1–3): fit the Instagram-style scrolling feed, work on a phone, work without a server, teach something real.
 
 ## 5. Second round
 After fixes are applied you get the changed cards again. Approve them or fix again. Only cards with `approve` are published.

@@ -19,7 +19,7 @@ Private file (folders starting with `_` are not published).
 - Card types: learn (explainer), choice, output, bug (find the wrong line), order, mini games (pipe, indent, cmd = build the command), checkpoints.
 - Breaks: game breaks (speed round, puzzle, full games, arcade: swipe / tap-set / chain), meme breaks every 10 cards.
 - Spaced review cards, daily goal of 6 + streak, credits 🪙 (50/50, show solution), likes, saves, WhatsApp share, notes, profile, badges.
-- ▶ Reels mode (full screen, one card per swipe). English + Telugu. Offline installable app. Brand colours per skill.
+- ▶ Reels mode (full screen, one card per swipe). English + Telugu. **Web only** (owner, 29 Dec 2026): no Install button, no lessons without internet; ads are planned. Brand colours per skill.
 - Code: `learn/daily/app.js` (feed engine), `learn/daily/arcade.js`, `learn/daily/memes.js`, `learn/common/learn.css`,
   page source `learn/_src/body_daily.html` (built by `learn/_src/compose.py`). Hand-written, no framework, no server.
 
@@ -36,7 +36,7 @@ Private file (folders starting with `_` are not published).
 10. **Accessibility.** Screen reader labels, focus order, keyboard works, no info by colour alone.
 
 ## 4. Rules for your suggestions
-- **Practical and small first.** Each idea must be doable in hand-written HTML/CSS/JS, offline, **no server, no login, no tracking beyond the existing Google Analytics events**.
+- **Practical and small first.** Each idea must be doable in hand-written HTML/CSS/JS, **no server, no login, no tracking beyond the existing Google Analytics events**.
 - Keep what already works. Don't propose a full redesign; propose specific changes with the exact place (CSS class, function, file).
 - No dark patterns: no fake urgency, no guilt messages, no endless autoplay of non-learning content, no paywalls.
 - Healthy use: a natural stopping point after the daily goal is good.

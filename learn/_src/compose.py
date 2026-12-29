@@ -73,9 +73,9 @@ def about():
            for t in load("tracks")["KV_TRACKS"]["tracks"]) + '</ul></div>')
     return ('<section class="dabout">' +
             one.format(lang=' class="ab-en"', h="About Kramavriddhi Learn", sub="What each skill teaches",
-                       p="Learn tech skills on your phone in short cards: read, answer, see why. It is free, needs no login, works offline and goes from Basic to Advanced.") +
+                       p="Learn tech skills on your phone in short cards: read, answer, see why. It is free, needs no login and goes from Basic to Advanced.") +
             one.format(lang=' class="ab-te" lang="te"', h="Kramavriddhi Learn గురించి", sub="ప్రతి skill లో ఏం నేర్చుకుంటారు (English pages)",
-                       p="Tech skills ని మీ phone లో చిన్న cards తో నేర్చుకోండి: చదవండి, జవాబు చెప్పండి, ఎందుకో చూడండి. ఇది free, login అవసరం లేదు, offline లో కూడా పని చేస్తుంది. Basic నుంచి Advanced వరకు ఉంటుంది.") +
+                       p="Tech skills ని మీ phone లో చిన్న cards తో నేర్చుకోండి: చదవండి, జవాబు చెప్పండి, ఎందుకో చూడండి. ఇది free, login అవసరం లేదు. Basic నుంచి Advanced వరకు ఉంటుంది.") +
             '</section>\n      ' + ld(crumbs(("Home", "/"), ("Learn by Playing", "/learn/"), ("Daily", "/learn/daily/"))))
 
 
@@ -111,8 +111,6 @@ for out, body, title, desc in [p for p in PAGES if (S / p[1]).exists()]:
              '  <link rel="manifest" href="/learn/manifest.webmanifest">\n'
              '  <meta name="theme-color" content="#a46400">\n'
              '  <link rel="apple-touch-icon" href="/learn/icons/apple-touch-icon.png">\n'
-             '  <meta name="apple-mobile-web-app-capable" content="yes">\n'
-             '  <meta name="mobile-web-app-capable" content="yes">\n'
              '  <meta name="apple-mobile-web-app-title" content="KV Learn">\n</head>')
     # Telugu font: loaded only in Telugu mode by the daily head script (launch plan 2 Dec 2026)
     t = t.replace("</head>", extra, 1)

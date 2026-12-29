@@ -13,6 +13,7 @@
    6. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses; no backticks in the big meme text;
       the code a learner sees is exactly the code in the card (the colouring must not change it)
    7. pages: every /link points to a real file, the addresses of the skill pages in app.js are the real ones, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages, the data for Google is valid;
+      while sw.js says OFFLINE = false (web only), no page and no screen text promises lessons without internet or an app to install;
       the number of skills on the hub is right; the feed page carries the current ready-made picker (prepick.js); every :hover in learn.css is inside @media (hover: hover) (on a phone it looks like a chosen answer) */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), cp = require('child_process');
@@ -238,6 +239,15 @@ for (const list of ['PAGES', 'EXTRA']) {
   const m = new RegExp('var ' + list + ' = \\[([^\\]]*)\\]').exec(sw);
   if (!m) { bad('learn/sw.js', list + ' list not found'); continue; }
   for (const u of m[1].match(/'[^']+'/g) || []) if (!exists(u.slice(1, -1))) bad('learn/sw.js ' + list, 'missing ' + u);
+}
+/* web only (owner, 29 Dec 2026): the switch in sw.js and the texts must say the same */
+const web = (/\bOFFLINE = (true|false);/.exec(sw) || [])[1];
+if (!web) bad('learn/sw.js', 'the switch "OFFLINE = false;" is missing');
+if (web === 'false') {
+  const PROMISE = /works? offline|offline లో (?:కూడా )?పని|\binstall (?:the |this |our )?app\b|\bget the app\b|\bapp install\b|"display":\s*"(?!browser)\w+/i;
+  for (const [where, text] of [...[...pages, 'learn/manifest.webmanifest'].map(f => [f, read(f)]), ['learn/daily or learn/common, a screen text', prog], ['te.js ui', Object.values(TE.ui || {}).join('\n')]]) {
+    const m = PROMISE.exec(text); if (m) bad(where, 'says "' + m[0] + '", but Learn is on the web only (OFFLINE = false in learn/sw.js)');
+  }
 }
 let prepick = ''; try { prepick = require('./prepick.js')(); } catch (e) { bad('learn/_src/prepick.js', e.message); }
 if (!read('learn/daily/index.html').includes(prepick)) bad('learn/daily/index.html', 'the ready-made picker is out of date; run python learn/_src/stamp.py');

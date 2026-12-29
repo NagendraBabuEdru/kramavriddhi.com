@@ -5,7 +5,7 @@
   "id": "/learn/daily/",
   "start_url": "/learn/daily/?source=app",
   "scope": "/learn/",
-  "display": "standalone",
+  "display": "browser",
   "orientation": "portrait",
   "background_color": "#f6f4ef",
   "theme_color": "#a46400",

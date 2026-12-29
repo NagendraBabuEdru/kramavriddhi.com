@@ -79,11 +79,11 @@ function site(dir = REPO) {
   return s;
 }
 
-/* a plain result list: check(what, ok, detail); done() ends the program, exit code 1 when something failed */
+/* a plain result list: check(what, ok, detail); done() ends the program, exit code 1 when something failed or nothing was checked (a wrong part name, say) */
 function report(name) {
-  let failed = 0;
-  return { check: (what, ok, detail) => { if (!ok) failed++; console.log((ok ? 'ok    ' : 'FAIL  ') + what + (detail !== undefined && detail !== '' ? ': ' + detail : '')); return ok; },
-    done: () => { console.log(failed ? name + ': ' + failed + ' check(s) FAILED' : name + ' OK'); process.exit(failed ? 1 : 0); } };
+  let failed = 0, n = 0;
+  return { check: (what, ok, detail) => { n++; if (!ok) failed++; console.log((ok ? 'ok    ' : 'FAIL  ') + what + (detail !== undefined && detail !== '' ? ': ' + detail : '')); return ok; },
+    done: () => { if (!n) { failed = 1; console.log('FAIL  nothing was checked: is the name of the part right?'); } console.log(failed ? name + ': ' + failed + ' check(s) FAILED' : name + ' OK'); process.exit(failed ? 1 : 0); } };
 }
 
 module.exports = { browser, site, report, sleep, REPO };

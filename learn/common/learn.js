@@ -65,10 +65,10 @@
     return keep(esc(s)).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   }
 
-  /* ---------- app (PWA): offline, install, daily reminder */
-  /* offline support: register the service worker only for people who already use Learn, or after the first answer
-     (launch plan 2 Dec 2026: a first visit on slow 4G should not download the whole app in the background) */
-  function enableOffline() {
+  /* ---------- quick visits, Home screen, daily reminder */
+  /* sw.js keeps the files of Learn on the phone, so that the next visit is quick (the lessons still need internet: owner, 29 Dec 2026). Only for people
+     who already use Learn, or after the first answer (launch plan 2 Dec 2026: a first visit on slow 4G should not load everything in the background) */
+  function keepFiles() {
     if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
     try { localStorage.setItem('kv-sw', '1'); } catch (e) {}
     navigator.serviceWorker.register('/learn/sw.js', { scope: '/learn/' }).catch(function () {});
@@ -191,18 +191,13 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () { if (usedBefore()) navigator.serviceWorker.register('/learn/sw.js', { scope: '/learn/' }).catch(function () {}); });
   }
-  var deferred = null, onInstallChange = [];
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; onInstallChange.forEach(function (f) { f(); }); });
-  window.addEventListener('appinstalled', function () { deferred = null; track('app_install', { how: 'prompt' }); onInstallChange.forEach(function (f) { f(); }); });
+  /* Learn is a website (owner, 29 Dec 2026: web only), so nothing offers to install it: "display": "browser" in the manifest. An icon on the Home screen
+     opens the normal browser (on an iPhone with iOS 26 or later only when "Open as Web App" is off: the help says so). Google allows its ads only in a
+     window with an address bar, so an ad script must ask standalone() first */
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
-  /* 'installed' | 'prompt' (browser can install with one tap) | 'ios' (Share → Add to Home Screen) | 'manual' (browser menu) */
-  function installState() { return standalone() ? 'installed' : deferred ? 'prompt' : isIOS() ? 'ios' : 'manual'; }
-  function install() {
-    if (!deferred) return Promise.resolve('none');
-    var d = deferred; deferred = null; d.prompt();
-    return d.userChoice.then(function (c) { track('app_install_prompt', { outcome: c.outcome }); onInstallChange.forEach(function (f) { f(); }); return c.outcome; });
-  }
+  /* 'installed' (as an app, before 29 Dec 2026) | 'ios' (Share → Add to Home Screen) | 'manual' (browser menu) */
+  function installState() { return standalone() ? 'installed' : isIOS() ? 'ios' : 'manual'; }
 
   /* daily reminder as a repeating calendar event (works on every phone, no server and no sign-in needed) */
   var REM_TITLE = 'Kramavriddhi Learn: your cards for today', REM_URL = 'https://kramavriddhi.com/learn/daily/';
@@ -229,7 +224,7 @@
   }
 
   var api = window.KVLearn = { load: load, save: save, num: num, track: track, stars: stars, wa: wa, shuffle: shuffle, esc: esc, rich: rich, keep: keep,
-    installState: installState, install: install, enableOffline: enableOffline, onInstallChange: function (f) { onInstallChange.push(f); },
+    installState: installState, keepFiles: keepFiles,
     reminderGoogle: reminderGoogle, reminderIcs: reminderIcs, backup: backup, wipe: wipe, freeze: freeze, notice: notice, ready: false };
 
   /* opened from a game break in the Learn feed: offer a way back */

@@ -729,34 +729,30 @@ function kvLearnMain() {
       '<p class="revline" id="s-review">' + reviewLine() + '</p>' +
       '<h2 class="mysk">' + tr('My skills') + '</h2><ul class="mytracks">' + st.tracks.map(function (id) { return trackRow(TR[id]); }).join('') + '</ul>' +
       '<div class="introbtns"><button type="button" class="btn go" data-start>' + tr(todayCount() ? 'Continue ↓' : 'Start today ↓') + '</button><a class="btn ghost" href="?pick=1" data-pick>' + tr('Change skills') + '</a></div>' +
-      '<details class="intromore"><summary>' + tr('More: daily goal, reminder, app') + '</summary>' + goalSwitch() +
+      '<details class="intromore"><summary>' + tr('More: daily goal, reminder') + '</summary>' + goalSwitch() +
       '<p class="crline">🪙 <strong id="s-cr">' + st.cr + '</strong> ' + tr('credits') + ' · <a href="?profile=1" data-profile>' + tr('how to earn and use them') + '</a></p>' +
       '<div class="introbtns two"><a class="btn ghost" href="?profile=1" data-profile>👤 ' + tr('My profile') + '</a><button type="button" class="btn ghost" data-reels>' + (st.reels ? '✕ ' + tr('Exit reels') : '▶ ' + tr('Reels mode')) + '</button></div>' +
       appBox() + '</details></div></section>';
   }
 
-  /* ---------- app box: install, daily reminder, offline (Phase 7) */
-  var INSTALL_HELP = {
-    ios: tr('On iPhone: open this page in <strong>Safari</strong>, tap <strong>Share</strong> (the square with an arrow), then <strong>Add to Home Screen</strong>.'),
-    manual: tr('Open your browser menu (<strong>⋮</strong>) and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.')
+  /* ---------- app box: Home screen, daily reminder (Phase 7; web only since 29 Dec 2026: nothing to install, the lessons need internet) */
+  var HOME_HELP = {
+    ios: tr('On iPhone:<br>1. Open this page in <strong>Safari</strong>.<br>2. Tap <strong>Share</strong> (the square with an arrow).<br>3. Tap <strong>Add to Home Screen</strong>.<br>If you see <strong>Open as Web App</strong>, switch it off. Then the icon opens Learn with the progress you already have.'),
+    manual: tr('Open your browser menu (<strong>⋮</strong>) and tap <strong>Add to Home screen</strong>.')
   };
   function appBox() {
-    var s = K.installState(), t = st.remTime || '19:00';
+    var s = K.installState(), t = st.remTime || '19:00', rem = '<button type="button" class="btn ghost" data-rem aria-expanded="false">' + tr('⏰ Daily reminder') + '</button>';
     return '<div class="appbox" id="appbox">' +
-      (s === 'installed' ? '' : '<div class="approw">' +
-        (s === 'prompt' ? '<button type="button" class="btn ' + (st.rem ? 'ghost' : 'go') + '" data-install>' + tr('📲 Install the app') + '</button>' : '<button type="button" class="btn ghost" data-installhelp aria-expanded="false">' + tr('📲 Get the app') + '</button>') +
-        '<button type="button" class="btn ghost" data-rem aria-expanded="false">' + tr('⏰ Daily reminder') + '</button></div>' +
-        (s === 'prompt' ? '' : '<p class="apphelp" id="installhelp" hidden>' + INSTALL_HELP[s] + '</p>')) +
-      (s === 'installed' ? '<div class="approw one"><button type="button" class="btn ghost" data-rem aria-expanded="false">' + tr('⏰ Daily reminder') + '</button></div>' : '') +
+      (s === 'installed' ? '<div class="approw one">' + rem + '</div>' :
+        '<div class="approw">' + rem + '<button type="button" class="btn ghost" data-installhelp aria-expanded="false">' + tr('📲 Add to Home screen') + '</button></div>' +
+        '<p class="apphelp" id="installhelp" hidden>' + HOME_HELP[s] + '</p>') +
       '<div class="rembox" id="rembox" hidden><label class="remtime">' + tr('Remind me every day at') + ' <input type="time" value="' + K.esc(t) + '" data-remtime></label>' +
         '<div class="remlinks"><a class="btn go" data-remg href="' + K.reminderGoogle(t) + '" target="_blank" rel="noopener">Google Calendar</a>' +
         '<a class="btn ghost" data-remics href="#" download="kramavriddhi-learn-reminder.ics">' + tr('Other calendar (.ics)') + '</a></div>' +
         '<p class="apphelp">' + tr('This adds a repeating event to <strong>your own calendar</strong>, so your phone reminds you. You can delete it there any time.') + '</p></div>' +
-      '<p class="appnote">' + (s === 'installed' ? tr('✓ You are using the app.') + ' ' : '') + tr('📶 Works offline after your first visit. Your progress stays on this phone.') + '</p>' +
+      '<p class="appnote">' + tr('🌐 Your progress stays on this phone. Learn needs internet to open.') + '</p>' +
       '</div>';
   }
-  function refreshAppBox() { var b = document.getElementById('appbox'); if (b) b.outerHTML = appBox(); }
-  K.onInstallChange(refreshAppBox);
   feed.addEventListener('change', function (e) {
     var cb = e.target.closest('[data-clean]');
     if (cb) {
@@ -775,7 +771,6 @@ function kvLearnMain() {
     var g = feed.querySelector('[data-remg]'); if (g) g.href = K.reminderGoogle(ti.value);
   });
   function appClick(e) {
-    if (e.target.closest('[data-install]')) { st.appAsk = 1; save(); K.install().then(refreshAppBox); return true; }
     var h = e.target.closest('[data-installhelp]');
     if (h) { var box = document.getElementById('installhelp'), open = box.hidden; box.hidden = !open; h.setAttribute('aria-expanded', open); if (open) K.track('app_install_help', { how: K.installState() }); return true; }
     var r = e.target.closest('[data-rem]');
@@ -1080,7 +1075,7 @@ function kvLearnMain() {
       if (nTries) st.done[c.id].tries = nTries;
       if (!ok && c.t !== 'learn') scheduleMiss(c.id);
     }
-    if (!st.firstAns) { st.firstAns = today; K.track('first_answer', { topic: c.topic }); if (K.enableOffline) K.enableOffline(); }
+    if (!st.firstAns) { st.firstAns = today; K.track('first_answer', { topic: c.topic }); if (K.keepFiles) K.keepFiles(); }
     var bonus = bumpDay(), gain = (ok && c.t !== 'learn' ? (c.t === 'check' ? 2 : 1) : 0) + bonus;
     if (!wasDone && unitDone(u)) gain += 3;
     if (gain) { st.cr += gain; earned[j] = gain; }
@@ -1137,7 +1132,7 @@ function kvLearnMain() {
       (du ? '<a class="btn ghost" data-duel="goal" href="' + K.wa(duelText(du)) + '" target="_blank" rel="noopener">' + tr('💬 Challenge a friend') + '</a>'
         : '<a class="btn ghost" href="' + K.wa(tr('I finished my daily goal on Kramavriddhi Learn. Streak: {n} days 🔥', { n: s }) + ' ' + shareUrl(st.tracks)) + '" target="_blank" rel="noopener">' + tr('Share on WhatsApp') + '</a>') +
       (rem ? '<button type="button" class="btn ghost" data-next>' + tr('Keep going ↓') + '</button>' : st.rem ? '' : '<a class="txtlink" ' + remLink) +
-      (addApp ? '<button type="button" class="txtlink" data-goalapp' + (app === 'prompt' ? '' : ' aria-expanded="false"') + '>' + tr('📲 Add Learn to your Home screen') + '</button><p class="apphelp" hidden>' + (INSTALL_HELP[app] || '') + '</p>' : '') +
+      (addApp ? '<button type="button" class="txtlink" data-goalapp aria-expanded="false">' + tr('📲 Add Learn to your Home screen') + '</button><p class="apphelp" hidden>' + HOME_HELP[app] + '</p>' : '') +
       '</div></div></section>');
     if (sh) st.shSeen = 1;
     if (rem) st.remAsk = (st.remAsk || 0) + 1;
@@ -1147,7 +1142,6 @@ function kvLearnMain() {
   function goalClick(e) {
     if (e.target.closest('[data-goalrem]')) { st.rem = 1; save(); K.track('reminder_add', { cal: 'google', from: 'goal' }); return; }
     var b = e.target.closest('[data-goalapp]'); if (!b) return;
-    if (K.installState() === 'prompt') { K.install(); return; }
     var p = b.nextElementSibling; p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden);
     if (!p.hidden) K.track('app_install_help', { how: K.installState() });
   }
@@ -2593,7 +2587,7 @@ function kvLearnMain() {
     var file = null; try { file = new File([blob], fname, { type: 'image/png' }); } catch (x) {}
     CH.file = file;
     var canFiles = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
-    var cap = tr('I got the {badge} ({s}/10) in the {skill} {level} challenge on Kramavriddhi Learn, a free app to learn tech skills with short cards and games. It is a self-check badge, not a certificate. Try it:', { badge: tr(m.name), s: b.s, skill: chSkill(CH.t), level: LEVEL[CH.lv] });
+    var cap = tr('I got the {badge} ({s}/10) in the {skill} {level} challenge on Kramavriddhi Learn, a free website to learn tech skills with short cards and games. It is a self-check badge, not a certificate. Try it:', { badge: tr(m.name), s: b.s, skill: chSkill(CH.t), level: LEVEL[CH.lv] });
     CH.caption = cap;
     var link = URL + (LANG === 'te' ? '?lang=te' : ''), ios = K.installState && K.installState() === 'ios';
     var alt = tr('{badge} for {name}: {skill} {level} challenge, {s} of 10 in {time}, {date}. Check code {code}. Self-check badge from Kramavriddhi Learn, not an official certificate.', { badge: tr(m.name), name: b.name, skill: chSkill(CH.t), level: LEVEL[CH.lv], s: b.s, time: mmss(b.ms), date: chDate(b.d), code: b.code });
@@ -2603,7 +2597,7 @@ function kvLearnMain() {
       '<a class="share-btn li" href="https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://kramavriddhi.com/learn/daily/') + '" target="_blank" rel="noopener" data-chshare="linkedin">' + tr('LinkedIn') + '</a>' +
       '<a class="btn ghost" href="' + url + '" download="' + fname + '" data-chshare="download">' + tr('Download image') + '</a></div>' +
       '<p class="small muted chtip">' + tr(ios ? 'Long-press the image to save it.' : 'LinkedIn: download the image first, then add it to your post.') + '</p>' +
-      '<details class="chcode"><summary>' + tr('What is the check code?') + '</summary><p class="small">' + tr('The check code is made by the Kramavriddhi Learn app on this phone from your result. There is no server, so nobody can check it online.') + '</p></details>';
+      '<details class="chcode"><summary>' + tr('What is the check code?') + '</summary><p class="small">' + tr('The check code is made by Kramavriddhi Learn on this phone from your result. There is no server, so nobody can check it online.') + '</p></details>';
   }
   var URL_ = window.URL || window.webkitURL;
 
@@ -3089,7 +3083,7 @@ function kvLearnMain() {
       '<div class="bseg" role="group" aria-label="' + K.esc(tr('{name}, your guide', { name: bn })) + '">' +
       [['on', 'Talk and move'], ['quiet', 'Quiet'], ['off', 'Hide Chiku']].map(function (o) { return '<button type="button" class="btn ghost" data-bmode="' + o[0] + '" aria-pressed="' + (m === o[0]) + '">' + tr(o[1]) + '</button>'; }).join('') +
       '</div><p class="memerow">' + tr('Calm motion') + ' <button type="button" class="btn ghost" data-bcalm aria-pressed="' + !!(st.buddy || {}).calm + '">' + tr((st.buddy || {}).calm ? 'On' : 'Off') + '</button></p>' +
-      '<p class="nhelp">' + K.esc(tr('{name} shows short messages, at most a few a day, only while you are in the app. Quiet keeps {name} without messages. Saved only on this phone.', { name: bn })) + '</p></div>';
+      '<p class="nhelp">' + K.esc(tr('{name} shows short messages, at most a few a day, only while Learn is open. Quiet keeps {name} without messages. Saved only on this phone.', { name: bn })) + '</p></div>';
   }
 
   /* =====================================================================
@@ -3424,7 +3418,7 @@ function kvLearnMain() {
   var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
   if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
   if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=c821ff31';
+    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=e746d9f7';
     sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
   } else kvLearnMain();
 })();

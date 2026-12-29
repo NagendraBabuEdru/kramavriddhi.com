@@ -703,7 +703,7 @@ html.reels-mode .daily .dcard.sharedhead { background: var(--color-paper); borde
 .dcard.t-powerbi { --chead: #F2C811; --chead-ink: #252423; --cstripe: #252423; --cbtn: #252423; --cbtn-ink: #FFFFFF; --clink: #6B5300; }
 @media (prefers-color-scheme: dark) { .dcard.t-powerbi { --cbtn: #F2C811; --cbtn-ink: #252423; --clink: #F2C811; } }
 
-/* v13-14: app box on the profile card (install, daily reminder, offline) */
+/* v13-14: app box on the profile card (Home screen, daily reminder) */
 .appbox { margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--color-rule, rgba(0,0,0,.12)); }
 .approw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .approw.one { grid-template-columns: 1fr; }
