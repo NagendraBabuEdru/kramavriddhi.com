@@ -1,4 +1,4 @@
-/* Pictures and measurements of new units (units with "since"), one phone picture for five cards. Not published.
+/* Pictures and measurements of units, one phone picture for five cards: all units with "since", or the ones you name (older ones too). Not published.
        node learn/_src/draft/pics.js <site folder> <picture folder, or - to measure only> <width> <light|dark> <en|te> <1 = answered, 0 = open> [unit id ...]
        python learn/_src/draft/sheet.py <picture folder> <width> 1900      then makes one sheet with all ten cards of each unit
    The site folder is "." or a copy of learn/ and assets/ with the drafts merged in. It says what sticks out, scrolls sideways or cannot be answered. All 9 units of 27 Dec 2026
@@ -6,7 +6,8 @@
 'use strict';
 const [, , ROOT, OUT, W, THEME, LANG, ANS, ...ONLY] = process.argv, fs = require('fs'), path = require('path');
 const { browser, site, sleep } = require('../test_browser.js'); global.window = {}; require(path.resolve(ROOT, 'learn/daily/tracks.js'));
-const T = window.KV_TRACKS.tracks, D = new Date(), T0 = Math.floor(Date.UTC(D.getFullYear(), D.getMonth(), D.getDate()) / 864e5), units = T.flatMap(t => t.units.map((u, i) => ({ t, u, i }))).filter(x => x.u.since && (!ONLY.length || ONLY.includes(x.u.id)));
+const T = window.KV_TRACKS.tracks, D = new Date(), T0 = Math.floor(Date.UTC(D.getFullYear(), D.getMonth(), D.getDate()) / 864e5), units = T.flatMap(t => t.units.map((u, i) => ({ t, u, i }))).filter(x => ONLY.length ? ONLY.includes(x.u.id) : x.u.since);
+if (!units.length || (ONLY.length && units.length !== new Set(ONLY).size)) { console.error('no unit called ' + (ONLY.filter(id => !units.some(x => x.u.id === id)).join(', ') || '(none has "since")')); process.exit(1); }
 (async () => {
   const s = await site(ROOT).start(), b = await browser({ width: +W, height: 640, limit: 110 }), js = b.js, bad = [], tall = []; if (OUT !== '-') fs.mkdirSync(OUT, { recursive: true });
   await b.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: THEME }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -21,7 +22,7 @@ const T = window.KV_TRACKS.tracks, D = new Date(), T0 = Math.floor(Date.UTC(D.ge
     const all = await js(`const U = ${JSON.stringify(u.cards)}, res = []; const wait = ms => new Promise(r => setTimeout(r, ms));
       const find = c => [...document.querySelectorAll('.dcard[data-j]')].find(s => { const a = s.querySelector('.pshare'); return a && decodeURIComponent(a.href).endsWith('#card=' + c.id); });
       if (${ANS}) for (const c of U) { const k = find(c); if (!k) continue; const o = [...k.querySelectorAll('.choice')], got = k.querySelector('[data-got]'), bug = k.querySelectorAll('.bugline');
-          if (got) got.click(); else if (c.t === 'indent') { k.querySelectorAll('.iline').forEach((l, n) => { for (let x = 0; x < c.lines[n][0]; x += c.step) l.click(); }); k.querySelector('.mrun').click(); } else if (o.length) o.find(x => x.dataset.opt === c.a).click(); else if (bug.length) bug[c.bad].click();
+          if (got) got.click(); else if (c.t === 'indent') { k.querySelectorAll('.iline').forEach((l, n) => { for (let x = 0; x < c.lines[n][0]; x += c.step) l.click(); }); k.querySelector('.mrun').click(); } else if (o.length) o.find(x => x.dataset.opt === ((window.KVLearn && document.documentElement.lang !== 'en' && window.KV_TE && KV_TE.cards[c.id] || {}).a || c.a)).click(); else if (bug.length) bug[c.bad].click();
           else if (c.t === 'cmd') { c.parts.forEach(w => { [...k.querySelectorAll('.ctray .cchip')].find(x => !x.disabled && x.textContent === w).click(); }); k.querySelector('.cmdrun').click(); }
           else { k.querySelector('[data-reveal]').click(); await wait(20); const again = k.querySelector('[data-reveal]'); if (again) again.click(); } await wait(20); }
       await wait(300);
