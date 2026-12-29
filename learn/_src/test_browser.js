@@ -24,6 +24,7 @@ async function browser(o = {}) {
   const ws = new WebSocket(page.webSocketDebuggerUrl), waiting = {}, on = {};
   await new Promise(r => { ws.onopen = r; });
   let n = 0;
+  const workers = {}, ask = (w, id, method, params) => new Promise(r => { w.addEventListener('message', function f(e) { if (JSON.parse(e.data).id === id) { w.removeEventListener('message', f); r(); } }); w.send(JSON.stringify({ id, method, params })); });
   const b = { errors: [], requests: [],
     cdp: (method, params = {}) => new Promise(r => { const id = ++n; waiting[id] = r; ws.send(JSON.stringify({ id, method, params })); }),
     on: (method, f) => { on[method] = f; },
@@ -34,6 +35,15 @@ async function browser(o = {}) {
     },
     until: async (code, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(80)) { try { if (await b.js('return !!(' + code + ')')) return true; } catch (e) { /* page is changing */ } } return false; },
     open: url => b.cdp('Page.navigate', { url }),
+    /* flight mode on or off, for the page and its service worker at the same moment; navigator.onLine says so too. (A site that is down() is something else: the phone is online, but gets no answer) */
+    offline: async yes => {
+      const p = { offline: yes, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, list = await (await fetch('http://' + new URL(page.webSocketDebuggerUrl).host + '/json')).json();
+      for (const t of list.filter(x => x.type === 'service_worker')) {
+        const w = workers[t.id] = workers[t.id] || await new Promise(r => { const s = new WebSocket(t.webSocketDebuggerUrl); s.onopen = () => r(s); });      // stays open: closing it would end the flight mode
+        await ask(w, 1, 'Network.enable'); await ask(w, 2, 'Network.emulateNetworkConditions', p);
+      }
+      await b.cdp('Network.emulateNetworkConditions', p);
+    },
     touch: (type, x, y) => b.cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }),
     tap: async p => { await b.touch('touchStart', p.x, p.y); await sleep(40); await b.touch('touchEnd'); },
     mid: sel => b.js(`const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`),
@@ -56,7 +66,7 @@ async function browser(o = {}) {
 
 const TYPE = { html: 'text/html; charset=utf-8', js: 'application/javascript; charset=utf-8', css: 'text/css; charset=utf-8', webmanifest: 'application/manifest+json', woff2: 'font/woff2', png: 'image/png', svg: 'image/svg+xml', json: 'application/json' };
 function site(dir = REPO) {
-  const s = { log: [], held: {}, changed: {}, delay: {}, missing: new Set() }, sockets = new Set();
+  const s = { log: [], held: {}, changed: {}, delay: {}, missing: new Set(), maxAge: 0 }, sockets = new Set();
   s.server = http.createServer(async (req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
     s.log.push(req.url);
@@ -66,7 +76,7 @@ function site(dir = REPO) {
     if (s.missing.has(p) || !(p in s.changed) && (!fs.existsSync(f) || fs.statSync(f).isDirectory())) { res.statusCode = 404; return res.end('not found'); }
     const body = p in s.changed ? Buffer.from(s.changed[p]) : fs.readFileSync(f), tag = '"' + crypto.createHash('md5').update(body).digest('hex').slice(0, 12) + '"';
     res.setHeader('content-type', TYPE[p.split('.').pop()] || 'application/octet-stream');
-    res.setHeader('cache-control', 'max-age=0'); res.setHeader('etag', tag);                              // no minutes to wait before a "release" shows
+    res.setHeader('cache-control', 'max-age=' + s.maxAge); res.setHeader('etag', tag);                    // 0: no minutes to wait before a "release" shows. GitHub says 600
     if (req.headers['if-none-match'] === tag) { res.statusCode = 304; return res.end(); }
     if (/woff2|png/.test(p)) return res.end(body);
     res.setHeader('content-encoding', 'gzip'); res.end(zlib.gzipSync(body));

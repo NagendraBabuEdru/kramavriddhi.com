@@ -75,7 +75,9 @@ self.addEventListener('fetch', function (e) {
   if (u.origin !== location.origin) return;  /* analytics etc.: browser default (fonts are self-hosted in /learn/fonts/) */
 
   if (req.mode === 'navigate') {
-    var key = u.pathname.replace(/index\.html$/, ''), net = fetch(req);
+    /* GitHub lets the browser itself keep a page for 10 minutes, and fetch(req) may answer with that copy, also in flight mode. So when the phone says it is
+       offline, ask past it. navigator.onLine is not always right: if the site does answer, the page opens as usual */
+    var key = u.pathname.replace(/index\.html$/, ''), net = !OFFLINE && navigator.onLine === false ? fetch(u.href, { cache: 'no-store', redirect: 'manual' }) : fetch(req);
     e.waitUntil(net.then(function (r) {
       if (!r.ok) return null;
       var copy = r.clone();

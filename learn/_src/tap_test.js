@@ -16,6 +16,15 @@ const { browser, site, report, sleep } = require('./test_browser.js');
   };
   const rest = async code => { let same = 0, last = null; for (const end = Date.now() + 6000; same < 4 && Date.now() < end; await sleep(100)) { const y = await js(code); same = y === last ? same + 1 : 0; last = y; } return last; };   /* waits until nothing moves */
   const times = [];
+  /* the slide from card 2 to card 3, measured in the page: [milliseconds until the last movement, where the card then stands] */
+  const slide = async () => {
+    await js(`document.querySelector('#c-2 [data-next]').scrollIntoView({ block: 'center' })`); await sleep(500);
+    await js(`window.moves = []; document.addEventListener('click', () => { const t0 = performance.now(), el = document.getElementById('c-3'); let last = null;
+      (function look() { const y = Math.round(el.getBoundingClientRect().top); if (y !== last) { moves.push([Math.round(performance.now() - t0), y]); last = y; }
+        if (performance.now() - t0 < 1200) requestAnimationFrame(look); })(); }, { once: true, capture: true });`);
+    await b.tap(await b.mid('#c-2 [data-next]')); await sleep(1300);
+    return js(`return moves[moves.length - 1]`);
+  };
   try {
     for (const reels of [false, true]) {
       const mode = reels ? 'Reels mode' : 'normal mode';
@@ -25,12 +34,7 @@ const { browser, site, report, sleep } = require('./test_browser.js');
       check(mode + ', a tap answers', await js(`return document.getElementById('c-2').classList.contains('answered')`));
       check(mode + ', no focus ring after a tap', await js(`return !document.querySelector(':focus-visible')`));
 
-      await js(`document.querySelector('#c-2 [data-next]').scrollIntoView({ block: 'center' })`); await sleep(500);
-      await js(`window.moves = []; document.addEventListener('click', () => { const t0 = performance.now(), el = document.getElementById('c-3'); let last = null;
-        (function look() { const y = Math.round(el.getBoundingClientRect().top); if (y !== last) { moves.push([Math.round(performance.now() - t0), y]); last = y; }
-          if (performance.now() - t0 < 1200) requestAnimationFrame(look); })(); }, { once: true, capture: true });`);
-      await b.tap(await b.mid('#c-2 [data-next]')); await sleep(1300);
-      const [ms, top] = await js(`return moves[moves.length - 1]`), want = await js(`return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)`);
+      const [ms, top] = await slide(), want = await js(`return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)`);
       check(mode + ', Next slides to the next card', Math.abs(top - want) < 2, 'card at ' + top + ' px (wanted ' + want + ')'); times.push(ms);
 
       /* card 3 is answered and its Next button is in the middle of the screen */
@@ -61,8 +65,9 @@ const { browser, site, report, sleep } = require('./test_browser.js');
       check(mode + ', a tap on the moving page answers nothing and the slide goes on', d.off > 8 && !d.picked && Math.abs(d.top - want) < 2,
         (d.picked ? 'it picked an answer' : 'nothing picked') + ' ' + d.off + ' px before the end, card at ' + d.top + ' px (wanted ' + want + ')');
     }
-    /* the slide is 250 ms. A slow moment of this invisible browser only adds time, so the fastest slide counts; the browser's own smooth scroll needs 420 or more */
-    check('the slide is quick', Math.min(...times) < 380, times.join(' and ') + ' ms');
+    /* the slide is 250 ms. A slow moment of this computer only adds time, so the fastest slide counts, and a slow one is measured again; the browser's own smooth scroll needs 420 or more */
+    for (let i = 0; i < 4 && Math.min(...times) >= 380; i++) { await open(i % 2 > 0); await js(`document.querySelector('#c-2 .choice').click()`); await sleep(700); times.push((await slide())[0]); }
+    check('the slide is quick', Math.min(...times) < 380, times.join(', ') + ' ms');
 
     /* a far jump over cards that were never on screen (their height is only a guess until then): it must end exactly at the checkpoint */
     const place = `return Math.round(document.querySelector('.check-type').closest('.dcard').getBoundingClientRect().top)`;

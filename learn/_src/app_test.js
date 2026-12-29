@@ -66,9 +66,10 @@ const FEED = '/learn/daily/', APP = '/learn/daily/app.js', PAGE = '/learn/daily/
       const need = [/tracks\.js/, /app\.js/, /memes\.js/, /arcade\.js/, /glossary\.js/, /fonts\.css/, /bricolage-.*latin\.woff2/, /sourceserif4-normal-latin\.woff2/];
       check('also what comes later, and the fonts', need.every(x => files.some(f => x.test(f))));
       check('but not the old game pages', !files.some(f => /python|devops/.test(f)));
-      await s.down();
       if (!WEB) {
-        await b.open(U + FEED);
+        await b.offline(true); await b.open(U + FEED);
+        check('flight mode: the lessons open', await ready() && await seen('.dcard[data-j]'));
+        await b.offline(false); await s.down(); await b.open(U + FEED);
         check('offline: the lessons open', await ready() && await seen('.dcard[data-j]'));
         check('offline: memes, games and word meanings work', await b.until(`window.KV_MEMES && window.KV_GLOSS && window.KV_LINKS && document.querySelector('.gamebreak, .memecard')`));
         check('offline: the brand font is there', await b.until(`document.fonts.check('700 16px "Bricolage Grotesque"') && [...document.fonts].some(f => /Bricolage/.test(f.family) && f.status === 'loaded')`, 4000));
@@ -76,20 +77,21 @@ const FEED = '/learn/daily/', APP = '/learn/daily/app.js', PAGE = '/learn/daily/
         check('offline: a page that was never opened shows the feed instead of an error', await b.until(`document.querySelector('#feed .dcard')`));
         return back();
       }
-      await b.open(U + '/learn/python/');
-      check('no internet: a page that was never opened shows the notice', await notice());
+      await s.down(); await b.open(U + '/learn/python/');
+      check('no answer from the site: a page that was never opened shows the notice', await notice());
       const both = await b.js(`return document.querySelector('p[lang="te"]').textContent.length > 30 && document.documentElement.scrollWidth <= innerWidth`);
       await back(); await b.tap(await b.mid('button'));
       check('the notice is in both languages, and "Try again" opens the page', both && await b.until(`/python/i.test(document.title) && document.querySelector('main')`), await b.js('return document.title'));
       await s.down(); await b.open(U + FEED + '#card=py.b.01.1');
-      check('no internet: the saved lessons do not open, the notice shows', await notice());
+      check('no answer from the site: the saved lessons do not open, the notice shows', await notice());
       check('the progress is still on the phone', Object.keys((await st()).done).length === 1);
       await back(); const t0 = Date.now();
       check('the network is back without a sign from the browser: the notice asks again and opens the lessons', await b.until(`document.querySelector('.dcard[data-j]')`, 14000), ((Date.now() - t0) / 1000).toFixed(1) + ' s');
-      await ready(); await s.down(); await b.cdp('Page.reload'); const again = await notice(); await back();
-      await b.js(`window.fetch = () => new Promise(() => {})`);                                                  // so that only the sign of the browser can open the page
-      for (const offline of [true, false]) { await b.cdp('Network.emulateNetworkConditions', { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await sleep(150); }
-      check('the browser says "online again": the lessons open by themselves, at the same card', again && await b.until(`document.querySelector('.dcard[data-j]')`) && await ready() && await b.js(`return location.hash === '#card=py.b.01.1'`));
+      s.maxAge = 600; await b.cdp('Page.reload'); await sleep(300); await ready(); await sleep(300);              // like GitHub: now the browser itself keeps the page for 10 minutes
+      await b.open('about:blank'); await sleep(200); await b.offline(true); await b.open(U + FEED + '#card=py.b.01.1');
+      const off = await notice(); check('flight mode, a moment after the last visit: the lessons do not open, the notice shows', off);
+      await b.js(`window.fetch = () => new Promise(() => {})`); await b.offline(false);                          // so that only the sign of the browser can open the page
+      check('flight mode off: the lessons open by themselves, at the same card', off && await b.until(`document.querySelector('.dcard[data-j]')`) && await ready() && await b.js(`return location.hash === '#card=py.b.01.1'`));
     },
 
     async release() {
