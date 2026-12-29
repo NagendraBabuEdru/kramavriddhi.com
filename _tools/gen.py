@@ -5102,7 +5102,7 @@ APPS_LIVE = [
          summary="Pick your skills (Python, Azure, Git, Linux, SQL and more) and learn step by step from Basic to Advanced in a scrolling feed, with puzzle games to practise. Free, and your progress stays on your phone.",
          cta="Start learning"),
     dict(name="DevOps Academy", emoji="☁️", url="https://nagendrababuedru.github.io/DevOps/",
-         tags=["Learning", "Free", "Works offline"],
+         tags=["Learning", "Free", "No login"],
          summary="Learn Cloud (Azure, AWS, GCP), AI & LLMs, DevOps and Data Engineering with hands-on terminal labs, real-world scenarios, 320+ interview questions with audio, and timed challenges."),
     dict(name="GPAT Prep", emoji="💊", url="/apps/gpat/",
          tags=["Exam prep", "Free", "No sign-up"],
