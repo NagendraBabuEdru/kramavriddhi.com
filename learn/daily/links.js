@@ -235,7 +235,9 @@ window.KV_LINKS = {
 "ops.i.04": ["GitHub", "Workflow syntax", "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax", "2026-12"],
 "ops.i.05": ["Microsoft", "Shift testing left", "https://learn.microsoft.com/en-us/devops/develop/shift-left-make-testing-fast-reliable"],
 "ops.i.06": ["GitHub", "Workflow artifacts", "https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts", "2026-12"],
+"ops.i.10": ["GitHub", "Using secrets in GitHub Actions", "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets", "2026-12"],
 "ops.a.07": ["Google SRE", "Canarying releases", "https://sre.google/workbook/canarying-releases/"],
 "ops.a.08": ["Terraform", "What is Terraform?", "https://developer.hashicorp.com/terraform/intro"],
-"ops.a.09": ["Google SRE", "Monitoring distributed systems", "https://sre.google/sre-book/monitoring-distributed-systems/"]
+"ops.a.09": ["Google SRE", "Monitoring distributed systems", "https://sre.google/sre-book/monitoring-distributed-systems/"],
+"ops.a.10": ["GitHub", "Secure use of GitHub Actions", "https://docs.github.com/en/actions/reference/security/secure-use", "2026-12"]
 };
