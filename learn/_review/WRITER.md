@@ -36,7 +36,7 @@ A whole new unit in a skill that is live already (audit Batch 6): `'sql.b.05': {
 
 ## Rules
 - `a` not in `w`; the 3 `w` different, believable beginner mistakes, none "also right". All 4 options look alike: the answer is never the only one in `backticks`, or the only one without them. The screen hides the backticks: `code` inside a sentence gets a light box (none if the box would point at one option), a whole command is plain. If the backticks are part of the code itself (a quoted SQL name), add `raw: 1` to the card.
-- **Code width:** at most 33 signs in a line, 27 in a `bug` card, so nobody has to scroll sideways on a 360 px phone. A table is one comment line per row: `-- students: name, marks` / `-- Asha, 80` / `-- Ravi, NULL`.
+- **Code width:** at most 33 signs in a line, 27 in a `bug` or `indent` card (the spaces in front count), so nobody has to scroll sideways on a 360 px phone. A table is one comment line per row: `-- students: name, marks` / `-- Asha, 80` / `-- Ravi, NULL`.
 - When a card with several outputs or a `cmd` card has more than one right order, the question must fix the order. In `cmd` cards the app accepts option groups in any order after the first option.
 - `why`: 1–2 short sentences that teach (and name the common mistake).
 - Simple English. Indian context welcome (Asha, Ravi, Lakshmi; Guntur, Pune; ₹).
@@ -47,9 +47,9 @@ A whole new unit in a skill that is live already (audit Batch 6): `'sql.b.05': {
 
 ## Check a draft before the reviewer sees it (tools in `learn/_src/draft/`, 27 Dec 2026)
 1. `node learn/_src/draft/lint.js <drafts.js>`: the format rules above.
-2. `python learn/_src/draft/run.py <drafts.js>`: runs the SQL cards in SQLite and the shell cards in bash; the answer on the card must be the real result, and no wrong option may be. What to write into `verify` stands at the top of that file.
+2. `python learn/_src/draft/run.py <drafts.js>`: runs the SQL cards in SQLite and the shell cards in bash; the answer on the card must be the real result, and no wrong option may be. What to write into `verify` stands at the top of that file. It also reads every YAML and shell text (PyYAML, `bash -n`). Then `python learn/_src/draft/srcs.py <drafts.js>` opens every official page that the draft names.
 3. Copy `learn/` and `assets/` to a scratch folder, merge the draft there with `merge_cards.js`, run `stamp.py`, then `node learn/_src/draft/pics.js <that folder> <pictures> 360 light en 1` and `sheet.py`: look at every card once, answered, in light and dark.
-4. Send whole cards (all fields) to the content reviewer. After the last fix run 1 and 2 again, then merge for real, add the lines to `learn/daily/links.js`, and run `link_check.py`, `stamp.py`, `check.js` and `newunits_test.js`.
+4. Send whole cards (all fields) to the content reviewer. After the last fix run 1 and 2 again, give each unit `since` (the day it goes live), merge for real, add the lines to `learn/daily/links.js`, and run `link_check.py`, `stamp.py`, `check.js` and `newunits_test.js`.
 
 ## Units (Basic level) and what to teach
 **Data Engineering (`de`, vendor-neutral)**

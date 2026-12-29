@@ -21,7 +21,7 @@ const T = window.KV_TRACKS.tracks, D = new Date(), T0 = Math.floor(Date.UTC(D.ge
     const all = await js(`const U = ${JSON.stringify(u.cards)}, res = []; const wait = ms => new Promise(r => setTimeout(r, ms));
       const find = c => [...document.querySelectorAll('.dcard[data-j]')].find(s => { const a = s.querySelector('.pshare'); return a && decodeURIComponent(a.href).endsWith('#card=' + c.id); });
       if (${ANS}) for (const c of U) { const k = find(c); if (!k) continue; const o = [...k.querySelectorAll('.choice')], got = k.querySelector('[data-got]'), bug = k.querySelectorAll('.bugline');
-          if (got) got.click(); else if (o.length) o.find(x => x.dataset.opt === c.a).click(); else if (bug.length) bug[c.bad].click();
+          if (got) got.click(); else if (c.t === 'indent') { k.querySelectorAll('.iline').forEach((l, n) => { for (let x = 0; x < c.lines[n][0]; x += c.step) l.click(); }); k.querySelector('.mrun').click(); } else if (o.length) o.find(x => x.dataset.opt === c.a).click(); else if (bug.length) bug[c.bad].click();
           else if (c.t === 'cmd') { c.parts.forEach(w => { [...k.querySelectorAll('.ctray .cchip')].find(x => !x.disabled && x.textContent === w).click(); }); k.querySelector('.cmdrun').click(); }
           else { k.querySelector('[data-reveal]').click(); await wait(20); const again = k.querySelector('[data-reveal]'); if (again) again.click(); } await wait(20); }
       await wait(300);

@@ -8,7 +8,8 @@
                     any  the order of the lines is free;  trim / loose  spaces do not count;  also  [[command, text], ...]
                     bug cards:  badOut / fixOut / badLines / fixLines,  cd  the folder for a first line "cd ..."
    The answer on the card must be the real result, and no wrong option may be. Commands that need Linux itself or administrator rights (chown, systemctl) cannot run here:
-   leave "verify" out and give the official page in "src"."""
+   leave "verify" out and give the official page in "src".
+   Without "verify", the text itself is still checked: every YAML (lang k8s, ci, compose, yaml; bug cards after the fix) must be valid YAML, every shell code must be readable for bash (bash -n)."""
 import json, os, pathlib, re, shutil, sqlite3, subprocess, sys, tempfile, concurrent.futures as cf
 D = json.loads(subprocess.run(['node', '-e', 'process.stdout.write(JSON.stringify(require(require("path").resolve(process.argv[1]))))', sys.argv[1]], capture_output=True, check=True).stdout.decode('utf-8'))
 BASH = next((p for p in ('C:/Program Files/Git/usr/bin/bash.exe', 'C:/Program Files/Git/bin/bash.exe', '/bin/bash', shutil.which('bash')) if p and os.path.exists(p)), None)      # not the bash.exe of Windows itself
@@ -89,8 +90,21 @@ def shell(job):
         if norm(g, {'trim': 1}) != want: out.append(f'{w} also {cmd!r}: got {g!r} instead of {want!r}')
     return out
 
-jobs = [(uid, i, c) for uid, u in D.items() for i, c in enumerate(u['cards'], 1) if c.get('verify')]; isSql = lambda j: j[2].get('lang') == 'sql' or 'setup' in j[2]['verify']
+def text(c):                                                                     # the code of a card as one text, a bug card after its fix
+    if c['t'] == 'indent': return '\n'.join(' ' * n + t for n, t in c['lines'])
+    if c['t'] == 'bug': return '\n'.join(c['fix'] if n == c['bad'] else l for n, l in enumerate(c['code']))
+    return c.get('code') or ''
+def readable(job):
+    uid, i, c = job; w = f'{uid} card {i} ({c["t"]})'
+    if c['lang'] == 'shell':
+        r = subprocess.run([BASH, '--noprofile', '--norc', '-n', '-c', text(c)], capture_output=True, text=True, encoding='utf-8', stdin=subprocess.DEVNULL, timeout=40)
+        return [f'{w}: bash cannot read it: {r.stderr.strip()}'] if r.returncode or r.stderr.strip() else []
+    import yaml
+    try: return [] if isinstance(yaml.safe_load(text(c)), (dict, list)) else [f'{w}: the YAML is only one text']
+    except yaml.YAMLError as e: return [f'{w}: not valid YAML: {e}']
+
+jobs = [(uid, i, c) for uid, u in D.items() for i, c in enumerate(u['cards'], 1) if c.get('verify')]; plain = [(uid, i, c) for uid, u in D.items() for i, c in enumerate(u['cards'], 1) if c.get('lang') in ('shell', 'k8s', 'ci', 'compose', 'yaml') and text(c)]; isSql = lambda j: j[2].get('lang') == 'sql' or 'setup' in j[2]['verify']
 S, B = [j for j in jobs if isSql(j)], [j for j in jobs if not isSql(j)]; bad = [x for j in S for x in sql(j)]
-with cf.ThreadPoolExecutor(6) as ex: bad += [x for r in ex.map(shell, B) for x in r]
+with cf.ThreadPoolExecutor(6) as ex: bad += [x for r in ex.map(shell, B) for x in r] + [x for r in ex.map(readable, plain) for x in r]
 shutil.rmtree(BASE, ignore_errors=True); rest = sum(len(u['cards']) for u in D.values()) - len(jobs)
-print(f'{len(S)} cards run in SQLite {sqlite3.sqlite_version}, {len(B)} in bash,', f'{len(bad)} problem(s)' if bad else 'all as written', f'({rest} cards have nothing to run)'); print('\n'.join(bad)); sys.exit(1 if bad else 0)
+print(f'{len(S)} cards run in SQLite {sqlite3.sqlite_version}, {len(B)} in bash, {len(plain)} texts read as YAML or shell,', f'{len(bad)} problem(s)' if bad else 'all as written', f'({rest} cards have nothing to run)'); print('\n'.join(bad)); sys.exit(1 if bad else 0)
