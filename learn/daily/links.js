@@ -205,6 +205,8 @@ window.KV_LINKS = {
 "dk.i.05": ["Docker", "Networking", "https://docs.docker.com/engine/network/"],
 "dk.i.06": ["Docker", "Docker Compose", "https://docs.docker.com/compose/"],
 "dk.i.07": ["Docker", "Share your image on Docker Hub", "https://docs.docker.com/learn/content/share-your-image-on-docker-hub/"],
+"dk.i.08": ["Docker", "docker container logs", "https://docs.docker.com/reference/cli/docker/container/logs/", "2026-12"],
+"dk.i.09": ["Docker", "Prune unused Docker objects", "https://docs.docker.com/engine/manage-resources/pruning/", "2026-12"],
 "dk.a.08": ["Docker", "Multi-stage builds", "https://docs.docker.com/build/building/multi-stage/"],
 "dk.a.09": ["Docker", "Building best practices", "https://docs.docker.com/build/building/best-practices/"],
 "k8s.b.01": ["Kubernetes", "Components", "https://kubernetes.io/docs/concepts/overview/components/"],
