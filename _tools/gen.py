@@ -43,6 +43,7 @@ GUIDE_UPDATED = {
 GUIDE_UPDATED.update(dict.fromkeys(["ts-rythu-bharosa", "ts-rajiv-yuva-vikasam"], "2026-12-17"))
 GUIDE_UPDATED.update(dict.fromkeys(["aicte-pragati-scholarship", "central-sector-scholarship"], "2026-12-17"))
 GUIDE_UPDATED.update(dict.fromkeys(["ap-auto-drivers-sevalo", "ts-rythu-bharosa", "ap-thalliki-vandanam", "ts-indiramma-atmiya-bharosa", "pm-kisan"], "2026-12-28"))
+GUIDE_UPDATED.update(dict.fromkeys(["aicte-pragati-scholarship", "central-sector-scholarship", "pm-fasal-bima-yojana", "sukanya-samriddhi-yojana"], "2027-01-02"))
 MONTHS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
           "te": ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"]}
 # Link preview images (rendered by og.py at the end of this script)
@@ -135,7 +136,7 @@ SCHEMES = [
          summary="Monthly pensions for poor elderly people, widows, single women, persons with disabilities and other groups."),
     dict(slug="aicte-pragati-scholarship", name="AICTE Pragati Scholarship for Girls", short="Pragati Scholarship",
          cat="education", cat_label="Education & Skills", icon="🎓",
-         summary="₹50,000 a year for girls in AICTE-approved degree and diploma courses. 2026-27 applications open till 31 December 2026."),
+         summary="₹50,000 a year for girls in AICTE-approved degree and diploma courses. 2026-27 applications closed on 31 December 2026."),
     dict(slug="cbse-single-girl-child-scholarship", name="CBSE Single Girl Child Scholarship", short="CBSE Single Girl Child",
          cat="education", cat_label="Education & Skills", icon="👩‍🎓",
          summary="₹1,000 a month in Class 11–12 for an only daughter who scored 70%+ in CBSE Class 10."),
@@ -162,7 +163,7 @@ SCHEMES = [
          summary="Announced ₹50,000–₹4 lakh self-employment support for SC/ST/BC/minority youth. The first phase planned for 19 Nov 2026 is not confirmed."),
     dict(slug="central-sector-scholarship", name="Central Sector Scholarship for College Students (CSSS)", short="Central Sector Scholarship",
          cat="education", cat_label="Education & Skills", icon="🎓",
-         summary="₹12,000–₹20,000 a year for college students in the top 20% of their Class 12 board. 2026-27 applications open till 31 December 2026."),
+         summary="₹12,000–₹20,000 a year for college students in the top 20% of their Class 12 board. 2026-27 applications closed on 31 December 2026."),
     dict(slug="pm-viksit-bharat-rozgar-yojana", name="PM Viksit Bharat Rozgar Yojana (First Job)", short="PM Viksit Bharat Rozgar Yojana",
          cat="jobs", cat_label="Jobs & Internships", icon="🧾",
          summary="Up to ₹15,000 for first-time employees who join a job with PF (EPFO) between Aug 2025 and Jul 2027."),
@@ -189,7 +190,7 @@ SCHEMES = [
          summary="₹1,00,116 once for the marriage of a girl from a poor SC, ST, BC, EBC or minority family, paid to her mother."),
     dict(slug="pm-fasal-bima-yojana", name="PM Fasal Bima Yojana (Crop Insurance)", short="PM Fasal Bima Yojana",
          cat="farmers", cat_label="Farmers & Agriculture", icon="🌦️",
-         summary="Low-cost crop insurance against drought, floods, pests and unseasonal rain. AP Rabi 2026-27: paddy open till 31 Dec; other crops closed on 15 Dec."),
+         summary="Low-cost crop insurance against drought, floods, pests and unseasonal rain. AP Rabi 2026-27: enrolment has closed (paddy on 31 Dec, other crops on 15 Dec)."),
     dict(slug="ap-fee-reimbursement", name="Fee Reimbursement & Post-Matric Scholarships (Andhra Pradesh)", short="AP Fee Reimbursement",
          state="ap", cat="education", cat_label="Education & Skills", icon="🏫",
          summary="Full tuition fee for college students from families earning up to ₹2.5 lakh, plus ₹10,000–₹20,000 a year for food and hostel to the mother."),
@@ -585,14 +586,14 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 s = SCHEMES[2]
 write(f"schemes/{s['slug']}/index.html", article(s,
     lede="Sukanya Samriddhi Yojana is a government-backed savings account for a girl child below 10 years. It earns one of the highest interest rates among small savings schemes, and the money is tax-free, which makes it a popular way to save for a daughter's education and marriage.",
-    description="Sukanya Samriddhi Yojana explained: 8.2% interest (Oct–Dec 2026), ₹250 to ₹1.5 lakh deposit, 21-year maturity, withdrawal rules, tax benefits and how to open an SSY account.",
-    facts=[("Interest (Oct–Dec 2026)", "8.2% a year"), ("Deposit", "₹250 – ₹1.5 lakh / year"), ("Girl's age", "Below 10 years"), ("Matures in", "21 years")],
+    description="Sukanya Samriddhi Yojana explained: 8.2% interest (Jan–Mar 2027), ₹250 to ₹1.5 lakh deposit, 21-year maturity, withdrawal rules, tax benefits and how to open an SSY account.",
+    facts=[("Interest (Jan–Mar 2027)", "8.2% a year"), ("Deposit", "₹250 – ₹1.5 lakh / year"), ("Girl's age", "Below 10 years"), ("Matures in", "21 years")],
     body='''
         <h2>What is Sukanya Samriddhi Yojana?</h2>
         <p>Sukanya Samriddhi Yojana (SSY) is a small savings scheme of the Government of India, launched in January 2015 under the <em>Beti Bachao Beti Padhao</em> campaign. Parents or legal guardians open the account in the girl's name and deposit money every year. The government sets the interest rate every quarter.</p>
 
         <h2>Current interest rate</h2>
-        <p>For the quarter <strong>October–December 2026</strong>, SSY earns <strong>8.2% per year</strong>, compounded yearly. The rate has stayed at 8.2% since January 2024. It is reviewed every quarter by the Ministry of Finance.</p>
+        <p>For the quarter <strong>January–March 2027</strong>, SSY earns <strong>8.2% per year</strong>, compounded yearly. The rate has stayed at 8.2% since January 2024. It is reviewed every quarter by the Ministry of Finance.</p>
 
         <h2>Key rules at a glance</h2>
         <div class="table-wrap">
@@ -658,7 +659,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         </div>
 ''',
     faqs=[
-        ("What is the Sukanya Samriddhi interest rate now?", "8.2% per year for October–December 2026. The government reviews it every quarter."),
+        ("What is the Sukanya Samriddhi interest rate now?", "8.2% per year for January–March 2027. The government reviews it every quarter."),
         ("What is the maximum age to open an SSY account?", "The girl must be below 10 years of age when the account is opened."),
         ("How long do I need to deposit money in SSY?", "Deposits are made for 15 years from opening. The account then keeps earning interest until it matures at 21 years."),
         ("Can I withdraw money from SSY before maturity?", "Yes, up to 50% of the balance for the girl's education after she turns 18 or passes Class 10. Early closure is also allowed for her marriage after 18 and in some special cases."),
@@ -668,6 +669,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         ("India Post: Sukanya Samriddhi Account Scheme, 2019 (Gazette notification, PDF)", "https://www.indiapost.gov.in/documents/offerings/schemesandservices/posb/SukanyaSamriddhiAccountScheme2019English.pdf"),
         ("National Savings Institute: Sukanya Samriddhi Account Scheme, 2019", "https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=171"),
         ("PIB: Empowering India's girls through Sukanya Samriddhi Yojana", "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2216748"),
+        ("Outlook Money: small savings rates unchanged for January–March 2027 (31 Dec 2026)", "https://www.outlookmoney.com/retirement/small-savings-interest-rates-remain-unchanged-scss-and-sukanya-samriddhi-remains-at-82-per-cent"),
     ]))
 
 # ---------------------------------------------------------------- batch 2 (added 6 Oct 2026)
@@ -1939,14 +1941,14 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 # ---- AICTE Pragati Scholarship
 s = BY_SLUG["aicte-pragati-scholarship"]
 write(f"schemes/{s['slug']}/index.html", article(s,
-    lede="The AICTE Pragati Scholarship gives ₹50,000 a year to girl students in technical courses such as engineering, pharmacy and polytechnic diplomas, to help with fees, books and a computer. For 2026-27, you can apply on the National Scholarship Portal till 31 December 2026.",
+    lede="The AICTE Pragati Scholarship gives ₹50,000 a year to girl students in technical courses such as engineering, pharmacy and polytechnic diplomas, to help with fees, books and a computer. For 2026-27, applications on the National Scholarship Portal closed on 31 December 2026.",
     description="AICTE Pragati Scholarship for girls explained: ₹50,000 a year for degree and diploma students, eligibility, income limit, documents, how to apply on NSP, 2026-27 last date.",
-    facts=[("Scholarship", "₹50,000 / year"), ("For", "Girls in AICTE courses"), ("Family income", "Below ₹8 lakh"), ("2026-27 last date", "31 December 2026")],
+    facts=[("Scholarship", "₹50,000 / year"), ("For", "Girls in AICTE courses"), ("Family income", "Below ₹8 lakh"), ("2026-27 applications", "Closed 31 December 2026")],
     body='''
         <h2>What is the Pragati Scholarship?</h2>
         <p>The All India Council for Technical Education (AICTE) has run the Pragati Scholarship since 2014-15 to encourage girls to study technical subjects. Every year about <strong>10,000 scholarships</strong> are given (5,000 for degree and 5,000 for diploma students) in most states, and in some states and union territories, including the North-East and Jammu &amp; Kashmir, <strong>all eligible girls</strong> get it.</p>
 
-        <div class="note"><strong>2026-27 applications are open till 31 December 2026.</strong> The National Scholarship Portal (checked 17 December 2026) shows 31 December 2026 as the last date for students, and 15 January 2027 for your college to verify your application. The date was 31 October earlier. Apply early and make sure your college verifies it.</div>
+        <div class="note"><strong>2026-27 applications closed on 31 December 2026.</strong> The National Scholarship Portal (checked 2 January 2027) shows no extension. If you already applied, ask your college to verify your application by <strong>15 January 2027</strong>, and correct it by then if it was returned as defective. Dates for 2027-28 are not announced yet.</div>
 
         <h2>Benefits</h2>
         <ul>
@@ -1990,13 +1992,13 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 ''',
     faqs=[
         ("How much is the Pragati Scholarship?", "₹50,000 per year for each year of the course, paid by DBT."),
-        ("What is the last date for Pragati Scholarship 2026-27?", "31 December 2026 on the National Scholarship Portal (checked 17 December 2026). Your college has to verify the application by 15 January 2027."),
+        ("What is the last date for Pragati Scholarship 2026-27?", "It was 31 December 2026, so applications are now closed (National Scholarship Portal, checked 2 January 2027). If you applied, your college has to verify the application by 15 January 2027."),
         ("Can two sisters get the Pragati Scholarship?", "Yes. A maximum of two girls per family can get it."),
         ("What is the income limit for Pragati?", "Total family income must be less than ₹8 lakh per year."),
         ("Is Pragati only for engineering?", "It is for girls in AICTE-approved technical degree and diploma courses, such as engineering, pharmacy, architecture and polytechnic diplomas."),
     ],
     sources=[
-        ("National Scholarship Portal: 2026-27 schemes and last dates (checked 17 Dec 2026)", "https://scholarships.gov.in/All-Scholarships"),
+        ("National Scholarship Portal: 2026-27 schemes and last dates (checked 2 Jan 2027)", "https://scholarships.gov.in/All-Scholarships"),
         ("PIB: Scholarship scheme under AICTE to encourage girl students (Pragati)", "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1779333"),
         ("AICTE: Pragati – General Instructions", "https://www.aicte-india.org/schemes/students-development-schemes/Pragati/General-Instructions"),
         ("National Scholarship Portal", "https://scholarships.gov.in"),
@@ -2565,12 +2567,12 @@ s = BY_SLUG["central-sector-scholarship"]
 write(f"schemes/{s['slug']}/index.html", article(s,
     lede="The Central Sector Scholarship gives college students ₹12,000 a year (₹20,000 in PG and later years of technical courses) if they scored in the top 20% of their Class 12 board and their family earns up to ₹4.5 lakh a year. Half of the scholarships go to boys and half to girls.",
     description="Central Sector Scholarship (CSSS / PM-USP) explained: ₹12,000–₹20,000 a year for college students, 80th percentile in Class 12, income up to ₹4.5 lakh, how to apply on NSP, 2026-27 last date.",
-    facts=[("Degree (yrs 1–3)", "₹12,000 / year"), ("PG / later tech years", "₹20,000 / year"), ("Family income", "Up to ₹4.5 lakh"), ("2026-27 last date", "31 December 2026")],
+    facts=[("Degree (yrs 1–3)", "₹12,000 / year"), ("PG / later tech years", "₹20,000 / year"), ("Family income", "Up to ₹4.5 lakh"), ("2026-27 applications", "Closed 31 December 2026")],
     body='''
         <h2>What is this scholarship?</h2>
         <p>The <strong>Central Sector Scheme of Scholarship for College and University Students</strong> (now under PM-USP, the Pradhan Mantri Uchchatar Shiksha Protsahan Yojana) is a merit-cum-means scholarship run by the Ministry of Education since 2008. It helps bright students from lower-income families continue to college.</p>
 
-        <div class="note"><strong>2026-27 applications are open till 31 December 2026.</strong> The National Scholarship Portal (checked 17 December 2026) shows 31 December 2026 as the last date for students, and 15 January 2027 for your college to verify your application. The date was 31 October earlier. Apply early and make sure your college verifies it.</div>
+        <div class="note"><strong>2026-27 applications closed on 31 December 2026.</strong> The National Scholarship Portal (checked 2 January 2027) shows no extension. If you already applied, ask your college to verify your application by <strong>15 January 2027</strong>, and correct it by then if it was returned as defective. Dates for 2027-28 are not announced yet.</div>
 
         <h2>How much?</h2>
         <div class="table-wrap">
@@ -2612,7 +2614,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         <ol>
           <li>Register on the <a href="https://scholarships.gov.in" target="_blank" rel="noopener">National Scholarship Portal</a> with One Time Registration (Aadhaar).</li>
           <li>Choose the <strong>PM-USP Central Sector Scheme of Scholarship (CSSS)</strong>.</li>
-          <li>Fill in the form and upload documents before the last date (31 December 2026 for 2026-27).</li>
+          <li>Fill in the form and upload documents before the last date (for 2026-27 it was 31 December 2026, now closed).</li>
           <li>Your college verifies it, then the state board/department checks it.</li>
         </ol>
 
@@ -2625,11 +2627,11 @@ write(f"schemes/{s['slug']}/index.html", article(s,
         ("How much is the Central Sector Scholarship?", "₹12,000 a year for the first three years of a degree, and ₹20,000 a year at PG level and in the 4th and 5th years of technical courses."),
         ("What marks are needed?", "You must be above the 80th percentile of successful students in your stream in your Class 12 board exam."),
         ("What is the income limit?", "Family income up to ₹4.5 lakh a year."),
-        ("What is the last date for 2026-27?", "31 December 2026 for students on the National Scholarship Portal (checked 17 December 2026). Your college has to verify the application by 15 January 2027."),
+        ("What is the last date for 2026-27?", "It was 31 December 2026, so applications are now closed (National Scholarship Portal, checked 2 January 2027). If you applied, your college has to verify the application by 15 January 2027."),
         ("Is it only for boys?", "No. Scholarships are split equally, 50% for boys and 50% for girls."),
     ],
     sources=[
-        ("National Scholarship Portal: 2026-27 schemes and last dates (checked 17 Dec 2026)", "https://scholarships.gov.in/All-Scholarships"),
+        ("National Scholarship Portal: 2026-27 schemes and last dates (checked 2 Jan 2027)", "https://scholarships.gov.in/All-Scholarships"),
         ("Ministry of Education: CSSS scheme page", "https://www.education.gov.in/en/central-sector-scheme-scholarship-college-and-university-students"),
         ("NSP: CSSS FAQ (PDF)", "https://scholarships.gov.in/public/schemeGuidelines/FAQ_DOHE_CSSS.pdf"),
         ("NSP: PM-USP guidelines (PDF)", "https://scholarships.gov.in/public/schemeGuidelines/Guidelines_DOHE_CSSS.pdf"),
@@ -3155,17 +3157,17 @@ s = BY_SLUG["pm-fasal-bima-yojana"]
 write(f"schemes/{s['slug']}/index.html", article(s,
     lede="PM Fasal Bima Yojana (PMFBY) is the Central Government's crop insurance scheme. If your crop is damaged by drought, flood, cyclone, unseasonal rain, pests or disease, you get compensation. Farmers pay a small premium, at most 1.5% of the sum insured for Rabi food and oilseed crops, and the governments pay the rest.",
     description="PM Fasal Bima Yojana explained: premium (1.5% Rabi, 2% Kharif, 5% commercial), what is covered, how to enrol, claims, and Rabi 2026-27 last dates in Andhra Pradesh and Telangana status.",
-    facts=[("Your premium", "1.5% Rabi · 2% Kharif"), ("Commercial / horticulture", "Up to 5%"), ("AP Rabi 2026-27", "Paddy: by 31 Dec (other crops closed)"), ("Helpline", "14447")],
+    facts=[("Your premium", "1.5% Rabi · 2% Kharif"), ("Commercial / horticulture", "Up to 5%"), ("AP Rabi 2026-27", "Enrolment closed"), ("Helpline", "14447")],
     body='''
         <h2>What is PM Fasal Bima Yojana?</h2>
         <p>PMFBY was launched on 18 February 2016. It protects farmers against crop loss from natural calamities, pests and diseases, from sowing to just after harvest. The Centre has allocated <strong>₹12,200 crore</strong> for it in 2026-27, and it is run by 25 states and union territories. Claims are paid directly into the farmer's bank account.</p>
 
         <h2>Latest update: Rabi 2026-27</h2>
         <ul>
-          <li><strong>Andhra Pradesh</strong> is continuing PMFBY (and the weather-based scheme RWBCIS) for Kharif 2026 and <strong>Rabi 2026-27</strong>. Last dates to enrol:
+          <li><strong>Andhra Pradesh</strong> is continuing PMFBY (and the weather-based scheme RWBCIS) for Kharif 2026 and <strong>Rabi 2026-27</strong>. Enrolment has closed:
             <ul>
-              <li>Rabi crops other than paddy: <strong>closed on 15 December 2026</strong> (we found no official extension as of 16 December)</li>
-              <li>Paddy: <strong>31 December 2026</strong></li>
+              <li>Rabi crops other than paddy: <strong>closed on 15 December 2026</strong> (we found no official extension)</li>
+              <li>Paddy: <strong>closed on 31 December 2026</strong> (we found no official extension as of 2 January 2027; ask your Rythu Seva Kendram)</li>
               <li>RWBCIS: cashew (15 November) and tomato (15 December) dates have passed</li>
             </ul>
           </li>
@@ -3222,7 +3224,7 @@ write(f"schemes/{s['slug']}/index.html", article(s,
 ''',
     faqs=[
         ("How much premium do farmers pay under PMFBY?", "At most 2% of the sum insured for Kharif food and oilseed crops, 1.5% for Rabi food and oilseed crops, and 5% for commercial and horticulture crops."),
-        ("What is the last date for PMFBY Rabi 2026-27 in Andhra Pradesh?", "Paddy: 31 December 2026. Other notified Rabi crops closed on 15 December 2026; we found no official extension as of 16 December."),
+        ("What is the last date for PMFBY Rabi 2026-27 in Andhra Pradesh?", "It has passed: paddy closed on 31 December 2026 and other notified Rabi crops on 15 December 2026. We found no official extension as of 2 January 2027."),
         ("Is PM Fasal Bima Yojana available in Telangana?", "Telangana left PMFBY in 2019-20. In September 2026 it said it plans to bring back crop insurance from Yasangi 2026-27, but no official notification had been issued as of 24 October 2026."),
         ("Can tenant farmers get crop insurance?", "Yes. Tenant farmers and sharecroppers can enrol with the documents the state asks for, such as a tenancy agreement or sowing certificate."),
         ("How do I report crop damage?", "For damage on your own field, report within 72 hours to the insurance company through helpline 14447, the Crop Insurance app, your bank or the agriculture officer."),
@@ -4018,21 +4020,21 @@ CHECKER_TEXT = {
             tsCheyDis="Persons with disabilities from white ration card families can get a monthly pension.",
             tsCheyWidow="Widows and single women from white ration card families can get a monthly pension.",
             tsCheyOld="Elderly people from white ration card families get a monthly pension (new enrolment for seniors was not open in 2026).",
-            pragati="Girls in AICTE degree or diploma courses with family income below ₹8 lakh can get ₹50,000 a year.",
+            pragati="Girls in AICTE degree or diploma courses with family income below ₹8 lakh can get ₹50,000 a year. 2026-27 applications closed on 31 December 2026.",
             lakhpati="Women in rural self-help groups get low-cost loans and training to earn ₹1 lakh+ a year.",
             tsMahilaShakti="Telangana SHG women get interest-free loans up to ₹10 lakh per group.",
             pmis="You are 18–25 and looking for work: paid internships with at least ₹9,000 a month.",
             agnipath="You are 17½–21: join the Army, Navy or Air Force as an Agniveer for four years.",
             pmkvy="Free skill training with a government certificate to help you get a job.",
             vishwakarma="Traditional artisans get paid training, a ₹15,000 toolkit and loans up to ₹3 lakh at 5%.",
-            csss="College students in the top 20% of their Class 12 board with family income up to ₹4.5 lakh get ₹12,000–₹20,000 a year.",
+            csss="College students in the top 20% of their Class 12 board with family income up to ₹4.5 lakh get ₹12,000–₹20,000 a year. 2026-27 applications closed on 31 December 2026.",
             pmvbry="First-time PF employees get up to ₹15,000. Complete UAN face authentication in the UMANG app.",
             eshram="Free e-Shram card for unorganised workers aged 16–59, linking you to welfare schemes.",
             pmsym="Workers earning up to ₹15,000 a month can get a ₹3,000 pension at 60; the government matches your payment.",
             svanidhi="Street vendors get collateral-free loans of ₹15,000, ₹25,000 and ₹50,000 with a 7% interest subsidy.",
             apAuto="AP auto, taxi and maxi-cab owner-drivers get ₹15,000 a year (2026-27: new applications closed on 24 Dec 2026; e-KYC 1–5 Jan, launch planned 10 Jan 2027, reported).",
             pmfby="Farmers can insure notified crops for a small premium: at most 1.5% for Rabi food and oilseed crops.",
-            pmfbyAp="AP Rabi paddy: insure by 31 December. Other Rabi crops closed on 15 December.",
+            pmfbyAp="AP Rabi 2026-27 insurance has closed (paddy on 31 December, other crops on 15 December).",
             pmfbyTs="Telangana plans crop insurance from Yasangi 2026-27, but it is not notified yet. Ask your AEO.",
             apNethanna="BPL handloom weaver families who own a loom get ₹25,000 a year.",
             apMatsya="Sea fishermen families get ₹20,000 during the April–June fishing ban.",
@@ -4122,21 +4124,21 @@ CHECKER_TEXT = {
             tsCheyDis="తెల్ల రేషన్ కార్డు కుటుంబాల దివ్యాంగులకు నెలవారీ పింఛన్ వస్తుంది.",
             tsCheyWidow="తెల్ల రేషన్ కార్డు కుటుంబాల వితంతువులు, ఒంటరి మహిళలకు నెలవారీ పింఛన్ వస్తుంది.",
             tsCheyOld="తెల్ల రేషన్ కార్డు కుటుంబాల వృద్ధులకు నెలవారీ పింఛన్ వస్తుంది (2026లో వృద్ధులకు కొత్త నమోదు తెరవలేదు).",
-            pragati="కుటుంబ ఆదాయం ₹8 లక్షల లోపు ఉండి AICTE డిగ్రీ/డిప్లొమా కోర్సుల్లో చదివే బాలికలకు ఏడాదికి ₹50,000.",
+            pragati="కుటుంబ ఆదాయం ₹8 లక్షల లోపు ఉండి AICTE డిగ్రీ/డిప్లొమా కోర్సుల్లో చదివే బాలికలకు ఏడాదికి ₹50,000. 2026-27 దరఖాస్తులు 31 డిసెంబర్ 2026న ముగిశాయి.",
             lakhpati="గ్రామీణ స్వయం సహాయక సంఘాల మహిళలకు తక్కువ వడ్డీ రుణాలు, శిక్షణ: ఏడాదికి ₹1 లక్ష+ సంపాదించేలా.",
             tsMahilaShakti="తెలంగాణ స్వయం సహాయక సంఘాలకు ఒక్కో సంఘానికి ₹10 లక్షల వరకు వడ్డీ లేని రుణాలు.",
             pmis="మీ వయసు 18–25, పని కోసం చూస్తున్నారు: నెలకు కనీసం ₹9,000తో పెయిడ్ ఇంటర్న్‌షిప్‌లు.",
             agnipath="మీ వయసు 17½–21: అగ్నివీర్‌గా నాలుగేళ్ళు ఆర్మీ, నేవీ లేదా ఎయిర్ ఫోర్స్‌లో చేరవచ్చు.",
             pmkvy="ఉద్యోగం పొందడానికి ప్రభుత్వ సర్టిఫికెట్‌తో ఉచిత నైపుణ్య శిక్షణ.",
             vishwakarma="సంప్రదాయ వృత్తి కళాకారులకు స్టైపెండ్‌తో శిక్షణ, ₹15,000 టూల్‌కిట్, 5% వడ్డీకి ₹3 లక్షల వరకు రుణాలు.",
-            csss="12వ తరగతిలో టాప్ 20%లో ఉండి, కుటుంబ ఆదాయం ₹4.5 లక్షల లోపు ఉన్న కాలేజీ విద్యార్థులకు ఏడాదికి ₹12,000–₹20,000.",
+            csss="12వ తరగతిలో టాప్ 20%లో ఉండి, కుటుంబ ఆదాయం ₹4.5 లక్షల లోపు ఉన్న కాలేజీ విద్యార్థులకు ఏడాదికి ₹12,000–₹20,000. 2026-27 దరఖాస్తులు 31 డిసెంబర్ 2026న ముగిశాయి.",
             pmvbry="PF ఉన్న మొదటి ఉద్యోగులకు ₹15,000 వరకు. UMANG యాప్‌లో UAN ఫేస్ ఆథెంటికేషన్ పూర్తి చేయండి.",
             eshram="16–59 ఏళ్ళ అసంఘటిత కార్మికులకు ఉచిత ఈ-శ్రమ్ కార్డు: సంక్షేమ పథకాలకు లింక్.",
             pmsym="నెలకు ₹15,000 లోపు సంపాదించే కార్మికులకు 60 ఏళ్ళ తర్వాత నెలకు ₹3,000 పింఛన్; మీరు కట్టినంత ప్రభుత్వం కలుపుతుంది.",
             svanidhi="వీధి వ్యాపారులకు హామీ లేకుండా ₹15,000, ₹25,000, ₹50,000 రుణాలు, 7% వడ్డీ రాయితీ.",
             apAuto="ఏపీలో సొంత ఆటో, ట్యాక్సీ, మ్యాక్సీ క్యాబ్ నడిపేవారికి ఏడాదికి ₹15,000 (2026-27: కొత్త దరఖాస్తులు 24 డిసెంబర్ 2026న ముగిశాయి; ఈకేవైసీ 1–5 జనవరి, 10 జనవరి 2027న ప్రారంభం అని వార్తలు).",
             pmfby="నోటిఫై చేసిన పంటలకు తక్కువ ప్రీమియంతో బీమా: రబీ ఆహార, నూనెగింజల పంటలకు గరిష్ఠంగా 1.5%.",
-            pmfbyAp="ఏపీ రబీ వరి: 31 డిసెంబర్ లోపు బీమా చేయండి. ఇతర రబీ పంటల గడువు 15 డిసెంబర్‌న ముగిసింది.",
+            pmfbyAp="ఏపీ రబీ 2026-27 పంటల బీమా ముగిసింది (వరి 31 డిసెంబర్, ఇతర పంటలు 15 డిసెంబర్).",
             pmfbyTs="యాసంగి 2026-27 నుంచి పంటల బీమా తెస్తామని తెలంగాణ ప్రకటించింది, కానీ ఇంకా నోటిఫై చేయలేదు. మీ AEOను అడగండి.",
             apNethanna="సొంత మగ్గం ఉన్న BPL చేనేత కుటుంబాలకు ఏడాదికి ₹25,000.",
             apMatsya="సముద్ర వేటపై ఆధారపడిన మత్స్యకార కుటుంబాలకు ఏప్రిల్–జూన్ వేట నిషేధ సమయంలో ₹20,000.",
@@ -4432,7 +4434,7 @@ write("tools/sukanya-samriddhi-calculator/index.html",
          "SSY calculator: enter your yearly deposit to see the maturity amount, total interest and year-by-year growth of a Sukanya Samriddhi account at the current 8.2% rate.",
          "/tools/sukanya-samriddhi-calculator/", alternates={"en": "/tools/sukanya-samriddhi-calculator/", "te": "/te/tools/sukanya-samriddhi-calculator/"},
          image=og_card("sukanya-samriddhi-calculator", "Sukanya Samriddhi Calculator", "👧", "Free calculator",
-                       [("Interest", "8.2% (Oct–Dec 2026)"), ("Deposit", "₹250–₹1.5 lakh / year"), ("Shows", "Maturity amount")], foot="Free · No sign-up · Works on any phone"))
+                       [("Interest", "8.2% (Jan–Mar 2027)"), ("Deposit", "₹250–₹1.5 lakh / year"), ("Shows", "Maturity amount")], foot="Free · No sign-up · Works on any phone"))
     + nav("tools") + '''
     <div class="narrow">
       <p class="crumbs"><a href="/">Home</a> › <a href="/tools/">Tools</a> › Sukanya Samriddhi Calculator</p>
@@ -4454,7 +4456,7 @@ write("tools/sukanya-samriddhi-calculator/index.html",
             <input type="number" id="rate" min="1" max="15" step="0.1" value="8.2" inputmode="decimal">
           </label>
         </div>
-        <p class="muted" style="font-size:0.9rem">8.2% is the official rate for October–December 2026. The government reviews it every quarter.</p>
+        <p class="muted" style="font-size:0.9rem">8.2% is the official rate for January–March 2027. The government reviews it every quarter.</p>
 
         <div class="result" id="result" aria-live="polite"></div>
 
@@ -4597,7 +4599,7 @@ write("te/tools/sukanya-samriddhi-calculator/index.html",
          "/te/tools/sukanya-samriddhi-calculator/", lang="te",
          alternates={"en": "/tools/sukanya-samriddhi-calculator/", "te": "/te/tools/sukanya-samriddhi-calculator/"},
          image=og_card("sukanya-samriddhi-calculator", "సుకన్య సమృద్ధి కాలిక్యులేటర్", "👧", "ఉచిత కాలిక్యులేటర్",
-                       [("వడ్డీ", "8.2% (అక్టోబర్–డిసెంబర్ 2026)"), ("డిపాజిట్", "ఏటా ₹250–₹1.5 లక్షలు"), ("చూపేది", "మెచ్యూరిటీ మొత్తం")], lang="te",
+                       [("వడ్డీ", "8.2% (జనవరి–మార్చి 2027)"), ("డిపాజిట్", "ఏటా ₹250–₹1.5 లక్షలు"), ("చూపేది", "మెచ్యూరిటీ మొత్తం")], lang="te",
                        foot="ఉచితం · సైన్-అప్ అవసరం లేదు · ఏ ఫోన్‌లోనైనా"))
     + nav("tools", lang="te") + '''
     <div class="narrow">
@@ -4620,7 +4622,7 @@ write("te/tools/sukanya-samriddhi-calculator/index.html",
             <input type="number" id="rate" min="1" max="15" step="0.1" value="8.2" inputmode="decimal">
           </label>
         </div>
-        <p class="muted" style="font-size:0.9rem">అక్టోబర్–డిసెంబర్ 2026కు అధికారిక రేటు 8.2%. ప్రభుత్వం ప్రతి త్రైమాసికం సమీక్షిస్తుంది.</p>
+        <p class="muted" style="font-size:0.9rem">జనవరి–మార్చి 2027కు అధికారిక రేటు 8.2%. ప్రభుత్వం ప్రతి త్రైమాసికం సమీక్షిస్తుంది.</p>
 
         <div class="result" id="result" aria-live="polite"></div>
 
@@ -4863,14 +4865,22 @@ write("games/index.html",
 # ---------------------------------------------------------------- latest updates & deadlines (added 8 Oct 2026)
 # Newest first. kind: "deadline" | "expected" | "news" | "rate". until = last useful day (YYYY-MM-DD) for deadlines.
 UPDATES = [
+    dict(kind="news", date="2 Jan 2027",
+         title="Pragati and Central Sector scholarships closed on 31 December",
+         text="The National Scholarship Portal (checked 2 January) shows student applications for 2026-27 closed on 31 December 2026, with no extension. If you applied, ask your college to verify your application by 15 January 2027.",
+         link="/schemes/central-sector-scholarship/"),
+    dict(kind="news", date="2 Jan 2027",
+         title="AP Rabi crop insurance enrolment has closed",
+         text="Paddy enrolment under PM Fasal Bima Yojana closed on 31 December; other Rabi crops closed on 15 December. We found no official extension as of 2 January. Ask your Rythu Seva Kendram if you have a doubt.",
+         link="/schemes/pm-fasal-bima-yojana/"),
+    dict(kind="rate", date="2 Jan 2027",
+         title="Sukanya Samriddhi interest stays at 8.2% for Jan–Mar 2027",
+         text="News reports of 31 December say the Finance Ministry kept small savings rates unchanged for January to March 2027.",
+         link="/schemes/sukanya-samriddhi-yojana/"),
     dict(kind="deadline", date="28 Dec 2026", until="2027-01-05",
          title="AP Auto Driver Sevalo 2026-27: e-KYC 1–5 January, launch planned 10 January",
          text="New applications for ₹15,000 closed on 24 December 2026; we found no report of an extension. Eligible drivers must do e-KYC from 1 to 5 January 2027. The final list is due on 6–7 January and the launch is planned for 10 January (news reports; the payment is not yet confirmed). Ask at your village or ward secretariat. It is free: never pay anyone or share your OTP.",
          link="/schemes/ap-auto-drivers-sevalo/"),
-    dict(kind="deadline", date="28 Dec 2026", until="2026-12-31",
-         title="Scholarships reopened: Pragati and Central Sector, apply by 31 December",
-         text="The National Scholarship Portal (checked again on 28 December) shows 31 December 2026 as the last date for the Central Sector Scholarship (college students) and the AICTE Pragati (girls), Saksham (students with disabilities) and Swanath scholarships. It was 31 October earlier. Colleges must verify applications by 15 January 2027.",
-         link="/schemes/central-sector-scholarship/"),
     dict(kind="news", date="28 Dec 2026",
          title="AP: ₹20,000 for poor families who lost their main earner",
          text="On 26 December the AP government said it gives a one-time ₹20,000 to BPL families whose main earner, aged 18 to 60, died on or after 1 April 2026, from natural causes or an accident (news reports, G.O.Ms.No.168 of 5 November). This is the old National Family Benefit Scheme, now called PM Parivar Labh Yojana. A person who was getting an NTR Bharosa pension is not counted as the main earner. The form is on the NTR Bharosa pension portal; give it at the RDO office with the death certificate and the Aadhaar cards of the person who died and the applicant. Only 10,906 families are targeted in 2026-27, so applying does not guarantee the money. Never pay an agent or share your OTP.",
@@ -4907,10 +4917,6 @@ UPDATES = [
          title="Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed",
          text="The 2nd phase covers 3,29,201 students: new Class 1 and Inter first-year admissions and those left out in July. The order was issued on 10 October. The money was expected before Dasara. A 29 November report said the local body election code had delayed it and that it was expected in December. As of 28 December it is not officially confirmed as paid.",
          link="/schemes/ap-thalliki-vandanam/"),
-    dict(kind="deadline", date="16 Dec 2026", until="2026-12-31",
-         title="AP Rabi crop insurance: only paddy is still open, till 31 December",
-         text="Enrolment for Rabi crops other than paddy closed on 15 December; we found no official extension. Paddy farmers can still enrol under PM Fasal Bima Yojana. Enrol through your bank, CSC or Rythu Seva Kendram; an Agristack farmer ID is needed.",
-         link="/schemes/pm-fasal-bima-yojana/"),
     dict(kind="expected", date="15 Oct 2026",
          title="Nethanna Sevalo 2nd phase: ₹25,000 for weavers, date awaited",
          text="36,632 handloom weavers applied for the 2nd phase and the list was to be finalised by 3 October. No payment date has been announced yet.",
@@ -5005,8 +5011,12 @@ with open(os.path.join(os.path.dirname(__file__), "home_updates.html"), "w", enc
 
 # ---- Telugu updates page (added 18 Oct 2026). Every item in UPDATES needs a Telugu entry here (keyed by the English title).
 TE_UPDATES = {
-    "Scholarships reopened: Pragati and Central Sector, apply by 31 December": ("ప్రగతి, సెంట్రల్ సెక్టార్ స్కాలర్‌షిప్‌లు: 31 డిసెంబర్ లోపు దరఖాస్తు చేయండి",
-        "సెంట్రల్ సెక్టార్ స్కాలర్‌షిప్ (కాలేజీ విద్యార్థులు), AICTE ప్రగతి (అమ్మాయిలు), సక్షమ్ (దివ్యాంగ విద్యార్థులు), స్వనాథ్ స్కాలర్‌షిప్‌లకు నేషనల్ స్కాలర్‌షిప్ పోర్టల్ (28 డిసెంబర్‌న మళ్ళీ చూశాం) 31 డిసెంబర్ 2026ను చివరి తేదీగా చూపుతోంది. ఇంతకు ముందు 31 అక్టోబర్. కాలేజీ 15 జనవరి 2027 లోపు దరఖాస్తును పరిశీలించాలి."),
+    "Pragati and Central Sector scholarships closed on 31 December": ("ప్రగతి, సెంట్రల్ సెక్టార్ స్కాలర్‌షిప్‌లు 31 డిసెంబర్‌న ముగిశాయి",
+        "నేషనల్ స్కాలర్‌షిప్ పోర్టల్ (2 జనవరిన చూశాం) ప్రకారం 2026-27 విద్యార్థుల దరఖాస్తులు 31 డిసెంబర్ 2026న ముగిశాయి; పొడిగింపు లేదు. దరఖాస్తు చేసి ఉంటే, 15 జనవరి 2027 లోపు మీ కాలేజీ పరిశీలించేలా చూసుకోండి."),
+    "AP Rabi crop insurance enrolment has closed": ("ఏపీ రబీ పంటల బీమా గడువు ముగిసింది",
+        "పీఎం ఫసల్ బీమాలో వరికి 31 డిసెంబర్‌న, ఇతర రబీ పంటలకు 15 డిసెంబర్‌న గడువు ముగిసింది. 2 జనవరి నాటికి అధికారిక పొడిగింపు మాకు కనిపించలేదు. సందేహం ఉంటే రైతు సేవా కేంద్రంలో అడగండి."),
+    "Sukanya Samriddhi interest stays at 8.2% for Jan–Mar 2027": ("జనవరి–మార్చి 2027కు సుకన్య సమృద్ధి వడ్డీ 8.2%",
+        "జనవరి నుంచి మార్చి 2027 వరకు చిన్న పొదుపు పథకాల వడ్డీ రేట్లను ఆర్థిక మంత్రిత్వ శాఖ మార్చలేదని 31 డిసెంబర్ వార్తలు చెబుతున్నాయి."),
     "Telangana: one crore Indiramma sarees for women, distribution under way": ("తెలంగాణ: మహిళలకు కోటి ఇందిరమ్మ చీరలు, పంపిణీ జరుగుతోంది",
         "వార్తల ప్రకారం కోటి చీరల పంపిణీ 19 నవంబర్‌న మొదలైంది: గ్రామాల దశ 9 డిసెంబర్‌తో ముగిసినట్లు వార్తలు; పట్టణాలు, నగరాల్లో రెండో దశ మార్చి 1–8న. మీ వార్డు లేదా గ్రామ పంపిణీ కేంద్రంలో తీసుకోండి; ఉచితం, ఎవరికీ డబ్బు ఇవ్వకండి. వివరాలు వార్తల నుంచి, అధికారిక ప్రకటన కాదు."),
     "Telangana: ₹5 lakh family life insurance launched on 19 November": ("తెలంగాణ: కుటుంబానికి ₹5 లక్షల జీవిత బీమా 19 నవంబర్‌న ప్రారంభం",
@@ -5019,8 +5029,6 @@ TE_UPDATES = {
         "కొత్త, పాత పీఎం కిసాన్ రైతుల అర్హతను రేషన్ కార్డు వివరాలతో కూడా తనిఖీ చేస్తారని, కుటుంబంలో ఒక్కరు ఆదాయపన్ను కట్టినా ఆ కుటుంబానికి డబ్బు రాకపోవచ్చని 27 డిసెంబర్ వార్తలు చెబుతున్నాయి. అధికారిక ఉత్తర్వు మాకు దొరకలేదు. అనుమానం ఉన్న కొన్ని కేసుల్లో నేరుగా పరిశీలన పూర్తయ్యే వరకు డబ్బు ఆపుతున్నట్లు పీఎం కిసాన్ వెబ్‌సైట్ చెబుతోంది. pmkisan.gov.in లో Know Your Status చూడండి."),
     "Indiramma Atmiya Bharosa: rules still to be decided by the Cabinet": ("ఇందిరమ్మ ఆత్మీయ భరోసా: విధివిధానాలు ఇంకా మంత్రివర్గం నిర్ణయించాలి",
         "భూమిలేని వ్యవసాయ కూలీ కుటుంబాలకు ఏడాదికి ₹12,000 ఇచ్చే పథకంపై రాష్ట్ర మంత్రివర్గం చర్చించి, ఎలా అమలు చేయాలో ఖరారు చేస్తుందని మంత్రి సీతక్క 23 డిసెంబర్‌న తెలంగాణ అసెంబ్లీలో చెప్పారు (వార్తలు). తేదీ చెప్పలేదు. 2025 మొదటి నెలల తర్వాత చెల్లింపు జరిగినట్లు మాకు కనిపించలేదు."),
-    "AP Rabi crop insurance: only paddy is still open, till 31 December": ("ఏపీ రబీ పంటల బీమా: ఇప్పుడు వరికి మాత్రమే అవకాశం, 31 డిసెంబర్ వరకు",
-        "వరి కాకుండా ఇతర రబీ పంటల గడువు 15 డిసెంబర్‌న ముగిసింది; అధికారిక పొడిగింపు మాకు కనిపించలేదు. వరి రైతులు పీఎం ఫసల్ బీమాలో ఇంకా చేరవచ్చు. బ్యాంకు, CSC లేదా రైతు సేవా కేంద్రంలో చేరండి; అగ్రిస్టాక్ రైతు ఐడీ అవసరం."),
     "Annadata Sukhibhava 2nd instalment paid on 30 October": ("అన్నదాత సుఖీభవ రెండో విడత 30 అక్టోబర్‌న జమ",
         "ఒక్కో కుటుంబానికి ₹7,000 (రాష్ట్రం ₹5,000 + పీఎం కిసాన్ ₹2,000) సుమారు 46.86 లక్షల రైతు కుటుంబాల ఖాతాల్లో జమ అయిందని వార్తలు చెబుతున్నాయి. సాంకేతిక సమస్యల వల్ల సుమారు 17,828 మందికి రాలేదు; రైతు సేవా కేంద్రంలో అడగండి."),
     "Thalliki Vandanam 2nd phase: ₹13,000 for new students delayed": ("తల్లికి వందనం రెండో విడత: కొత్త విద్యార్థులకు ₹13,000 ఆలస్యం",
