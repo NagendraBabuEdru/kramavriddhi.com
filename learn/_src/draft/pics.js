@@ -5,6 +5,7 @@
    took 45 seconds; two at the same time are fine. */
 'use strict';
 const [, , ROOT, OUT, W, THEME, LANG, ANS, ...ONLY] = process.argv, fs = require('fs'), path = require('path');
+require('../split.js').write(path.resolve(ROOT));      // the drafts must be in the lesson files that the page loads
 const { browser, site, sleep } = require('../test_browser.js'); global.window = {}; require(path.resolve(ROOT, 'learn/daily/tracks.js'));
 const T = window.KV_TRACKS.tracks, D = new Date(), T0 = Math.floor(Date.UTC(D.getFullYear(), D.getMonth(), D.getDate()) / 864e5), units = T.flatMap(t => t.units.map((u, i) => ({ t, u, i }))).filter(x => ONLY.length ? ONLY.includes(x.u.id) : x.u.since);
 if (!units.length || (ONLY.length && units.length !== new Set(ONLY).size)) { console.error('no unit called ' + (ONLY.filter(id => !units.some(x => x.u.id === id)).join(', ') || '(none has "since")')); process.exit(1); }

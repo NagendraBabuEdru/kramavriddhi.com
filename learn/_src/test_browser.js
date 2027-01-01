@@ -24,7 +24,7 @@ async function browser(o = {}) {
   const ws = new WebSocket(page.webSocketDebuggerUrl), waiting = {}, on = {};
   await new Promise(r => { ws.onopen = r; });
   let n = 0;
-  const workers = {}, ask = (w, id, method, params) => new Promise(r => { w.addEventListener('message', function f(e) { if (JSON.parse(e.data).id === id) { w.removeEventListener('message', f); r(); } }); w.send(JSON.stringify({ id, method, params })); });
+  const workers = {}, ask = (w, id, method, params) => new Promise(r => { w.addEventListener('message', function f(e) { const m = JSON.parse(e.data); if (m.id === id) { w.removeEventListener('message', f); r(m.result); } }); w.send(JSON.stringify({ id, method, params })); });
   const b = { errors: [], requests: [],
     cdp: (method, params = {}) => new Promise(r => { const id = ++n; waiting[id] = r; ws.send(JSON.stringify({ id, method, params })); }),
     on: (method, f) => { on[method] = f; },
@@ -35,12 +35,14 @@ async function browser(o = {}) {
     },
     until: async (code, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(80)) { try { if (await b.js('return !!(' + code + ')')) return true; } catch (e) { /* page is changing */ } } return false; },
     open: url => b.cdp('Page.navigate', { url }),
-    /* flight mode on or off, for the page and its service worker at the same moment; navigator.onLine says so too. (A site that is down() is something else: the phone is online, but gets no answer) */
+    /* flight mode on or off, for the page and its service worker at the same moment; navigator.onLine says so too, in the worker up to a second later: wait for that.
+       (A site that is down() is something else: the phone is online, but gets no answer) */
     offline: async yes => {
       const p = { offline: yes, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, list = await (await fetch('http://' + new URL(page.webSocketDebuggerUrl).host + '/json')).json();
-      for (const t of list.filter(x => x.type === 'service_worker')) {
+      for (const t of list.filter(x => x.type === 'service_worker' && /\/learn\/sw\.js$/.test(x.url))) {
         const w = workers[t.id] = workers[t.id] || await new Promise(r => { const s = new WebSocket(t.webSocketDebuggerUrl); s.onopen = () => r(s); });      // stays open: closing it would end the flight mode
         await ask(w, 1, 'Network.enable'); await ask(w, 2, 'Network.emulateNetworkConditions', p);
+        for (let i = 3; i < 70; i++) { const x = await ask(w, i, 'Runtime.evaluate', { expression: 'navigator.onLine' }); if (!x || !x.result || x.result.value === !yes) break; await sleep(50); }
       }
       await b.cdp('Network.emulateNetworkConditions', p);
     },

@@ -3,10 +3,12 @@
    Pages: from the network. The copy of the last visit comes when the network has not answered within WAIT; the new page is then saved
    for the next visit. Files with ?v= and fonts: the saved copy, downloaded only once, because a new version always gets a new URL (stamp.py).
    A page is saved only after every file it needs is saved, so the saved copy always works.
-   On install only the feed is saved, with the files it loads later. Other Learn pages are saved when somebody opens them (audit Batch 4). */
+   On install only the feed is saved, with the files it loads later. Other Learn pages are saved when somebody opens them (audit Batch 4).
+   Lessons: only the skills this learner opens are saved (learn/daily/lessons/, one file for each skill), and their new versions come with the new page. */
 'use strict';
 var CACHE = 'kv-learn-3', WAIT = 1000, OFFLINE = false;
 var PAGES = ['/learn/daily/'];
+var GONE = /^\/learn\/daily\/(tracks|te)\.js$/;      /* until January 2027 all lessons were in these two files: away with them as soon as the saved feed is a new one */
 var EXTRA = ['/learn/manifest.webmanifest', '/learn/icons/icon-192.png', '/learn/icons/icon-512.png'];
 
 /* the files a page needs, also the ones in its <template id="later">. Telugu and Interview Prep files are saved when a learner first uses them */
@@ -19,21 +21,30 @@ function assetsIn(html) {
   return out;
 }
 
-/* delete saved files that have a newer version: files = { path: '?v=…' } */
-function dropOld(c, files) {
+/* the lesson files of the skills this learner uses: an older version is saved already */
+function lessonsIn(html, saved) {
+  return (html.match(/\/learn\/daily\/lessons\/[\w.]+\.js\?v=\w+/g) || []).filter(function (u) { return saved.indexOf(u.split('?')[0]) >= 0; });
+}
+
+/* delete saved files that have a newer version: files = { path: '?v=…' }; feed = the text of the feed page that was saved just now */
+function dropOld(c, files, feed) {
   return c.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) { var o = new URL(k.url); return files[o.pathname] && files[o.pathname] !== o.search ? c.delete(k) : null; }));
+    return Promise.all(keys.map(function (k) {
+      var o = new URL(k.url), p = o.pathname;
+      return (files[p] && files[p] !== o.search) || (feed && GONE.test(p) && feed.indexOf(p) < 0) ? c.delete(k) : null;
+    }));
   });
 }
 
 /* the files that are not saved yet, then the page, then away with old versions. One missing file keeps the page that was saved before */
 function savePage(c, key, res) {
-  return res.clone().text().then(function (html) {
-    var list = assetsIn(html), files = {};
+  return Promise.all([res.clone().text(), c.keys()]).then(function (x) {
+    var html = x[0], list = assetsIn(html), files = {};
+    list = list.concat(lessonsIn(html, x[1].map(function (k) { return new URL(k.url).pathname; })).filter(function (u) { return list.indexOf(u) < 0; }));
     list.forEach(function (u) { var x = new URL(u, location.origin); if (x.search) files[x.pathname] = x.search; });
     return Promise.all(list.map(function (u) { return c.match(u).then(function (hit) { return hit || c.add(u); }); }))
       .then(function () { return c.put(key, res); })
-      .then(function () { return dropOld(c, files); });
+      .then(function () { return dropOld(c, files, PAGES.indexOf(key) >= 0 && html); });
   });
 }
 

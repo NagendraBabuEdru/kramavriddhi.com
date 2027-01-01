@@ -223,8 +223,7 @@ for (const pg of pages) {
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) try { JSON.parse(m[1]); } catch (e) { bad(pg, 'the data for Google is not valid JSON: ' + e.message); }
   if (/^learn\/skills\/[^/]+\//.test(pg) && ((html.match(/<li data-ok>/g) || []).length !== 1 || (/<ul class="skopts">(.*?)<\/ul>/.exec(html) || ['', ''])[1].split('<li').length !== 5)) bad(pg, '"Try one question" needs 4 options and one right answer');
 }
-const tePre = /[^\w-]te\.js\?v=([0-9A-Za-z]+)/.exec(read('learn/daily/index.html'));   // not "site.js"
-if (!tePre || tePre[1] !== ver('/learn/daily/te.js')) bad('learn/daily/index.html', 'the te.js preload version is out of date; run python learn/_src/stamp.py');
+lessonFiles();
 stamps('learn/daily/app.js', app, REF);
 const ivv = (app.match(/IV_V = \{([^}]*)\}/) || [])[1] || '';
 for (const sk of IV_SKILLS) {
@@ -255,6 +254,32 @@ const hubN = (read('learn/index.html').match(/\b\d+(?= skills\b)/g) || []);
 if (!hubN.length || hubN.some(n => +n !== T.tracks.length)) bad('learn/_src/body_hub.html', 'says ' + (hubN.join(', ') || 'nothing about the number of') + ' skills; there are ' + T.tracks.length);
 if (/:hover/.test(read('learn/common/learn.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media \(hover: hover\) \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ''))) bad('learn/common/learn.css', 'a :hover rule is outside @media (hover: hover)');
 finish();
+
+/* the lesson files made by split.js: each is the current one, nothing of tracks.js and te.js is lost in them, and the page has the address of each */
+function lessonFiles() {
+  const DIR = 'learn/daily/lessons', here = fs.readdirSync(at(DIR)), box = { window: {} }; let made = {};
+  try { made = require('./split.js').files(REPO); } catch (e) { return bad(DIR, e.message); }
+  for (const n of here) if (!(n in made)) bad(DIR + '/' + n, 'does not belong here: nothing loads it; delete it');
+  for (const n in made) if (!here.includes(n) || read(DIR + '/' + n).replace(/\r\n/g, '\n') !== made[n]) bad(DIR + '/' + n, 'is not the current one; run python learn/_src/stamp.py');
+
+  vm.createContext(box); for (const n in made) vm.runInContext(made[n], box, { filename: n });
+  const W = box.window, flat = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
+  const same = (what, a, b) => { if (flat(a) !== flat(b)) bad(DIR, what + ' is not the same as in tracks.js or te.js: split.js loses or changes something'); };
+  same('the list of skills', W.KV_TRACKS.tracks.map(t => [t.id, t.name, t.topic, t.blurb]), T.tracks.map(t => [t.id, t.name, t.topic, t.blurb])); same('the daily goal', W.KV_TRACKS.goal, T.goal);
+  same('the Telugu of the screens', W.KV_TE, { tracks: TE.tracks, units: TE.units, ui: TE.ui });
+  T.tracks.forEach((t, i) => {
+    same(t.id + ', the list of units', W.KV_TRACKS.tracks[i].units.map(u => [u.id, u.title, u.since, [...u.c].map((x, n) => [u.id + '.' + (u.o ? u.o[n] : n + 1), W.KV_TRACKS.types[x]])]), t.units.map(u => [u.id, u.title, u.since, u.cards.map(c => [c.id, c.t])]));
+    const all = t.units.flatMap(u => u.cards), en = W.KV_CARDS[t.id] || {}, te = (W.KV_CARDS_TE || {})[t.id] || {};
+    same(t.id + ', the number of cards', [Object.keys(en).length, Object.keys(te).length], [all.length, all.filter(c => TE.cards[c.id]).length]);
+    for (const c of all) { same(c.id, { id: c.id, topic: t.topic, ...en[c.id] }, c); same(c.id + ' in Telugu', te[c.id], TE.cards[c.id]); }
+  });
+
+  const html = read('learn/daily/index.html'), F = JSON.parse((/window\.kvFiles=(\{[^}]*\})/.exec(html) || ['', '{}'])[1]);
+  const need = Object.keys(made).filter(n => n !== 'list.js').map(n => n.slice(0, -3)).sort().join(' ');
+  if (Object.keys(F).sort().join(' ') !== need || Object.entries(F).some(([n, u]) => u.split('?')[0] !== '/' + DIR + '/' + n + '.js')) bad('learn/daily/index.html', 'kvFiles must have the address of every lesson file (compose.py); run python learn/_src/stamp.py');
+  if (!html.includes('<script defer src="/' + DIR + '/list.js?v=')) bad('learn/daily/index.html', 'the list of units, lessons/list.js, is missing');
+  if (/\/daily\/(?:tracks|te)\.js/.test(html)) bad('learn/daily/index.html', 'loads all lessons at once again (tracks.js or te.js); it should load lessons/list.js, and app.js the chosen skills');
+}
 
 function finish() {
   if (errs.length) {

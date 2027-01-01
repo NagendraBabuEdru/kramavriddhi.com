@@ -6,8 +6,9 @@ Site files in /assets/ use the site's own rule from _tools/parts.py (one md5 ove
 so Learn pages load exactly the same URLs as the rest of the site.
 
 Run after ANY change in learn/ (it is the Learn build):   python learn/_src/stamp.py
-  1. stamps the file versions inside app.js (te.js and the Interview Prep files),
-  2. rebuilds the pages with compose.py and skill_pages.py, which stamp every ?v= in the pages they write.
+  1. makes the lesson files from tracks.js and te.js (split.js),
+  2. stamps the versions of the Interview Prep files inside app.js,
+  3. rebuilds the pages with compose.py and skill_pages.py, which stamp every ?v= in the pages they write.
 `node learn/_src/check.js` fails when any ?v= does not match its file, so a forgotten build is caught before publishing.
 """
 import hashlib, pathlib, re, subprocess, sys
@@ -44,7 +45,7 @@ def stamp(text):
 
 
 def stamp_app():
-    """app.js loads te.js and the Interview Prep files itself, so their versions live inside app.js"""
+    """app.js loads the Interview Prep files itself, so their versions live inside app.js (the lesson files: kvFiles in the page head, compose.py)"""
     p = REPO / "learn/daily/app.js"
     src = p.read_bytes().decode("utf-8")   # bytes: keep the file's own line endings
     skills = re.findall(r"'([a-z0-9]+)'", re.search(r"IV_SKILLS = \[([^\]]*)\]", src).group(1))
@@ -58,6 +59,7 @@ def stamp_app():
 
 
 if __name__ == "__main__":
+    print(subprocess.run(["node", str(S / "split.js")], check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip())
     changed = stamp_app()
     print("app.js versions", "updated" if changed else "already current")
     for tool in ("compose.py", "skill_pages.py"):

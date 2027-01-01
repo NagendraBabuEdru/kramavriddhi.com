@@ -63,7 +63,7 @@ const FEED = '/learn/daily/', APP = '/learn/daily/app.js', PAGE = '/learn/daily/
       /* 3. the first answer saves the files on the phone; then without internet */
       const full = await answer(), files = await saved();
       check('the first answer saves the files for quick visits', full && files.includes(FEED), files.length + ' files');
-      const need = [/tracks\.js/, /app\.js/, /memes\.js/, /arcade\.js/, /glossary\.js/, /fonts\.css/, /bricolage-.*latin\.woff2/, /sourceserif4-normal-latin\.woff2/];
+      const need = [/lessons\/list\.js/, /lessons\/py\.js/, /app\.js/, /memes\.js/, /arcade\.js/, /glossary\.js/, /fonts\.css/, /bricolage-.*latin\.woff2/, /sourceserif4-normal-latin\.woff2/];
       check('also what comes later, and the fonts', need.every(x => files.some(f => x.test(f))));
       check('but not the old game pages', !files.some(f => /python|devops/.test(f)));
       if (!WEB) {

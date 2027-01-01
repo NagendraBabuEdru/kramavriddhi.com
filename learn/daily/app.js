@@ -1,43 +1,81 @@
 /* Kramavriddhi Learn feed (Phase 1): pick skills, then learn them unit by unit
    (Basic -> Intermediate -> Advanced) in an Instagram-style feed with a daily goal and streak.
-   Content: learn/daily/tracks.js. Plan and status: learn/_TRACKER.md */
+   Content: learn/daily/tracks.js and te.js; learn/_src/split.js makes the files in lessons/ from them. Plan and status: learn/_TRACKER.md */
+
+/* ---------- lesson files (audit item 26, January 2027). lessons/list.js comes with the page: the names of all units and the kind of every card. The cards
+   themselves come in one file for each skill, lessons/py.js, and their Telugu in lessons/py.te.js: a learner downloads only the skills they chose.
+   The addresses with their versions stand in the page head (kvFiles). A page that a browser kept from before January 2027 has no such list and loads the whole
+   tracks.js instead. That works too: its units already have their cards */
+var kvGot = {};      /* name of a file: 1 = it is here; 0 = it did not arrive; functions = it is on its way, and they wait for it */
+function kvFile(name) { return (window.kvFiles || {})[name] || '/learn/daily/' + name + '.js'; }
+function kvWhole(t) { return t.units[0].c === undefined; }
+function kvNames(t, te) { return kvWhole(t) ? [] : te && (window.kvFiles || {})[t.id + '.te'] ? [t.id, t.id + '.te'] : [t.id]; }      /* the files of one skill */
+/* asks for files, each only once and up to three times when the network fails. Then comes then(names that did not arrive), at once when all are here already */
+function kvLoad(names, then) {
+  var left = 1, bad = [];
+  function one() { if (!--left && then) then(bad); }
+  names.forEach(function (name) {
+    function here(ok) { if (!ok) bad.push(name); one(); }
+    if (kvGot[name] === 1) return;
+    left++;
+    if (kvGot[name]) return kvGot[name].push(here);
+    var waiting = kvGot[name] = [here];
+    (function ask(n) {
+      var s = document.createElement('script');
+      function end(ok) { kvGot[name] = ok; waiting.forEach(function (f) { f(ok); }); }
+      s.onload = function () { end(1); };
+      s.onerror = function () { s.remove(); if (n < 3) setTimeout(function () { ask(n + 1); }, n * 1000); else end(0); };
+      s.src = kvFile(name); document.head.appendChild(s);
+    })(1);
+  });
+  one();
+}
+/* on a first visit the files come before sw.js is there: ask for them once more as soon as it is, so that it keeps them for the next visit.
+   The browser has them already, so nothing is downloaded twice */
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', function () {
+  Object.keys(kvGot).forEach(function (name) { if (kvGot[name] === 1) fetch(kvFile(name)).catch(function () {}); });
+});
+function kvSay(s) { return window.KV_TE && window.KV_TE.ui[s] || s; }      /* KV_TE is here only for a Telugu learner */
+function kvTell(text) { var e = document.getElementById('srsay'); if (e) e.textContent = text; }      /* for a screen reader */
+/* five seconds and no lessons yet: a grey page without a word looks frozen (UX expert, 2 Jan 2027) */
+function kvSlow() {
+  var e = document.querySelector('#feed .skel'), text = kvSay('Slow network. Still loading…');
+  if (e) e.insertAdjacentHTML('beforeend', '<p>' + text + '</p>');
+  kvTell(text);
+}
+/* a short text stands in the feed now: bring it to the screen when the learner was further down */
+function kvTop(f) { if (f.getBoundingClientRect().top < 0) f.scrollIntoView(); }
+/* the lessons did not arrive (bad network): say so plainly instead of a blank page (audit 7 Dec 2026, item 7). The skill list opens without lessons, so there is
+   a way on, also when only one skill does not load */
+function kvFail() {
+  var f = document.getElementById('feed'), K = window.KVLearn, H = document.documentElement;
+  if (window.KV_TE) { H.lang = 'te'; H.classList.add('lang-te'); }
+  kvTell('');
+  if (f) {
+    f.innerHTML = '<section class="dcard loadfail" role="alert"><div class="dinner post"><h2 class="uh-title">' + kvSay('Lessons could not load') + '</h2><p>' + kvSay('Check your internet, then tap Reload. Your saved progress is safe.') + '</p>' +
+      '<div class="introbtns"><button type="button" class="btn go" data-reload>' + kvSay('Reload') + '</button>' + (window.KV_TRACKS ? '<a class="btn ghost" href="/learn/daily/?pick=1">' + kvSay('Change skills') + '</a>' : '') + '</div></div></section>';
+    f.querySelector('[data-reload]').addEventListener('click', function () { location.reload(); });
+    kvTop(f);
+  }
+  if (K) K.track('load_fail', {});
+}
+
 function kvLearnMain() {
   'use strict';
   var K = window.KVLearn, T = window.KV_TRACKS;
-  /* a lesson file did not arrive (bad network): say so plainly instead of a blank page (audit 7 Dec 2026, item 7) */
-  if (!K || !T || !T.tracks || !T.tracks.length) {
-    var f0 = document.getElementById('feed');
-    if (f0) {
-      f0.innerHTML = '<section class="dcard loadfail"><div class="dinner post"><h2 class="uh-title">Lessons could not load</h2><p>Check your internet, then tap Reload. Your saved progress is safe.</p>' +
-        '<div class="introbtns"><button type="button" class="btn go" data-reload>Reload</button></div></div></section>';
-      f0.querySelector('[data-reload]').addEventListener('click', function () { location.reload(); });
-    }
-    if (K) K.track('load_fail', {});
-    return;
-  }
   var STORE = 'kv-learn-feed', OLD_STORE = 'kv-learn-daily';
   /* ---------- language (Phase 8): English or Telugu; Telugu text comes from te.js */
   var LANG = (K.load(STORE, {}) || {}).lang === 'te' && window.KV_TE ? 'te' : 'en', UI = LANG === 'te' ? (window.KV_TE.ui || {}) : {};
   function tr(en, v) { var o = UI[en] || en; return v ? o.replace(/\{(\w+)\}/g, function (m, k) { return v[k] === undefined ? m : v[k]; }) : o; }
-  if (LANG === 'te') {
-    var TE = window.KV_TE;
-    document.documentElement.lang = 'te'; document.documentElement.classList.add('lang-te');
-    T.tracks.forEach(function (t) {
-      if (TE.tracks[t.id]) t.blurb = TE.tracks[t.id].blurb;
-      t.units.forEach(function (u) {
-        if (TE.units[u.id]) u.title = TE.units[u.id];
-        u.cards.forEach(function (c) {
-          var x = TE.cards[c.id]; if (!x) return;
-          ['title', 'body', 'q', 'a', 'why'].forEach(function (k) { if (x[k]) c[k] = x[k]; });
-          if (x.w) c.w = x.w;
-          if (x.items) c.items = x.items;
-          if (x.steps) c.steps = c.steps.map(function (b, i) { return [b[0], x.steps[i] || b[1]].concat(b.slice(2)); });
-          if (x.extra && c.extra) c.extra = c.extra.map(function (b, i) { return [b[0], x.extra[i] || b[1]].concat(b.slice(2)); });
-          c.te = 1;
-        });
-        u.te = u.cards.length && u.cards.every(function (c) { return c.te; });
-      });
-    });
+  var TE = LANG === 'te' ? window.KV_TE : null;
+  if (TE) { document.documentElement.lang = 'te'; document.documentElement.classList.add('lang-te'); }
+  function inTelugu(c, x) {
+    ['title', 'body', 'q', 'a', 'why'].forEach(function (k) { if (x[k]) c[k] = x[k]; });
+    if (x.w) c.w = x.w;
+    if (x.items) c.items = x.items;
+    if (x.steps) c.steps = c.steps.map(function (b, i) { return [b[0], x.steps[i] || b[1]].concat(b.slice(2)); });
+    if (x.extra && c.extra) c.extra = c.extra.map(function (b, i) { return [b[0], x.extra[i] || b[1]].concat(b.slice(2)); });
+    c.te = 1;
   }
   function langSwitch(lang) {
     return '<div class="langsw" role="group" aria-label="Language / భాష"><button type="button" data-lang="en" aria-pressed="' + (lang === 'en') + '">English</button><button type="button" data-lang="te" lang="te" aria-pressed="' + (lang === 'te') + '">తెలుగు</button></div>';
@@ -55,12 +93,13 @@ function kvLearnMain() {
   function dayNo(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS); }
   var today = dayNo(new Date());
 
-  /* ---------- index the content */
+  /* ---------- index the content: all skills, units and cards. Of a card only the id and the kind are known here; fill() adds the rest */
   var TR = Object.create(null), UNIT = Object.create(null), CARD = Object.create(null);   /* no inherited names: a link value like "constructor" finds nothing */
   T.tracks.forEach(function (t) {
-    TR[t.id] = t;
-    t.units.forEach(function (u) {
-      u.track = t; UNIT[u.id] = u;
+    TR[t.id] = t; if (TE && TE.tracks[t.id]) t.blurb = TE.tracks[t.id].blurb;
+    t.units.forEach(function (u, n) {
+      u.track = t; UNIT[u.id] = u; u.n = n + 1; u.level = u.id.split('.')[1]; if (TE && TE.units[u.id]) u.title = TE.units[u.id];
+      if (!u.cards) u.cards = u.c.split('').map(function (x, i) { return { id: u.id + '.' + (u.o ? u.o[i] : i + 1), t: T.types[x], topic: t.topic }; });
       /* show order inside a unit: explainer, practice, mini games, checkpoints (IDs stay as written) */
       var RANK = { learn: 0, pipe: 2, indent: 2, check: 3 };
       u.cards = u.cards.map(function (c, i) { return { c: c, i: i }; })
@@ -69,6 +108,43 @@ function kvLearnMain() {
       u.cards.forEach(function (c, i) { c.unit = u; c.pos = i; CARD[c.id] = c; });
     });
   });
+  /* the files of a skill are here: give its cards their text, once. false = not all are here. Without its Telugu only when that did not arrive */
+  function fill(t) {
+    var L = (window.KV_CARDS || {})[t.id], X = !TE ? {} : TE.cards || (window.KV_CARDS_TE || {})[t.id], whole = kvWhole(t);
+    if (!X) { if (typeof kvGot[t.id + '.te'] !== 'number' && kvNames(t, TE).length > 1) return false; X = {}; }
+    if (t.here || !L && !whole) return !!t.here;
+    t.here = true;
+    t.units.forEach(function (u) {
+      if (!whole) u.cards = u.cards.filter(function (c) {
+        var x = L[c.id], k;
+        if (!x) { delete CARD[c.id]; if (st) delete st.review[c.id]; return false; }      /* the list and the file are from different days: a card without text stays away */
+        for (k in x) c[k] = x[k];
+        return true;
+      });
+      u.cards.forEach(function (c, i) { c.pos = i; if (X[c.id]) inTelugu(c, X[c.id]); });
+      u.te = u.cards.length && u.cards.every(function (c) { return c.te; });
+    });
+    return true;
+  }
+  T.tracks.forEach(fill);
+  /* the lessons of these skills are needed now. false: they are all here. true: they are on their way, then() comes after them. Meanwhile the grey placeholder of
+     the page start shows, or, with slowly(), the screen stays as it is until that runs (five seconds). What the learner opens in the meantime stays (waitNo) */
+  var waitNo = 0;
+  function wait(ids, then, slowly) {
+    var me = ++waitNo, miss = ids.map(function (id) { return TR[id]; }).filter(function (t) { return t && !fill(t); }), names = [], timers;
+    if (!miss.length) return false;
+    function after(ms, f) { return setTimeout(function () { if (me === waitNo) f(); }, ms); }
+    miss.forEach(function (t) { names = names.concat(kvNames(t, TE)); });
+    timers = [after(5000, slowly || kvSlow), after(20000, kvFail)];
+    if (!slowly) timers.push(after(250, function () { feed.innerHTML = '<div class="skel" aria-hidden="true"><i></i><i></i></div>'; kvTop(feed); }));
+    kvLoad(names, function () {
+      timers.forEach(function (x) { clearTimeout(x); }); kvTell('');
+      var all = miss.map(fill).every(Boolean);
+      if (me === waitNo) { if (all) then(); else kvFail(); }
+    });
+    return true;
+  }
+  function early(id) { if (TR[id]) kvLoad(kvNames(TR[id], TE)); }      /* this skill is probably needed soon */
 
   /* ---------- saved progress is checked before use, and so is a backup file before restore (audit 7 Dec 2026, items 1-2):
      plain data only, numbers that are numbers, short strings, known skills. Free text (notes, names) is escaped where it is shown */
@@ -418,27 +494,40 @@ function kvLearnMain() {
       '</div></section>';
   } /* pickerHtml */
   function renderPicker() {
-    if (window.KVBuddy) window.KVBuddy.setInert(true);
+    waitNo++; if (window.KVBuddy) window.KVBuddy.setInert(true);
     var chosen = st.tracks.slice();
     pill.hidden = true;
     feed.innerHTML = pickerHtml(chosen, { tracks: T.tracks, first: FIRST, tr: tr, esc: K.esc, tkey: tkey, langSwitch: langSwitch(LANG), ab: function (t) { return (TOPIC[tkey(t.topic)] || TOPIC.devops).ab; } });
-    var go = document.getElementById('pick-go'), quick = document.getElementById('pick-first');
-    if (quick) quick.addEventListener('click', function () { if (chosen.indexOf(FIRST) < 0) chosen.push(FIRST); start(1); });      /* keeps a skill that was ticked before */
-    feed.querySelector('.picker').addEventListener('click', function (e) {
-      var b = e.target.closest('.skill'); if (!b) return;
+    var go = document.getElementById('pick-go'), quick = document.getElementById('pick-first'), line = quick && quick.querySelector('.qs-txt span'), oneTap = line && line.textContent;
+    var picker = feed.querySelector('.picker');
+    (chosen.length ? chosen : [FIRST]).forEach(early);      /* before the memes and games: "Start learning" should open the lessons at once */
+    if (quick) quick.addEventListener('click', function () {      /* keeps a skill that was ticked before */
+      if (chosen.indexOf(FIRST) < 0) { chosen.push(FIRST); picker.querySelector('[data-track="' + FIRST + '"]').setAttribute('aria-pressed', true); }
+      start(1);
+    });
+    picker.addEventListener('click', function (e) {
+      var b = e.target.closest('.skill'); if (!b || b.closest('.waiting')) return;
       var id = b.getAttribute('data-track'), i = chosen.indexOf(id);
-      if (i >= 0) chosen.splice(i, 1); else chosen.push(id);
+      if (picker.querySelector('.wait')) {      /* a start that still waits for its lessons is taken back */
+        waitNo++; kvTell(''); picker.querySelector('.wait').classList.remove('wait'); if (line) line.textContent = oneTap;
+      }
+      if (i >= 0) chosen.splice(i, 1); else { chosen.push(id); early(id); }
       b.setAttribute('aria-pressed', i < 0);
       go.hidden = !chosen.length;
       go.textContent = chosen.length ? tr('Start learning ({n}) ↓', { n: chosen.length }) : tr('Pick at least one skill');
     });
     go.addEventListener('click', function () { start(0); });
     function start(quickStart) {
+      if (picker.classList.contains('waiting')) return;
       st.tracks = T.tracks.map(function (t) { return t.id; }).filter(function (id) { return chosen.indexOf(id) >= 0; });
       save();
       K.track('track_select', { tracks: st.tracks.join(','), quick: quickStart });
       if (location.search) history.replaceState(null, '', location.pathname + (/card=/.test(location.hash) ? location.hash : ''));
-      renderFeed(true);
+      var b = quickStart ? quick : go;
+      function say(text) { (quickStart ? line : go).textContent = text; kvTell(text); }
+      /* no more taps for five seconds; on a slow network the list opens again, so nobody is stuck with a wrong choice */
+      if (!wait(st.tracks, function () { renderFeed(true); }, function () { picker.classList.remove('waiting'); say(tr('Slow network. Still loading…')); })) return renderFeed(true);
+      b.style.minHeight = b.offsetHeight + 'px'; b.classList.add('wait'); picker.classList.add('waiting'); say(tr('Starting…'));
     }
   }
 
@@ -457,13 +546,14 @@ function kvLearnMain() {
   }
 
   function renderFeed(scroll) {
+    var hm = /card=([\w.]+)/.exec(location.hash), shared = hm && CARD[hm[1]];
+    if (wait(st.tracks.concat(shared ? shared.unit.track.id : []), function () { renderFeed(scroll); })) return;
     pill.hidden = false;
     if (/[?&](profile=1|challenge=|interview=)/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
     feedCards = []; feedModes = []; reviewNote = {}; tries = {};
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); }); gbs = []; sinceBreak = 0; sinceMeme = 0; sinceMix = 0; gaps = [];
     queue = buildQueue(); qi = 0;
     var html = intro();
-    var hm = /card=([\w.]+)/.exec(location.hash), shared = hm && CARD[hm[1]];
     var mine = shared && (st.revealed[shared.id] || st.notes[shared.id] || st.saved[shared.id]);      /* opened from the learner's own lists: no friend */
     if (shared) html += '<section class="dcard sharedhead" aria-label="' + (mine ? 'Your card' : 'Shared card') + '"><p class="kicker">' + tr(mine ? 'Your card' : 'Shared with you') + '</p>' +      /* the card right below already names its skill and unit */
       (mine ? '' : '<p class="small"><span class="notreels">' + tr('A friend shared this card. You can keep learning below, or pick other skills.') + '</span><span class="inreels">' + tr('A friend shared this card. Swipe up to keep learning, or pick other skills.') + '</span></p>') + '<a class="btn ghost shpick" href="?pick=1" data-pick>' + tr('Change skills') + '</a></section>' + cardHtml(shared);
@@ -1496,11 +1586,22 @@ function kvLearnMain() {
     record(j, false, tries[j]);
     result(j, false, false, '🔓 ' + tr('Solution shown'), '<p class="revnote">' + tr('Saved in your profile under “Solutions I opened”. This card comes back tomorrow for review.') + '</p>');
   }
+  /* the first words of a card, for the lists of saved cards and opened solutions; the name of its unit as long as its lessons are not here */
+  function cardTitle(c) { return !c.unit.track.here ? c.unit.title : c.t === 'learn' ? c.title : stdQ(c) ? stdText(c) + ' ' + c.code.split('\n')[0] : plain(c.q); }
+  /* they can be from skills the learner has put away: get those lessons too, then write the lists again */
+  function fillLists() {
+    var ids = [];
+    Object.keys(st.saved).concat(Object.keys(st.revealed)).forEach(function (id) { var t = CARD[id] && CARD[id].unit.track; if (t && !t.here && ids.indexOf(t.id) < 0) ids.push(t.id); });
+    if (ids.length) kvLoad([].concat.apply([], ids.map(function (id) { return kvNames(TR[id], TE); })), function () {
+      if (ids.map(function (id) { return fill(TR[id]); }).some(Boolean)) document.querySelectorAll('[data-lists]').forEach(function (el) { el.innerHTML = lists(el.getAttribute('data-lists')); });
+    });
+  }
+  function lists(at) { return at === 'end' ? savedList() + revealedList() : revealedList() + savedList(); }
   function revealedList() {
     var ids = Object.keys(st.revealed).filter(function (id) { return CARD[id]; }).sort(function (a, b) { return st.revealed[b].d - st.revealed[a].d; });
     if (!ids.length) return '';
     return '<h3 class="pfh">🔓 ' + tr('Solutions I opened') + ' (' + ids.length + ')</h3><p class="nhelp">' + tr('Tap one to open that reel again and read the concept.') + '</p><ul class="savedlist">' + ids.slice(0, 30).map(function (id) {
-      var c = CARD[id], title = c.t === 'learn' ? c.title : stdQ(c) ? stdText(c) + ' ' + c.code.split('\n')[0] : plain(c.q);
+      var c = CARD[id], title = cardTitle(c);
       return '<li class="t-' + tkey(c.topic) + '"><a href="#card=' + id + '"><span class="pav" aria-hidden="true">' + K.esc(topicOf(c).ab) + '</span><span><strong>' + K.esc(c.unit.track.name) + ' · ' + K.esc(c.unit.title) + '</strong><br>' + K.esc(title.length > 80 ? title.slice(0, 78) + '…' : title) + '</span></a></li>';
     }).join('') + '</ul>';
   }
@@ -1966,7 +2067,7 @@ function kvLearnMain() {
         (n >= GOAL && (more || open) ? '<a class="btn ghost" href="?interview=1" data-ivopen="" data-from="end">' + tr('🎤 Interview Prep') + '</a>' : '') + '</div>' +
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(share) + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
       (reviewsOn(today + 1) ? '<p class="revline">🔁 ' + tr(reviewsOn(today + 1) > 1 ? '{n} cards to review tomorrow.' : '1 card to review tomorrow.', { n: reviewsOn(today + 1) }) + '</p>' : '') +
-      savedList() + revealedList() +
+      '<div data-lists="end">' + lists('end') + '</div>' +
       '<h3>' + tr('Keep learning') + '</h3><div class="more"><a href="/learn/python/">' + tr('Python games') + '</a><a href="/learn/devops/">' + tr('Cloud &amp; DevOps games') + '</a><a href="/courses/azure-data-engineering/">' + tr('Azure Data Engineering course') + '</a><a href="https://nagendrababuedru.github.io/DevOps/" target="_blank" rel="noopener">DevOps Academy ↗</a></div>';
   }
 
@@ -1974,7 +2075,7 @@ function kvLearnMain() {
     var ids = Object.keys(st.saved).filter(function (id) { return CARD[id]; });
     if (!ids.length) return '';
     return '<h3>🔖 ' + tr('Saved for later') + ' (' + ids.length + ')</h3><ul class="savedlist">' + ids.slice(0, 20).map(function (id) {
-      var c = CARD[id], title = c.t === 'learn' ? c.title : stdQ(c) ? stdText(c) + ' ' + c.code.split('\n')[0] : plain(c.q);
+      var c = CARD[id], title = cardTitle(c);
       return '<li class="t-' + tkey(c.topic) + '"><a href="#card=' + id + '"><span class="pav" aria-hidden="true">' + K.esc(topicOf(c).ab) + '</span><span>' + K.esc(c.unit.track.name) + ' · ' + K.esc(title.length > 70 ? title.slice(0, 68) + '…' : title) + '</span></a></li>';
     }).join('') + '</ul>';
   }
@@ -2101,7 +2202,7 @@ function kvLearnMain() {
     K.track('profile_open', {});
   }
   function renderProfile() {
-    if (window.KVBuddy) window.KVBuddy.setInert(true);
+    waitNo++; if (window.KVBuddy) window.KVBuddy.setInert(true);
     gbs.forEach(function (g) { if (g.timer) clearInterval(g.timer); });
     document.documentElement.classList.remove('snap-feed', 'reels-mode');
     pill.hidden = true;
@@ -2130,7 +2231,7 @@ function kvLearnMain() {
         var c = CARD[id], n = st.notes[id].t;
         return '<li class="t-' + tkey(c.topic) + '"><a href="#card=' + id + '"><span class="pav" aria-hidden="true">' + K.esc(topicOf(c).ab) + '</span><span><strong>' + K.esc(c.unit.track.name) + ' · ' + K.esc(c.unit.title) + '</strong><br>' + K.esc(n.length > 90 ? n.slice(0, 88) + '…' : n) + '</span></a></li>';
       }).join('') + '</ul>' : '<p class="muted">' + tr('Tap 💬 on any card to write a note or a doubt.') + '</p>') +
-      revealedList() + savedList() +
+      '<div data-lists="profile">' + lists('profile') + '</div>' +
       '<div class="introbtns"><a class="btn go" href="' + location.pathname + '" data-back>' + tr('Back to my feed') + ' ↓</a><a class="btn ghost" href="?pick=1" data-pick>' + tr('Change skills') + '</a></div>' +
       '<div class="share"><span class="share-label">' + tr('Share:') + '</span><a class="share-btn wa" href="' + K.wa(pgText()) + '" target="_blank" rel="noopener">WhatsApp</a>' +
         (x.cards ? '<button type="button" class="btn ghost" data-progress>' + tr('🖼️ My progress card') + '</button></div><div class="chshare" id="pgshare"></div>' : '</div>') +
@@ -2283,7 +2384,7 @@ function kvLearnMain() {
       if (day < 1e9 && old.length && old.every(function (u) { return u.cards.every(function (c) { return isDone(c) && st.done[c.id].d <= day; }); })) chEntry(chKey(t, lv)).seen = 1;
     });
   });
-  function gradable(c) { return (c.t === 'choice' || c.t === 'output' || c.t === 'check') && c.a && c.w && c.w.length >= 2; }
+  function gradable(c) { return c.t === 'choice' || c.t === 'output' || c.t === 'check'; }      /* they all have an answer and three wrong ones (check.js) */
   function chPoolSize(t, lv) { var n = 0; levelUnits(t, lv).forEach(function (u) { n += u.cards.filter(gradable).length; }); return n; }
   function chOpen(t, lv) { return levelUnits(t, lv).length > 0 && chPoolSize(t, lv) >= CH_N; }
   /* shuffle each unit, then take one card from each unit in turn so no unit takes over */
@@ -2364,6 +2465,7 @@ function kvLearnMain() {
     chStopTimer();
     var q = /[?&]challenge=([a-z0-9]+-[bia])/.exec(location.search), p = q && chParse(q[1]);
     if (!p || !chOpen(p.t, p.lv)) { history.replaceState(null, '', location.pathname); return renderFeed(); }
+    if (wait([p.t.id], renderChallenge)) return;
     var key = q[1], e = chEntry(key);
     CH = { key: key, t: p.t, lv: p.lv };
     if (e.run) return chFinish(true);                          /* a try was left open (reload / closed tab): score it fairly */
@@ -2741,6 +2843,7 @@ function kvLearnMain() {
     chShell(DU.t, '<header class="phead"><span class="pav" aria-hidden="true">' + K.esc((TOPIC[tkey(DU.t.topic)] || TOPIC.devops).ab) + '</span><span class="pwho"><strong>' + K.esc(DU.t.name) + '</strong><span>Challenge from a friend</span></span></header>' + inner, true);
   }
   function renderDuel(p) {
+    if (wait([p.t.id], function () { renderDuel(p); })) return;
     var k = p.cards.length; chStopTimer(); CH = null; DU = { t: p.t, cards: p.cards, n: p.n, s: p.s, i: 0, right: 0 };
     K.track('duel_open', { track: p.t.id, new_user: Object.keys(st.done).length ? 0 : 1 });
     duelShell('<p class="chmedal" aria-hidden="true">🎯</p><h2 class="uh-title">' + (p.s < 0 ? 'Your friend challenges you!' : 'Your friend got ' + p.s + ' of ' + p.n + '. Can you ' + (p.s < p.n ? 'beat it?' : 'do it too?')) + '</h2>' +
@@ -2896,7 +2999,9 @@ function kvLearnMain() {
   }
   function toFeed(then) {
     if (feed.querySelector('.dcard[data-j], .dcard.unithead') && !/[?&](profile=1|challenge=)/.test(location.search)) return then && then();
-    history.replaceState(null, '', location.pathname); renderFeed(true);
+    history.replaceState(null, '', location.pathname);
+    if (wait(st.tracks, function () { toFeed(then); })) return;
+    renderFeed(true);
     if (then) setTimeout(then, 80);
   }
   function nextOpenCard() {
@@ -3145,6 +3250,7 @@ function kvLearnMain() {
       '<a class="btn ghost ivleave" href="' + location.pathname + '" data-ivleave>' + tr('✕ Leave') + '</a></header>';
   }
   function renderInterview() {
+    waitNo++;
     var m = /[?&]interview=([a-z0-9]+)/.exec(location.search), sk = m && IV_SKILLS.indexOf(m[1]) >= 0 ? m[1] : null;
     if (!sk) sk = IV_SKILLS.filter(function (x) { return st.tracks.indexOf(x) >= 0; })[0] || 'py';
     IV = { sk: sk, lv: (IV && IV.sk === sk && IV.lv) || ivLevelNow(sk) };
@@ -3406,19 +3512,26 @@ function kvLearnMain() {
   (window.kvTaps || []).splice(0).forEach(function (s) { var b = feed.querySelector(s); if (b) b.click(); });      /* taps on the ready-made picker while this file was still loading */
   K.ready = true;          /* the feed started: the error help only offers "Fix Learn" after this if errors repeat */
 
-  /* the first card is drawn: now the memes, games and word meanings, and Google Analytics last (kvGA in the page head) */
-  var restOn = false;
-  function rest() { if (restOn) return; restOn = true; loadLater(); sayInit(); ahead(feed.querySelector('.dcard[data-j]')); setTimeout(function () { if (window.kvGA) window.kvGA(); }, 1500); }
-  requestAnimationFrame(function () { setTimeout(rest, 50); });
-  setTimeout(rest, 3000);      /* a page opened in the background draws nothing until it is shown */
+  /* the first card is drawn: now the memes, games and word meanings, and Google Analytics last (kvGA in the page head). Lessons that are on their way (the skill
+     list asks for some) go first, for ten seconds at most: a learner who taps at once gets the first lesson sooner */
+  function once(f) { return function () { var g = f; f = null; if (g) g(); }; }
+  function drawn(f) { f = once(f); requestAnimationFrame(function () { setTimeout(f, 50); }); setTimeout(f, 3000); }      /* 3 s: a page opened in the background draws nothing until it is shown */
+  var later = once(function () { drawn(function () { loadLater(); fillLists(); sayInit(); ahead(feed.querySelector('.dcard[data-j]')); setTimeout(function () { if (window.kvGA) window.kvGA(); }, 1500); }); });
+  drawn(function () { kvLoad(Object.keys(kvGot).filter(function (name) { return typeof kvGot[name] !== 'number'; }), later); setTimeout(later, 10000); });
 }
-/* load Telugu text first when the learner picked Telugu (Phase 8) */
+/* first the lessons this visit opens with, and the Telugu (the page head has asked for the same files already), then the app */
 (function () {
-  if (!window.KVLearn) return kvLearnMain();          /* shows "Lessons could not load" */
-  var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = window.KVLearn.load('kv-learn-feed', null);
-  if (lang) { st = st || {}; st.lang = lang[1]; window.KVLearn.save('kv-learn-feed', st); }
-  if (st && st.lang === 'te' && !window.KV_TE) {
-    var sc = document.createElement('script'); sc.src = '/learn/daily/te.js?v=e746d9f7';
-    sc.onload = sc.onerror = kvLearnMain; document.head.appendChild(sc);
-  } else kvLearnMain();
+  var K = window.KVLearn, T = window.KV_TRACKS;
+  if (!K || !T || !T.tracks || !T.tracks.length) return kvFail();
+  var lang = /[?&]lang=(te|en)\b/.exec(location.search), st = K.load('kv-learn-feed', null);
+  if (lang) { st = st || {}; st.lang = lang[1]; K.save('kv-learn-feed', st); }
+  var te = !!st && st.lang === 'te', names = te && !window.KV_TE ? ['te'] : [], ids = [].concat(st && st.tracks || []), slow, late;
+  [/[#&](?:card|duel)=(\w+)/.exec(location.hash), /[?&](?:skill|challenge|interview)=(\w+)/.exec(location.search)].forEach(function (m) { if (m) ids.push(m[1]); });
+  if (!/[?&]pick=1/.test(location.search)) T.tracks.forEach(function (t) { if (ids.indexOf(t.id) >= 0) names = names.concat(kvNames(t, te)); });      /* the skill list needs no lessons */
+  K.starting = true;                                 /* the page's own error message (compose.py, DAILY_TAPS) waits now */
+  slow = setTimeout(kvSlow, 5000); late = setTimeout(kvFail, 20000);
+  kvLoad(names, function (bad) {
+    clearTimeout(slow); clearTimeout(late); kvTell('');
+    if (bad.some(function (n) { return !/^te$|\.te$/.test(n); })) kvFail(); else kvLearnMain();      /* only Telugu is missing: then in English */
+  });
 })();

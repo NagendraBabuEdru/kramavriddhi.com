@@ -37,7 +37,7 @@ function learner({ units = 1, part = 0, tracks = ['py'], ok = () => true, streak
   };
   const ready = async query => {
     if (!await b.until('!window.oldPage && window.KVLearn && KVLearn.ready && document.querySelector("#feed > *")', 20000)) throw new Error('the page did not open: ' + FEED + query);
-    await sleep(250);
+    await b.until('!window.speechSynthesis || speechSynthesis.onvoiceschanged', 5000); await sleep(250);      /* the app listens for voices a moment after the first card, later on a busy computer */
     const odd = await js(`return (document.getElementById('feed').innerText.match(/\\{\\w+\\}|undefined|NaN|\\[object/) || [''])[0]`); if (odd) check('no unfinished text on the page', false, odd + ' at ' + query);
   };
   const st = () => js(`return JSON.parse(localStorage.getItem('kv-learn-feed') || '{}')`);

@@ -34,6 +34,10 @@ const FEED = '/learn/daily/', COMMIT = process.argv[2] || 'origin/main';
     const changed = execFileSync('git', ['diff', '--name-only', COMMIT, '--', 'learn/sw.js'], { cwd: REPO }).length > 0;
     if (changed) check('the new sw.js takes over during the visit', await wait(2, 20000)); else console.log('      sw.js has not changed');
     await b.until(`(await (await caches.open('kv-learn-3')).keys()).some(k => k.url.includes('app.js?v=${vNew}'))`); await sleep(700);
+    /* until January 2027 all lessons were in two big files; now each skill has its own (audit item 26) */
+    const files = () => b.js(`return (await (await caches.open('kv-learn-3')).keys()).map(k => k.url.replace(/^.*\\/learn\\//, '').replace(/\\?.*/, '')).filter(u => /^daily\\/(lessons\\/|tracks\\.js|te\\.js)/.test(u)).sort().join(' ')`);
+    for (const end = Date.now() + 8000; Date.now() < end && await files() !== 'daily/lessons/list.js daily/lessons/py.js'; await sleep(200));
+    check('the lessons of this learner are saved on the phone, and the old big files are gone', await files() === 'daily/lessons/list.js daily/lessons/py.js', await files());
 
     await goOffline(); await b.open(U + FEED);
     if (WEB) {
