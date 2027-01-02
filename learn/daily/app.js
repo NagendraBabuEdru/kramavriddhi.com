@@ -3203,7 +3203,7 @@ function kvLearnMain() {
      Self-rated practice: no coins, no badges from one session; honest "not a test" line.
      ===================================================================== */
   /* IV_V: one file version per skill, written by learn/_src/stamp.py (never by hand) */
-  var IV_SKILLS = ['py', 'sql', 'lx', 'az', 'aws', 'de', 'git', 'pbi', 'dk', 'k8s'], IV_V = { py: 'cfe6bb4c', sql: 'e233439a', lx: 'ef54fabe', az: '661489c9', aws: 'a04ba77f', de: '6dce8a9c', git: 'b8189209', pbi: 'd0656dce', dk: '4ee38308', k8s: 'e75b127c' }, IV = null;
+  var IV_SKILLS = ['py', 'sql', 'lx', 'az', 'aws', 'de', 'git', 'pbi', 'dk', 'k8s', 'ops'], IV_V = { py: 'cfe6bb4c', sql: 'e233439a', lx: 'ef54fabe', az: '661489c9', aws: 'a04ba77f', de: '6dce8a9c', git: 'b8189209', pbi: 'd0656dce', dk: '4ee38308', k8s: 'e75b127c', ops: 'ada4620f' }, IV = null;
   var IV_BOX = [1, 3, 7, 14];
   function ivStore() { var s = st.iv || (st.iv = {}); s.q = s.q || {}; return s; }
   function ivLoad(sk, cb) {
