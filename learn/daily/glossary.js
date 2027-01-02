@@ -1,4 +1,5 @@
-/* Kramavriddhi Learn glossary (S5): tap a bold tech word for its meaning. key/aliases = the bold word in lower case. Reviewed by the expert reviewer 23 Nov 2026. */
+/* Kramavriddhi Learn glossary (S5): tap a bold tech word for its meaning. key/aliases = the bold word in lower case. Reviewed by the expert reviewer 23 Nov 2026 and 2 Jan 2027.
+   only: the skills in which this meaning counts ("role" is something else in AWS and in Ansible); without it, all skills. New meanings are in English only. */
 window.KV_GLOSS = [
 {
 "key": "f-string",
@@ -17,6 +18,9 @@ window.KV_GLOSS = [
 {
 "key": "list",
 "aliases": [],
+"only": [
+"py"
+],
 "term": "List",
 "def": "An ordered collection of items in square brackets that you can change after creating it.",
 "te": "Square brackets లో ఉండే items వరుస. తయారుచేసిన తర్వాత కూడా మార్చొచ్చు."
@@ -31,6 +35,9 @@ window.KV_GLOSS = [
 {
 "key": "set",
 "aliases": [],
+"only": [
+"py"
+],
 "term": "Set",
 "def": "A collection of items with no repeats and no fixed order.",
 "te": "Repeat లేకుండా, నిర్ణీత order లేకుండా ఉండే items collection."
@@ -63,6 +70,9 @@ window.KV_GLOSS = [
 {
 "key": "module",
 "aliases": [],
+"only": [
+"py"
+],
 "term": "Module",
 "def": "A Python file with code you can import and reuse in other programs.",
 "te": "Import చేసి వేరే programs లో మళ్ళీ వాడుకోగలిగే Python file."
@@ -70,6 +80,9 @@ window.KV_GLOSS = [
 {
 "key": "methods",
 "aliases": [],
+"only": [
+"py"
+],
 "term": "Method",
 "def": "A function that belongs to an object or class, called with a dot, like text.upper().",
 "te": "Object లేదా class కి చెందిన function. Dot తో call చేస్తాం, ఉదా text.upper()."
@@ -97,6 +110,9 @@ window.KV_GLOSS = [
 "self",
 "inherits"
 ],
+"only": [
+"py"
+],
 "term": "Class",
 "def": "A blueprint for making objects; each object has its own data, and self means that object.",
 "te": "Objects తయారుచేసే blueprint. ప్రతి object కి సొంత data ఉంటుంది. self అంటే ఆ object."
@@ -105,6 +121,9 @@ window.KV_GLOSS = [
 "key": "virtual environment",
 "aliases": [
 "activate"
+],
+"only": [
+"py"
 ],
 "term": "Virtual environment",
 "def": "An isolated folder with its own Python packages, so projects do not clash; you activate it before use.",
@@ -137,6 +156,10 @@ window.KV_GLOSS = [
 "snapshots",
 "history"
 ],
+"only": [
+"git",
+"az"
+],
 "term": "Git",
 "def": "A tool that saves snapshots of your project over time, so you can see history and go back.",
 "te": "మీ project snapshots ని save చేసే tool. History చూడొచ్చు, వెనక్కి కూడా వెళ్లొచ్చు."
@@ -158,6 +181,9 @@ window.KV_GLOSS = [
 {
 "key": "branch",
 "aliases": [],
+"only": [
+"git"
+],
 "term": "Branch",
 "def": "A separate line of work in Git, so you can try changes without touching the main code.",
 "te": "Git లో వేరే పని దారి. Main code ని ముట్టుకోకుండా changes try చేయొచ్చు."
@@ -165,6 +191,9 @@ window.KV_GLOSS = [
 {
 "key": "merge",
 "aliases": [],
+"only": [
+"git"
+],
 "term": "Merge",
 "def": "Combining the changes from one branch into another.",
 "te": "ఒక branch లోని changes ని ఇంకో branch లో కలపడం."
@@ -181,6 +210,9 @@ window.KV_GLOSS = [
 {
 "key": "conflict",
 "aliases": [],
+"only": [
+"git"
+],
 "term": "Merge conflict",
 "def": "Happens when two branches changed the same lines, so Git asks you to choose what to keep.",
 "te": "రెండు branches ఒకే లైన్లు మారిస్తే వస్తుంది. ఏది ఉంచాలో మీరే ఎంచుకోవాలి."
@@ -197,6 +229,9 @@ window.KV_GLOSS = [
 "aliases": [
 "owner",
 "others"
+],
+"only": [
+"lx"
 ],
 "term": "File permissions",
 "def": "Rules for who can read (r), write (w) or execute (x) a file: its owner, its group, or others.",
@@ -228,6 +263,11 @@ window.KV_GLOSS = [
 {
 "key": "packages",
 "aliases": [],
+"only": [
+"lx",
+"rh",
+"ans"
+],
 "term": "Package",
 "def": "Software bundled for installing, usually through a package manager like dnf or apt.",
 "te": "Install చేయడానికి కట్టిన software. dnf, apt లాంటి package manager తో install చేస్తాం."
@@ -263,6 +303,11 @@ window.KV_GLOSS = [
 {
 "key": "repositories",
 "aliases": [],
+"only": [
+"rh",
+"lx",
+"ans"
+],
 "term": "Software repository",
 "def": "A server location that holds packages your package manager can download.",
 "te": "Package manager download చేసుకునే packages ఉండే server చోటు."
@@ -288,6 +333,11 @@ window.KV_GLOSS = [
 "permissive",
 "disabled"
 ],
+"only": [
+"rh",
+"lx",
+"ans"
+],
 "term": "SELinux",
 "def": "A Linux security layer with modes: enforcing blocks violations, permissive only logs them, disabled is off.",
 "te": "Linux security layer. Enforcing అయితే block, permissive అయితే log మాత్రమే, disabled అయితే off."
@@ -302,6 +352,9 @@ window.KV_GLOSS = [
 {
 "key": "route",
 "aliases": [],
+"only": [
+"rh"
+],
 "term": "Route",
 "def": "An OpenShift object that gives an application a public web address.",
 "te": "Application కి public web address ఇచ్చే OpenShift object."
@@ -311,6 +364,9 @@ window.KV_GLOSS = [
 "aliases": [
 "subscriptions"
 ],
+"only": [
+"az"
+],
 "term": "Subscription",
 "def": "An agreement to use a product; in Azure it is the billing container that holds your resources.",
 "te": "ఒక product వాడటానికి ఒప్పందం. Azure లో resources, billing ఉండే container."
@@ -318,6 +374,9 @@ window.KV_GLOSS = [
 {
 "key": "where",
 "aliases": [],
+"only": [
+"sql"
+],
 "term": "WHERE",
 "def": "The SQL clause that keeps only the rows that match a condition.",
 "te": "Condition కి సరిపోయే rows ని మాత్రమే ఉంచే SQL clause."
@@ -367,6 +426,12 @@ window.KV_GLOSS = [
 {
 "key": "image",
 "aliases": [],
+"only": [
+"dk",
+"k8s",
+"rh",
+"ops"
+],
 "term": "Image",
 "def": "A read-only package with an app and everything it needs; containers are started from it.",
 "te": "App, దానికి కావాల్సినవన్నీ ఉన్న read-only package. దీని నుంచే containers start అవుతాయి."
@@ -375,6 +440,12 @@ window.KV_GLOSS = [
 "key": "container",
 "aliases": [
 "containers"
+],
+"only": [
+"dk",
+"k8s",
+"rh",
+"ops"
 ],
 "term": "Container",
 "def": "A running, isolated copy of an app made from an image.",
@@ -390,6 +461,9 @@ window.KV_GLOSS = [
 {
 "key": "volume",
 "aliases": [],
+"only": [
+"dk"
+],
 "term": "Volume",
 "def": "Storage managed by Docker that keeps data even after a container is removed.",
 "te": "Container తీసేసినా data ఉంచే Docker storage."
@@ -439,6 +513,10 @@ window.KV_GLOSS = [
 {
 "key": "cluster",
 "aliases": [],
+"only": [
+"k8s",
+"rh"
+],
 "term": "Cluster",
 "def": "A group of machines (nodes) working together to run your containers.",
 "te": "Containers నడపడానికి కలిసి పనిచేసే machines (nodes) group."
@@ -446,6 +524,10 @@ window.KV_GLOSS = [
 {
 "key": "nodes",
 "aliases": [],
+"only": [
+"k8s",
+"rh"
+],
 "term": "Node",
 "def": "One machine, real or virtual, inside a Kubernetes cluster.",
 "te": "Kubernetes cluster లోని ఒక machine (real లేదా virtual)."
@@ -460,6 +542,10 @@ window.KV_GLOSS = [
 {
 "key": "deployment",
 "aliases": [],
+"only": [
+"k8s",
+"rh"
+],
 "term": "Deployment",
 "def": "A Kubernetes object that keeps the wanted number of identical pods running and handles updates.",
 "te": "కావాల్సిన సంఖ్యలో ఒకేలాంటి pods నడిపి, updates చూసే Kubernetes object."
@@ -474,6 +560,10 @@ window.KV_GLOSS = [
 {
 "key": "labels",
 "aliases": [],
+"only": [
+"k8s",
+"rh"
+],
 "term": "Label",
 "def": "A key and value tag on a Kubernetes object, used to find and group objects.",
 "te": "Kubernetes object పై ఉండే key, value tag. Objects ని వెతకడానికి, group చేయడానికి వాడతారు."
@@ -488,6 +578,9 @@ window.KV_GLOSS = [
 {
 "key": "secret",
 "aliases": [],
+"only": [
+"k8s"
+],
 "term": "Secret",
 "def": "A Kubernetes object for sensitive data like passwords, kept apart from the app code.",
 "te": "Passwords లాంటి sensitive data ని code నుంచి వేరుగా ఉంచే Kubernetes object."
@@ -511,6 +604,9 @@ window.KV_GLOSS = [
 "aliases": [
 "end of the play"
 ],
+"only": [
+"ans"
+],
 "term": "Playbook",
 "def": "A YAML file listing the tasks Ansible should run on your servers.",
 "te": "Ansible మీ servers పై చేయాల్సిన tasks ఉండే YAML file."
@@ -518,6 +614,9 @@ window.KV_GLOSS = [
 {
 "key": "inventory",
 "aliases": [],
+"only": [
+"ans"
+],
 "term": "Inventory",
 "def": "The list of servers that Ansible manages, often grouped.",
 "te": "Ansible manage చేసే servers జాబితా, తరచుగా groups గా ఉంటుంది."
@@ -533,6 +632,9 @@ window.KV_GLOSS = [
 "key": "handler",
 "aliases": [
 "notified"
+],
+"only": [
+"ans"
 ],
 "term": "Handler",
 "def": "A task that runs only when another task reports a change, like restarting a service.",
@@ -555,6 +657,9 @@ window.KV_GLOSS = [
 {
 "key": "template",
 "aliases": [],
+"only": [
+"ans"
+],
 "term": "Template",
 "def": "A file with placeholders that Ansible fills with real values for each server.",
 "te": "ప్రతి server కి Ansible నిజమైన values తో నింపే placeholders ఉన్న file."
@@ -624,6 +729,12 @@ window.KV_GLOSS = [
 "aliases": [
 "pipelines",
 "build the data pipeline"
+],
+"only": [
+"de",
+"az",
+"snow",
+"gcp"
 ],
 "term": "Data pipeline",
 "def": "A series of automated steps that move data from sources to where it is used.",
@@ -850,6 +961,9 @@ window.KV_GLOSS = [
 "cold",
 "archive"
 ],
+"only": [
+"az"
+],
 "term": "Access tiers",
 "def": "Blob storage levels: hot for frequent use, cool and cold for rare use, archive for almost never; colder costs less to store.",
 "te": "Blob storage స్థాయిలు: hot తరచు వాడే data కి, cool, cold అరుదుగా వాడే data కి, archive దాదాపు వాడనివాటికి. చల్లనిది storage కి చౌక."
@@ -1043,6 +1157,9 @@ window.KV_GLOSS = [
 {
 "key": "database",
 "aliases": [],
+"only": [
+"snow"
+],
 "term": "Database",
 "def": "An organized collection of data; in Snowflake it holds schemas, which hold tables.",
 "te": "Organized data collection. Snowflake లో database లో schemas, వాటిలో tables ఉంటాయి."
@@ -1059,6 +1176,9 @@ window.KV_GLOSS = [
 "aliases": [
 "internal",
 "external"
+],
+"only": [
+"snow"
 ],
 "term": "Stage",
 "def": "A place for data files that Snowflake loads from; internal is inside Snowflake, external is cloud storage.",
@@ -1102,6 +1222,11 @@ window.KV_GLOSS = [
 "zones",
 "zone"
 ],
+"only": [
+"aws",
+"gcp",
+"az"
+],
 "term": "Availability zone",
 "def": "A separate data center location inside a region, so one failure does not stop everything.",
 "te": "Region లోపల వేరే data center చోటు. ఒకటి fail అయినా అన్నీ ఆగిపోవు."
@@ -1137,6 +1262,9 @@ window.KV_GLOSS = [
 {
 "key": "service account",
 "aliases": [],
+"only": [
+"gcp"
+],
 "term": "Service account",
 "def": "An identity for an application or program instead of a person.",
 "te": "వ్యక్తికి కాకుండా application లేదా program కి ఉండే identity."
@@ -1167,6 +1295,10 @@ window.KV_GLOSS = [
 "aliases": [
 "instances",
 "compute engine"
+],
+"only": [
+"aws",
+"gcp"
 ],
 "term": "Virtual machine",
 "def": "A computer you rent in the cloud, with its own operating system, that you start and stop.",
@@ -1200,7 +1332,10 @@ window.KV_GLOSS = [
 },
 {
 "key": "key pair",
-"aliases": [],
+"aliases": [
+"private key",
+"public key"
+],
 "term": "Key pair",
 "def": "A public key and private key used to log in to a server safely; keep the private one secret.",
 "te": "Server లోకి సురక్షితంగా login అవ్వడానికి public key, private key జత. Private దాన్ని రహస్యంగా ఉంచాలి."
@@ -1236,6 +1371,11 @@ window.KV_GLOSS = [
 {
 "key": "tags",
 "aliases": [],
+"only": [
+"az",
+"aws",
+"gcp"
+],
 "term": "Tags",
 "def": "Key and value labels you add to cloud resources to organize them and track costs.",
 "te": "Resources ని organize చేయడానికి, ఖర్చు track చేయడానికి పెట్టే key, value labels."
@@ -1265,6 +1405,10 @@ window.KV_GLOSS = [
 "key": "objects",
 "aliases": [
 "key"
+],
+"only": [
+"aws",
+"gcp"
 ],
 "term": "Object (in storage)",
 "def": "The data of a file plus its details (metadata), stored in a bucket and found using its key (its name).",
@@ -1340,6 +1484,9 @@ window.KV_GLOSS = [
 "project id",
 "project number"
 ],
+"only": [
+"gcp"
+],
 "term": "Project",
 "def": "In Google Cloud, a container for your resources and billing; it has a name, an ID and a number.",
 "te": "Google Cloud లో resources, billing ఉండే container. దానికి పేరు, ID, number ఉంటాయి."
@@ -1382,6 +1529,10 @@ window.KV_GLOSS = [
 "refresh",
 "refreshed"
 ],
+"only": [
+"pbi",
+"az"
+],
 "term": "Scheduled refresh",
 "def": "Power BI automatically reloads data from the source at set times.",
 "te": "నిర్ణీత సమయాల్లో Power BI automatic గా source నుంచి data ని మళ్ళీ తెస్తుంది."
@@ -1391,8 +1542,11 @@ window.KV_GLOSS = [
 "aliases": [
 "power query editor",
 "applied steps",
-"change type",
-"append"
+"change type"
+],
+"only": [
+"pbi",
+"az"
 ],
 "term": "Power Query",
 "def": "The tool to clean and shape data; each action is saved as an applied step.",
@@ -1419,6 +1573,10 @@ window.KV_GLOSS = [
 "card",
 "wells"
 ],
+"only": [
+"pbi",
+"az"
+],
 "term": "Visual",
 "def": "A chart or table on a report page; you fill its wells with fields.",
 "te": "Report page లోని chart లేదా table. దాని wells లో fields ని వేస్తారు."
@@ -1433,6 +1591,9 @@ window.KV_GLOSS = [
 {
 "key": "import",
 "aliases": [],
+"only": [
+"pbi"
+],
 "term": "Import mode",
 "def": "Power BI copies the data into the model, so reports are fast but need refreshing.",
 "te": "Power BI data ని model లోకి copy చేస్తుంది. Reports వేగం, కానీ refresh చేయాలి."
@@ -1452,15 +1613,6 @@ window.KV_GLOSS = [
 "term": "Gateway",
 "def": "Software that lets the Power BI service reach data stored on your own network.",
 "te": "మీ సొంత network లోని data ని Power BI service చేరేలా చేసే software."
-},
-{
-"key": "pro",
-"aliases": [
-"premium per user"
-],
-"term": "Power BI Pro",
-"def": "Paid Power BI licenses that let people share and view reports in the service.",
-"te": "Service లో reports share చేసి చూడటానికి వీలిచ్చే paid Power BI licenses."
 },
 {
 "key": "one-to-many",
@@ -1486,6 +1638,9 @@ window.KV_GLOSS = [
 {
 "key": "measure",
 "aliases": [],
+"only": [
+"pbi"
+],
 "term": "Measure",
 "def": "A DAX calculation done when needed, which reacts to filters in the report.",
 "te": "అవసరమైనప్పుడు లెక్కించే DAX calculation. Report filters కి తగ్గట్టు మారుతుంది."
@@ -1516,8 +1671,552 @@ window.KV_GLOSS = [
 "no role",
 "role"
 ],
+"only": [
+"pbi"
+],
 "term": "Row-level security (RLS)",
 "def": "Limits which rows each person sees, using roles and members; View as tests a role.",
 "te": "ప్రతి వ్యక్తికి ఏ rows కనపడాలో roles, members తో పరిమితం చేస్తుంది. View as తో test చేయొచ్చు."
+},
+{
+"key": "generator",
+"aliases": [],
+"only": [
+"py"
+],
+"term": "Generator",
+"def": "A function that hands out its values one by one with yield, so a long list does not have to fit in memory."
+},
+{
+"key": "decorator",
+"aliases": [],
+"only": [
+"py"
+],
+"term": "Decorator",
+"def": "A function that adds something to another function, like a timer or a login check, without changing its code."
+},
+{
+"key": "context manager",
+"aliases": [],
+"only": [
+"py"
+],
+"term": "Context manager",
+"def": "An object that you use with the word with. It tidies up at the end, for example closes a file, even after an error."
+},
+{
+"key": "coroutine",
+"aliases": [],
+"only": [
+"py"
+],
+"term": "Coroutine",
+"def": "The work that an async function makes. It can pause at await, so other work goes on while it waits for a reply."
+},
+{
+"key": "cte",
+"aliases": [],
+"term": "CTE",
+"def": "Common table expression: a named step inside a query, written with WITH. It makes a long query easier to read."
+},
+{
+"key": "window function",
+"aliases": [],
+"term": "Window function",
+"def": "A calculation over related rows, like a rank or a running total, that still keeps every row in the result."
+},
+{
+"key": "index",
+"aliases": [],
+"only": [
+"sql"
+],
+"term": "Index",
+"def": "A sorted helper list for one or more columns, so the database finds rows without reading the whole table."
+},
+{
+"key": "transaction",
+"aliases": [],
+"only": [
+"sql"
+],
+"term": "Transaction",
+"def": "Several changes that belong together, like a money transfer: either all of them are saved, or none."
+},
+{
+"key": "foreign key",
+"aliases": [],
+"term": "Foreign key",
+"def": "A column that points to a row in another table, like the customer number in an order."
+},
+{
+"key": "surrogate key",
+"aliases": [],
+"term": "Surrogate key",
+"def": "An extra id number made by the warehouse, so that it does not depend on the ids of the source system."
+},
+{
+"key": "watermark",
+"aliases": [],
+"only": [
+"de"
+],
+"term": "Watermark",
+"def": "A saved mark of how far the last load came, for example a time. The next load continues from there."
+},
+{
+"key": "cdc",
+"aliases": [],
+"term": "CDC",
+"def": "Change data capture: copying only the inserts, updates and deletes of a database, often read from its log."
+},
+{
+"key": "topic",
+"aliases": [],
+"only": [
+"de",
+"aws",
+"gcp"
+],
+"term": "Topic",
+"def": "A named channel for messages: some programs send to it, and other programs receive from it."
+},
+{
+"key": "consumer group",
+"aliases": [],
+"only": [
+"de"
+],
+"term": "Consumer group",
+"def": "Programs that share the work of reading a Kafka topic. Each partition is read by only one of them."
+},
+{
+"key": "offset",
+"aliases": [],
+"only": [
+"de"
+],
+"term": "Offset",
+"def": "The number of an event inside its Kafka partition. A reader saves it to know where to continue."
+},
+{
+"key": "lineage",
+"aliases": [],
+"term": "Lineage",
+"def": "The path of data from its source to the reports. It shows what may break when a table changes."
+},
+{
+"key": "partition pruning",
+"aliases": [
+"pruning"
+],
+"term": "Partition pruning",
+"def": "Skipping the parts of a table that cannot contain the wanted rows, so that a query reads less."
+},
+{
+"key": "staged",
+"aliases": [
+"not staged"
+],
+"only": [
+"git"
+],
+"term": "Staged",
+"def": "Marked with git add, so the change goes into the next commit. A change that is not staged stays out."
+},
+{
+"key": "tag",
+"aliases": [],
+"only": [
+"git"
+],
+"term": "Tag (Git)",
+"def": "A fixed name for one commit, usually a version like v1.0. Unlike a branch, it does not move."
+},
+{
+"key": "symbolic link",
+"aliases": [],
+"term": "Symbolic link",
+"def": "A small file that points to another file or folder, like a shortcut. It is broken when the target is gone."
+},
+{
+"key": "hard link",
+"aliases": [],
+"term": "Hard link",
+"def": "A second name for the same file. The data is deleted only when the last name is gone."
+},
+{
+"key": "lvm",
+"aliases": [
+"physical volume",
+"volume group",
+"logical volumes"
+],
+"term": "LVM",
+"def": "Logical Volume Manager: joins disks into one pool (volume group) and cuts flexible volumes from it that can grow."
+},
+{
+"key": "podman",
+"aliases": [
+"rootless"
+],
+"term": "Podman",
+"def": "A tool for containers with nearly the same commands as Docker. It needs no background service and no root rights."
+},
+{
+"key": "control plane",
+"aliases": [],
+"term": "Control plane",
+"def": "The part of a Kubernetes cluster that makes the decisions. Your apps run on the nodes."
+},
+{
+"key": "probes",
+"aliases": [
+"liveness",
+"readiness",
+"startup"
+],
+"only": [
+"k8s"
+],
+"term": "Probes",
+"def": "Health checks: liveness can restart a container, readiness can stop its traffic, startup gives a slow app time."
+},
+{
+"key": "service",
+"aliases": [],
+"only": [
+"k8s"
+],
+"term": "Service (Kubernetes)",
+"def": "A fixed name and address for a group of pods, because pods come and go and their addresses change."
+},
+{
+"key": "ingress",
+"aliases": [
+"ingress controller"
+],
+"only": [
+"k8s"
+],
+"term": "Ingress",
+"def": "Rules that send web traffic from outside to the right Service. A controller in the cluster carries them out."
+},
+{
+"key": "gateway api",
+"aliases": [],
+"only": [
+"k8s"
+],
+"term": "Gateway API",
+"def": "The newer way to bring traffic into a Kubernetes cluster. Kubernetes recommends it instead of Ingress."
+},
+{
+"key": "rbac",
+"aliases": [],
+"only": [
+"k8s"
+],
+"term": "RBAC",
+"def": "Role-based access control: rules that say which people and apps may do what in the cluster."
+},
+{
+"key": "kubernetes role",
+"aliases": [
+"role",
+"rolebinding"
+],
+"only": [
+"k8s"
+],
+"term": "Role (Kubernetes)",
+"def": "A Role lists the allowed actions in one namespace; a RoleBinding gives it to a person or an app."
+},
+{
+"key": "persistentvolumeclaim",
+"aliases": [
+"persistentvolume",
+"storageclass"
+],
+"only": [
+"k8s"
+],
+"term": "PV, PVC and StorageClass",
+"def": "A PV is a piece of real storage, a PVC is the request of an app for it, and a StorageClass says how new storage is made."
+},
+{
+"key": "chart",
+"aliases": [
+"release"
+],
+"only": [
+"k8s"
+],
+"term": "Helm chart",
+"def": "A package with everything that is needed to install an app in Kubernetes. Each installed copy is called a release."
+},
+{
+"key": "canary",
+"aliases": [],
+"only": [
+"ops"
+],
+"term": "Canary release",
+"def": "Giving a new version to a small share of the users first, and to everybody only if it works well."
+},
+{
+"key": "blue-green",
+"aliases": [],
+"only": [
+"ops"
+],
+"term": "Blue-green deployment",
+"def": "Two equal environments: test the new version on one, then switch all users to it. Going back is another switch."
+},
+{
+"key": "feature flag",
+"aliases": [],
+"term": "Feature flag",
+"def": "A switch that turns a feature on or off for the users, without a new release."
+},
+{
+"key": "infrastructure as code",
+"aliases": [
+"terraform"
+],
+"term": "Infrastructure as code",
+"def": "Describing servers and networks in files, so a tool builds them the same way every time. Terraform is one such tool."
+},
+{
+"key": "metrics",
+"aliases": [
+"logs",
+"traces"
+],
+"only": [
+"ops",
+"az",
+"aws"
+],
+"term": "Metrics, logs, traces",
+"def": "Metrics are numbers over time, logs are messages about events, and traces follow one request through the system."
+},
+{
+"key": "golden signals",
+"aliases": [],
+"term": "Golden signals",
+"def": "Four numbers that tell how a service works for its users: latency, traffic, errors and saturation."
+},
+{
+"key": "mfa",
+"aliases": [],
+"term": "MFA",
+"def": "Multi-factor authentication: besides the password you need a second proof, like a code from your phone."
+},
+{
+"key": "aws role",
+"aliases": [
+"role"
+],
+"only": [
+"aws"
+],
+"term": "Role (AWS)",
+"def": "An identity with permissions that a person, an app or a service takes for a short time. It has no password of its own."
+},
+{
+"key": "google cloud role",
+"aliases": [
+"role"
+],
+"only": [
+"gcp"
+],
+"term": "Role (Google Cloud)",
+"def": "A named set of permissions. You give it to a person, a group or a service account, for example in one project."
+},
+{
+"key": "ansible role",
+"aliases": [
+"role"
+],
+"only": [
+"ans"
+],
+"term": "Role (Ansible)",
+"def": "A folder with the tasks, files and settings for one job, which you can use again in many playbooks."
+},
+{
+"key": "ansible vault",
+"aliases": [],
+"term": "Ansible Vault",
+"def": "The part of Ansible that encrypts passwords in files, so that you can keep these files in Git."
+},
+{
+"key": "merge and append",
+"aliases": [
+"merge",
+"append"
+],
+"only": [
+"pbi"
+],
+"term": "Merge and Append",
+"def": "In Power Query, Merge adds columns from another query, like a SQL join. Append adds its rows below."
+},
+{
+"key": "database snapshot",
+"aliases": [
+"snapshots"
+],
+"only": [
+"aws"
+],
+"term": "Snapshot (database)",
+"def": "A copy of a whole database at one moment. Later you can create a new database from it."
+},
+{
+"key": "blob container",
+"aliases": [
+"containers"
+],
+"only": [
+"az"
+],
+"term": "Container (Blob Storage)",
+"def": "A top-level folder in a storage account that holds your files, called blobs. It is not a Docker container."
+},
+{
+"key": "bicep module",
+"aliases": [
+"module"
+],
+"only": [
+"az"
+],
+"term": "Module (Bicep)",
+"def": "A Bicep file that other Bicep files can use, so you describe a resource once and use it again."
+},
+{
+"key": "lambda handler",
+"aliases": [
+"handler"
+],
+"only": [
+"aws"
+],
+"term": "Handler (Lambda)",
+"def": "The function in your code that AWS Lambda starts for every event."
+},
+{
+"key": "cloudformation template",
+"aliases": [
+"template"
+],
+"only": [
+"aws"
+],
+"term": "Template (CloudFormation)",
+"def": "A YAML or JSON file that describes the AWS resources you want. CloudFormation builds them from it."
+},
+{
+"key": "boot image",
+"aliases": [
+"image"
+],
+"only": [
+"gcp"
+],
+"term": "Image (Compute Engine)",
+"def": "A ready disk with an operating system. The boot disk of a new VM is a copy of it."
+},
+{
+"key": "pub/sub subscription",
+"aliases": [
+"subscription"
+],
+"only": [
+"gcp"
+],
+"term": "Subscription (Pub/Sub)",
+"def": "Connects a topic with an app that reads it. Every subscription gets its own copy of each message."
+},
+{
+"key": "red hat subscription",
+"aliases": [
+"subscription"
+],
+"only": [
+"rh"
+],
+"term": "Subscription (Red Hat)",
+"def": "An agreement with Red Hat that lets a system get updates and security fixes; paid ones also include support."
+},
+{
+"key": "firewalld zone",
+"aliases": [
+"zones"
+],
+"only": [
+"rh"
+],
+"term": "Zone (firewalld)",
+"def": "A group of firewall rules for one level of trust, like public or home. Each network connection belongs to one zone."
+},
+{
+"key": "openshift project",
+"aliases": [
+"project"
+],
+"only": [
+"rh"
+],
+"term": "Project (OpenShift)",
+"def": "A Kubernetes namespace with extra features: a separate place for the apps of one team."
+},
+{
+"key": "build stage",
+"aliases": [
+"stage"
+],
+"only": [
+"dk"
+],
+"term": "Stage (Dockerfile)",
+"def": "One part of a Dockerfile that starts with FROM. Normally only the last stage becomes the image."
+},
+{
+"key": "pipeline secret",
+"aliases": [
+"secret"
+],
+"only": [
+"ops"
+],
+"term": "Secret (pipeline)",
+"def": "A password or key that is stored encrypted outside the code. The workflow uses it only by its name."
+},
+{
+"key": "event key",
+"aliases": [
+"key"
+],
+"only": [
+"de"
+],
+"term": "Key (Kafka)",
+"def": "A value that is sent with an event, like an order id. Events with the same key go to the same partition."
+},
+{
+"key": "join key",
+"aliases": [
+"key"
+],
+"only": [
+"sql"
+],
+"term": "Key",
+"def": "A column that identifies a row, so that two tables can be joined on it."
 }
 ];

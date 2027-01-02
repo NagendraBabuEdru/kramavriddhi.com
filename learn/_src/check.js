@@ -11,6 +11,7 @@
    4. text: ` and ** come in pairs, no invisible or look-alike characters (they break a copied command)
    5. links.js: every unit has an official page, on a site of the makers themselves; the month of its last fact check is real, and a reminder comes when it gets old
    6. memes, glossary, Interview Prep: unique ids and the rules learn/_src/iv_build.py uses; no backticks in the big meme text;
+      a word has one meaning in a skill, and every meaning opens somewhere;
       the code a learner sees is exactly the code in the card (the colouring must not change it)
    7. pages: every /link points to a real file, the addresses of the skill pages in app.js are the real ones, every ?v= matches its file (stamp.py fixes that), sw.js lists real pages, the data for Google is valid;
       while sw.js says OFFLINE = false (web only), no page and no screen text promises lessons without internet or an app to install;
@@ -158,13 +159,24 @@ for (const m of W.KV_MEMES || []) {
     if (f !== 'lesson' && /`/.test(m[f] + (m.te || {})[f])) bad('meme ' + m.id + '.' + f, 'the big meme text shows its backticks; leave them out');
   }
 }
-const names = new Map();
-for (const g of W.KV_GLOSS || []) {
-  for (const k of [g.key].concat(g.aliases || [])) {
-    const n = String(k).toLowerCase();
-    if (names.has(n)) bad('glossary ' + g.key, '"' + k + '" is also used by ' + names.get(n)); else names.set(n, g.key);
+/* a word in **bold** opens the meaning that counts in the skill of its card (glossFor() in app.js). So in one skill a word may have only one meaning */
+const GLOSS = W.KV_GLOSS || [], gWords = g => [g.key].concat(g.aliases || []).map(k => String(k).toLowerCase()), gKeys = new Set(), boldIn = {}, twice = new Set();
+for (const t of T.tracks) boldIn[t.id] = new Set(t.units.flatMap(u => u.cards).flatMap(c => [c.body, c.why]).flatMap(s => [...String(s || '').matchAll(/\*\*([^*]+)\*\*/g)].map(m => m[1].trim().toLowerCase())));
+for (const g of GLOSS) {
+  const w = 'glossary ' + g.key, known = g.only === undefined || Array.isArray(g.only) && g.only.length > 0 && g.only.every(s => trackIds.has(s));
+  if (gKeys.has(g.key)) bad(w, 'duplicate key');
+  gKeys.add(g.key);
+  for (const f of ['term', 'def'].concat(g.te === undefined ? [] : 'te')) text(w + '.' + f, g[f]);      // a new meaning may be in English only
+  if (String(g.def).length > 130) bad(w, 'the meaning has ' + g.def.length + ' characters; keep it to 130');
+  if (!known) bad(w, '"only" must be a list of skills, like ["aws", "gcp"]');
+  else if (![...g.only || trackIds].some(s => gWords(g).some(k => boldIn[s].has(k)))) bad(w, 'opens nowhere: none of its words is in **bold** on a card of its skills');
+}
+for (const sk of trackIds) {
+  const seen = new Map();
+  for (const g of GLOSS) if (!Array.isArray(g.only) || g.only.includes(sk)) for (const k of gWords(g)) {
+    const pair = k + ' ' + seen.get(k) + ' ' + g.key; if (seen.has(k) && !twice.has(pair)) { twice.add(pair); bad('glossary ' + g.key, '"' + k + '" has also the meaning "' + seen.get(k) + '" in the skill ' + sk + '; use "only"'); }
+    seen.set(k, g.key);
   }
-  for (const f of ['term', 'def', 'te']) text('glossary ' + g.key + '.' + f, g[f]);
 }
 let nIv = 0;
 for (const sk of IV_SKILLS) {
@@ -286,8 +298,8 @@ function finish() {
     console.log('check.js found ' + errs.length + ' problem(s):\n- ' + errs.join('\n- '));
     process.exit(1);
   }
-  console.log('check.js OK: ' + js.length + ' JS files, ' + ids.size + ' cards (' + (enOnly ? ids.size - enOnly + ' with Telugu, ' + enOnly + ' in English only' : 'all with Telugu') + '), ' + memeIds.size + ' memes, ' + names.size +
-    ' glossary names, ' + nIv + ' interview questions, ' + Object.keys(LINKS).length + ' official pages, ' + pages.length + ' pages, links and versions');
+  console.log('check.js OK: ' + js.length + ' JS files, ' + ids.size + ' cards (' + (enOnly ? ids.size - enOnly + ' with Telugu, ' + enOnly + ' in English only' : 'all with Telugu') + '), ' + memeIds.size + ' memes, ' + GLOSS.length +
+    ' word meanings, ' + nIv + ' interview questions, ' + Object.keys(LINKS).length + ' official pages, ' + pages.length + ' pages, links and versions');
   if (old.length) console.log('Reminder: compare the facts of these units with the official pages again (learn/_review/REVIEWER.md, section 6); 6 months after a check the feed stops showing its date: ' + old.join(', '));
   process.exit(0);
 }

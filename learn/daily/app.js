@@ -962,7 +962,7 @@ function kvLearnMain() {
       (c.t === 'learn' ? '<div class="sayrow"><p class="dtype learn-type">💡 ' + TYPE.learn + '</p><button type="button" class="saybtn" data-say aria-label="' + tr('Listen') + '">' + ICON.say + '</button></div>'
         : '<p class="dtype' + (isGame ? ' game-type' : c.t === 'check' ? ' check-type' : '') + '">' + (isGame ? '🎮 ' : c.t === 'check' ? '✅ ' : '') + (c.t === 'output' ? (c.q ? TYPE.choice : stdText(c)) : TYPE[c.t]) + '</p>');
     var body = '';
-    if (c.t === 'learn') body = '<h2 class="dq">' + K.esc(c.title) + '</h2><p class="lbody">' + gl(K.rich(c.body)) + '</p>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
+    if (c.t === 'learn') body = '<h2 class="dq">' + K.esc(c.title) + '</h2><p class="lbody">' + gl(K.rich(c.body), c) + '</p>' + (c.code ? codeBlock(c.code.split('\n'), false, c.lang) : '') +
       '<div class="mbar"><button type="button" class="btn go" data-got>' + tr('Got it ✓') + '</button></div>';
     else if (c.t === 'output') body = (c.q ? qHead(c.q) : '') + codeBlock(c.code.split('\n'), false, c.lang) + choiceList(c);
     else if (c.t === 'choice') body = qHead(c.q) + choiceList(c);
@@ -1108,7 +1108,7 @@ function kvLearnMain() {
     if (feedModes[j] === 'play') { extra = '<p class="revnote">' + tr('🎮 Game break done · it counts for today') + '</p>'; finished = false; last = false; }
     var gain = earned[j]; delete earned[j];
     res.innerHTML = '<p class="verdict">' + (verdict || tr(ok ? '✓ Correct!' : '✗ Not quite.')) + (!ok && c.w ? '<span class="vh"> ' + tr('Correct answer') + ': ' + K.esc(optBare(c, c.a)) + '.</span>' : '') + (restoring ? ' <span class="muted">' + tr('(done before)') + '</span>' : '') + (gain ? ' <span class="earn">+' + gain + ' 🪙</span>' : '') + '</p>' + right +
-      (c.why ? '<p>' + gl(K.rich(c.why)) + '</p>' : '') +
+      (c.why ? '<p>' + gl(K.rich(c.why), c) + '</p>' : '') +
       (extra || (finished && !restoring ? '<p class="unitdone">' + tr('🎉 Unit complete:') + ' ' + K.esc(u.title) + '</p>' + cleanupBox(u) : '')) +
       '<button type="button" class="btn primary" data-next>' + tr(last || finished ? 'Next unit ↓' : 'Next ↓') + '</button>';
     res.hidden = false;
@@ -1653,19 +1653,24 @@ function kvLearnMain() {
   /* =====================================================================
      Glossary chips (S5): tap a bold tech word for a one-line meaning
      ===================================================================== */
-  var GL = Object.create(null);
-  function glossInit() { (window.KV_GLOSS || []).forEach(function (g) { [g.key].concat(g.aliases || []).forEach(function (k) { GL[k.toLowerCase()] = g; }); }); }
+  /* GL: a word and its meanings. One word can mean different things ("role" in AWS, Kubernetes and Ansible): a meaning with `only` counts in these skills,
+     one without it everywhere. check.js makes sure that a word has one meaning in a skill. GLK: the meaning of a key */
+  var GL = Object.create(null), GLK = Object.create(null);
+  function glossInit() {
+    (window.KV_GLOSS || []).forEach(function (g) { GLK[g.key] = g; [g.key].concat(g.aliases || []).forEach(function (k) { k = k.toLowerCase(); (GL[k] = GL[k] || []).push(g); }); });
+  }
+  function glossFor(word, sk) { return (GL[word.trim().toLowerCase()] || []).filter(function (g) { return !g.only || g.only.indexOf(sk) >= 0; })[0]; }
   function glossMark(root) {      /* the same words gl() marks while a card is built */
     root.querySelectorAll('.lbody strong:not(.gterm), .dres p strong:not(.gterm)').forEach(function (s) {
-      var g = GL[s.textContent.trim().toLowerCase()]; if (!g || s.firstElementChild) return;
+      var sec = s.closest('.dcard'), c = sec && feedCards[sec.getAttribute('data-j')], g = c && glossFor(s.textContent, c.unit.track.id); if (!g || s.firstElementChild) return;
       s.className = 'gterm'; s.tabIndex = 0;
       s.setAttribute('role', 'button'); s.setAttribute('aria-expanded', 'false'); s.setAttribute('data-g', g.key);
     });
   }
   var CLOUD_NAME = { aws: 'AWS', azure: 'Azure', gcp: 'Google Cloud' };
-  function gl(html) {
+  function gl(html, c) {
     return html.replace(/<strong>([^<]{2,60})<\/strong>/g, function (m, t) {
-      var g = GL[t.replace(/&amp;/g, '&').trim().toLowerCase()];
+      var g = glossFor(t.replace(/&amp;/g, '&'), c.unit.track.id);
       return g ? '<strong class="gterm" role="button" tabindex="0" aria-expanded="false" data-g="' + K.esc(g.key) + '">' + t + '</strong>' : m;
     });
   }
@@ -1675,7 +1680,7 @@ function kvLearnMain() {
     if (owner) owner.querySelectorAll('.gterm[aria-expanded="true"]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
   }
   function glossOpen(el) {
-    var g = GL[el.getAttribute('data-g')]; if (!g) return;
+    var g = GLK[el.getAttribute('data-g')]; if (!g) return;
     var para = el.closest('p'), open = el.getAttribute('aria-expanded') === 'true';
     feed.querySelectorAll('.gpop').forEach(glossClose);
     if (open) return;
