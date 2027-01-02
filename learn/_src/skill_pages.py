@@ -6,13 +6,15 @@
 import html, json, re, sys
 sys.dont_write_bytecode = True   # no __pycache__ folder inside learn/
 from stamp import stamp   # sets every ?v= from the file's contents (learn/_src/stamp.py)
-from skills_info import S, REPO, SITE, SLUG, TRY, IV10, NEXT, load, crumbs
+from skills_info import S, REPO, SITE, SLUG, TRY, IV10, NEXT, load, crumbs, interview_skills
 
 LEVEL = {"b": "Basic", "i": "Intermediate", "a": "Advanced"}
 OLD_T = "Free Azure Data Engineering Course (Basic to Advanced) | Kramavriddhi"
 OLD_D = "Free Azure Data Engineering course plan on YouTube: Data Factory, Databricks, Microsoft Fabric, Delta Lake, streaming, governance and CI/CD, from basic to advanced with projects."
 OLD_U = "https://kramavriddhi.com/courses/azure-data-engineering/"
 
+if sorted(IV10) != sorted(interview_skills()):
+    sys.exit("skills_info.py: IV10 must have the same skills as IV_SKILLS in app.js: " + " ".join(sorted(set(IV10) ^ set(interview_skills()))))
 DATA = load("tracks", *["interview-" + sk for sk in IV10])
 T, IV = DATA["KV_TRACKS"], DATA["KV_IV"]
 CARD = {c["id"]: c for t in T["tracks"] for u in t["units"] for c in u["cards"]}

@@ -16,7 +16,7 @@ function assetsIn(html) {
   var out = [], re = /(?:src|href)="(\/(?:assets|learn)\/[^"#]+)"/g, m, u;
   while ((m = re.exec(html))) {
     u = m[1].replace(/&amp;/g, '&');
-    if (!/\/$/.test(u) && !/\/(te|interview-[a-z]+)\.js/.test(u) && out.indexOf(u) < 0) out.push(u);
+    if (!/\/$/.test(u) && !/\/(te|interview-[a-z0-9]+)\.js/.test(u) && out.indexOf(u) < 0) out.push(u);
   }
   return out;
 }
