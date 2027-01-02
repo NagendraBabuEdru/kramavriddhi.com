@@ -1313,7 +1313,8 @@ html.reels-mode .dcard[data-j] .editor.hascp .snippet { padding-top: clamp(8px, 
 /* ===== Arcade: Pipe Plumber (UX expert design pp, Nov 2026) ===== */
 .ppchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
 .ppchip { min-height: 40px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--color-rule-2); background: var(--color-paper); color: var(--color-ink); font: 600 .8rem var(--font-display); cursor: pointer; }
-.ppchip.cur { border-color: var(--color-ink); }
+.ppchip.cur { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); }   /* filled, like the goal and language switches: Interview Prep has 11 skills */
+.ppchip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .ppchip:disabled { opacity: .55; cursor: default; }
 .pptitle { margin: 6px 0 2px; font: 800 1.1rem var(--font-display); }
 .ppgoal { margin: 0 0 6px; font-weight: 600; }
@@ -1457,7 +1458,8 @@ html.reels-mode .dcard[data-j] .editor.hascp .snippet { padding-top: clamp(8px, 
 .ivans .ivh { margin: 0 0 6px; font: 800 1rem var(--font-display); }
 .ivans p { margin: 0; line-height: 1.55; }
 .ivpts { margin: 12px 0; padding: 8px 10px; border: 1px solid var(--color-rule); border-radius: 12px; }
-.ivpts legend { font-weight: 700; padding: 0 4px; }
+.ivpts legend { float: left; width: 100%; padding: 0 4px; margin: 4px 0 8px; font-weight: 700; }   /* float: inside the box; on the border line, a heading of two lines cut the box open */
+.ivpts legend + * { clear: both; }
 .ivpt { display: flex; align-items: flex-start; gap: 10px; min-height: 52px; padding: 8px 4px; cursor: pointer; line-height: 1.45; }
 .ivpt input { flex: none; width: 22px; height: 22px; margin-top: 2px; }
 .ivmore summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
