@@ -18,12 +18,14 @@ const FEED = '/learn/daily/', APP = '/learn/daily/app.js', PAGE = '/learn/daily/
   const saved = () => b.js(`const c = await caches.open('kv-learn-3'); return (await c.keys()).map(k => k.url.replace(location.origin, ''))`);
   const fresh = async () => { await b.open(U + '/learn/manifest.webmanifest'); await sleep(250); await b.cdp('Storage.clearDataForOrigin', { origin: U, storageTypes: 'all' }); b.requests.length = 0; };
   const ready = () => b.until('window.KVLearn && KVLearn.ready');
+  /* waits until every one of these files is on the phone: on a busy laptop that takes longer */
+  const savedAll = async (need, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(120)) { const f = await saved(); if (need.every(x => f.some(u => x.test(u)))) return true; } return false; };
   const asked = re => b.requests.filter(u => re.test(u)).length;
   const WEB = /OFFLINE = false/.test(s.read('/learn/sw.js'));      // web only (owner, 29 Dec 2026); with OFFLINE = true in sw.js the checks for offline lessons run instead
   const notice = () => b.until(`document.title === 'You are offline' && document.querySelector('button').offsetHeight >= 44 && !document.querySelector('.dcard, main.game')`);
   /* a Python learner answers the first card: from now on sw.js keeps the files on the phone */
   const answer = async () => {
-    await fresh(); await b.open(U + FEED + '?skill=py'); await ready(); await b.open(U + FEED); await b.until(`!location.search`); await ready(); await sleep(200);
+    await fresh(); await b.open(U + FEED + '?skill=py'); await ready(); await b.open(U + FEED); await b.until(`!location.search`); await ready(); await b.until(`document.querySelector('.learncard [data-got]')`); await sleep(200);
     await b.js(`const g = document.querySelector('.learncard [data-got]'); g.scrollIntoView({ block: 'center' }); g.click()`);
     return b.until(`(await (await caches.open('kv-learn-3')).keys()).length >= 18 && navigator.serviceWorker.controller`, 15000);
   };
@@ -61,10 +63,10 @@ const FEED = '/learn/daily/', APP = '/learn/daily/app.js', PAGE = '/learn/daily/
 
     async nonet() {
       /* 3. the first answer saves the files on the phone; then without internet */
-      const full = await answer(), files = await saved();
-      check('the first answer saves the files for quick visits', full && files.includes(FEED), files.length + ' files');
+      const full = await answer();
       const need = [/lessons\/list\.js/, /lessons\/py\.js/, /app\.js/, /memes\.js/, /arcade\.js/, /glossary\.js/, /fonts\.css/, /bricolage-.*latin\.woff2/, /sourceserif4-normal-latin\.woff2/];
-      check('also what comes later, and the fonts', need.every(x => files.some(f => x.test(f))));
+      const later = await savedAll(need), files = await saved(); check('the first answer saves the files for quick visits', full && files.includes(FEED), files.length + ' files');
+      check('also what comes later, and the fonts', later);
       check('but not the old game pages', !files.some(f => /python|devops/.test(f)));
       if (!WEB) {
         await b.offline(true); await b.open(U + FEED);
@@ -111,20 +113,19 @@ const FEED = '/learn/daily/', APP = '/learn/daily/app.js', PAGE = '/learn/daily/
       check('the old version is deleted from the phone', apps === '/learn/daily/app.js?v=aaaa1111', apps);
 
       /* 6. a network that hardly answers: the saved lessons open after a second, the new release waits for the next visit */
-      release('bbbb2222'); s.delay[PAGE] = 3500; const t0 = Date.now();
+      release('bbbb2222'); s.delay[PAGE] = 8000; const t0 = Date.now();
       await b.open(U + FEED); await b.until(`document.querySelector('.dcard[data-j]') && KVLearn.ready`); const ms = Date.now() - t0;
-      check('slow network: the saved lessons open without waiting', ms < 3000 && await b.js(`return window.__release`) === 'aaaa1111', (ms / 1000).toFixed(1) + ' s (the page itself needed 3.5 s)');
-      await sleep(4000); delete s.delay[PAGE];
-      check('the new release was saved meanwhile', (await saved()).some(f => /app\.js\?v=bbbb2222/.test(f)));
+      check('slow network: the saved lessons open without waiting', ms < 7000 && await b.js(`return window.__release`) === 'aaaa1111', (ms / 1000).toFixed(1) + ' s (the page itself needed 8 s)');
+      check('the new release was saved meanwhile', await savedAll([/app\.js\?v=bbbb2222/], 20000)); delete s.delay[PAGE];
 
       /* 7. a broken release must not break the saved copy */
       s.changed[PAGE] = page.split('app.js?v=' + v).join('app.js?v=cccc3333').replace('/learn/daily/buddy.js', '/learn/daily/buddy-gone.js');
       await b.open(U + FEED); await b.until(`document.readyState === 'complete'`); await sleep(800);
-      if (WEB) s.delay[PAGE] = 3500; else await s.down();
+      if (WEB) s.delay[PAGE] = 8000; else await s.down();
       const t7 = Date.now(); await b.open(U + FEED);
-      check('after a broken release the last good copy is still on the phone', await b.until(`window.__release === 'bbbb2222'`) && await ready() && await seen('.dcard[data-j]') && await b.js(`return !!window.KVBuddy`) && (!WEB || Date.now() - t7 < 3300),
+      check('after a broken release the last good copy is still on the phone', await b.until(`window.__release === 'bbbb2222'`) && await ready() && await seen('.dcard[data-j]') && await b.js(`return !!window.KVBuddy`) && (!WEB || Date.now() - t7 < 7000),
         ((Date.now() - t7) / 1000).toFixed(1) + ' s');
-      if (WEB) { await sleep(3600); await s.down(); }
+      if (WEB) { await sleep(Math.max(0, t7 + 8300 - Date.now())); await s.down(); }      // the slow answer first
       await back();
     },
 

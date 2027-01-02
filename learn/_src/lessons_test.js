@@ -1,8 +1,8 @@
 /* Learn lesson-files test: a learner downloads only the skills they use, and nothing else changes for them (audit item 26, January 2027). Not published.
        node learn/_src/lessons_test.js [folder] [part ...]      folder: "." or another copy of the site, to see the test fail where it should
                                                                 parts: pick other fail saved old all (all, when none is named)
-   Run it after every change to split.js, sw.js, the page head (compose.py), or the start of app.js. In two halves at the same time it takes half a minute:
-       lessons_test.js . pick other all     and     lessons_test.js . fail saved old
+   Run it after every change to split.js, sw.js, the page head (compose.py), or the start of app.js. In three pieces at the same time it takes about a minute:
+       lessons_test.js . pick other all     and     lessons_test.js . fail     and     lessons_test.js . saved old
    pick: a new visitor · other: skills that were not chosen (saved cards, challenges, links) · fail: a file that does not arrive · saved: the next visits and a release
    · old: a page that a browser kept from before January 2027 · all: every card of all 15 skills is the card in tracks.js, in both languages */
 'use strict';

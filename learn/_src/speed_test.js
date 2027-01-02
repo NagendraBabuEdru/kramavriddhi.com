@@ -4,12 +4,13 @@
        node learn/_src/speed_test.js <folder with an older copy>  to compare: git archive <commit> learn assets | tar -x -C <folder>
        ... new|telugu|shared|again                                only one of the four visits; add --files to see every download
    Network: Lighthouse's "slow 4G" (1.5 Mbit/s, 0.56 s before every answer), processor 4 times slower than this computer. The middle of 3 runs counts.
-   Numbers move by some tenths of a second from run to run, so compare two versions right after each other, with nothing heavy running. */
+   Numbers move by some tenths of a second from run to run, so compare two versions right after each other, with nothing heavy running.
+   Another program is using the graphics chip (Blender)? Add --nogpu to both runs. */
 'use strict';
 const fs = require('fs'), { browser, site, sleep, REPO } = require('./test_browser.js');
 const args = process.argv.slice(2), FILES = args.includes('--files'), RUNS = 3, FEED = '/learn/daily/';
 const VISITS = { new: ['new visitor: the skill list', FEED], telugu: ['new visitor in Telugu', FEED + '?lang=te'], shared: ['new visitor with a shared card', FEED + '#card=sql.b.01.2'], again: ['learner who comes back', FEED] };
-const only = args.filter(a => VISITS[a]), where = args.find(a => !VISITS[a] && a !== '--files') || REPO;
+const only = args.filter(a => VISITS[a]), where = args.find(a => !VISITS[a] && !/^--/.test(a)) || REPO;
 
 function learner() {                                      // two skills, 100 cards done, reviews waiting
   global.window = {}; require(REPO + '/learn/daily/tracks.js');
@@ -19,7 +20,7 @@ function learner() {                                      // two skills, 100 car
 }
 
 (async () => {
-  const s = /^https?:/.test(where) ? null : await site(where).start(), BASE = s ? s.url : where.replace(/\/$/, ''), b = await browser({ width: 360, height: 740, analytics: true, limit: 170 });
+  const s = /^https?:/.test(where) ? null : await site(where).start(), BASE = s ? s.url : where.replace(/\/$/, ''), b = await browser({ gpu: !args.includes('--nogpu'), width: 360, height: 740, analytics: true, limit: 170 });
   let net = {}, t0 = 0;
   b.on('Network.requestWillBeSent', p => { t0 = t0 || p.timestamp; net[p.requestId] = { url: p.request.url, start: p.timestamp - t0 }; });
   b.on('Network.loadingFinished', p => { if (net[p.requestId]) Object.assign(net[p.requestId], { end: p.timestamp - t0, kb: p.encodedDataLength / 1024 }); });

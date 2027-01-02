@@ -162,7 +162,7 @@ function learner({ units = 1, part = 0, tracks = ['py'], ok = () => true, streak
     /* My progress card */
     picture: async () => {
       const pic = () => js(`const i = document.querySelector('#pgshare img'); if (!i) return null; await i.decode(); const c = document.createElement('canvas'); c.width = 54; c.height = 68; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 54, 68); let sum = 0; x.getImageData(0, 0, 54, 68).data.forEach((v, n) => { sum = (sum * 31 + v) % 1e9; }); return { w: i.naturalWidth, h: i.naturalHeight, sum, alt: i.alt }`);
-      const make = async () => { await tap('[data-progress]'); return await b.until(`document.querySelector('#pgshare img')`, 4000) ? pic() : null; };
+      const make = async () => { await tap('[data-progress]'); return await b.until(`document.querySelector('#pgshare img')`, 12000) ? pic() : null; };
       await open(learner({ units: 0, days: {} }), '?profile=1'); check('no cards done: no button', !await has('[data-progress]'));
       const one = learner({ units: 0, days: { [T0 - 3]: 1 } }); one.done[PY.units[0].cards[0].id] = { ok: true, d: T0 - 3 }; await open(one, '?profile=1'); const p1 = await make();
       check('one card: "1 card done", and no "0 day streak"', !!p1 && p1.alt === 'My learning progress: 1 card done, 0 units done. Python' && /1 card done 0 units done .* 1 day active/.test(await text('.pfstats')), p1 && p1.alt);

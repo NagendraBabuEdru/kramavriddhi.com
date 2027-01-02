@@ -1,12 +1,13 @@
 /* Runs all Learn tests, three at a time (about five minutes): one line for each, and every failure in full. Not published.
        node learn/_src/all_tests.js               before every release
        node learn/_src/all_tests.js app share     only app_test.js and share_test.js
-   Long tests run in parts that do not need each other. Not more than three at a time: with more browsers the laptop gets slow, and then tests fail for no reason.
+   Long tests run in parts that do not need each other. Not more than three at a time, and no other heavy work meanwhile: the laptop gets slow, and then tests fail for no reason.
    speed_test.js measures time, so it runs alone, after this:   node learn/_src/speed_test.js . new again */
 'use strict';
 const { execFile } = require('child_process'), fs = require('fs'), path = require('path'), T0 = Date.now(), ONLY = process.argv.slice(2);
-const ALL = ['share . listen picture more layout', 'habit . shields newday mixed telugu', 'share . make friend open', 'app . release', 'habit . goal back', 'app . nonet',      // the longest first
-  'lessons . fail saved old', 'lessons . pick other all', 'newunits . order level fresh words', 'upgrade', 'app . first missing telugu', 'tap', 'pages'];
+const ALL = ['share . make friend open', 'habit . shields newday mixed telugu', 'habit . goal back', 'lessons . fail', 'app . nonet', 'app . release',      // the longest first
+  'lessons . pick other all', 'tap', 'share . more layout', 'lessons . saved old', 'interview . sets', 'interview . screen words', 'share . listen picture', 'newunits . order level fresh words', 'app . first missing telugu',
+  'upgrade', 'pages'];
 const file = name => path.join(__dirname, name + '_test.js'), secs = t => Math.round((Date.now() - t) / 1000) + ' s';
 let failed = 0, checks = 0;
 
@@ -27,4 +28,4 @@ async function worker() {
     console.log((err ? 'FAIL  ' : 'ok    ') + x + ': ' + n + ' checks, ' + secs(t) + (err ? '\n' + out.split('\n').filter(l => l.trim() && !/^ok /.test(l)).map(l => '          ' + l).join('\n') : ''));
   }
 }
-Promise.all([worker(), worker(), worker()]).then(() => { console.log(failed ? 'all_tests.js: ' + failed + ' FAILED' : 'all_tests.js OK: ' + checks + ' checks, ' + secs(T0)); process.exit(failed ? 1 : 0); });
+Promise.all([worker(), worker(), worker()]).then(() => { require('./test_browser.js').tidy(); console.log(failed ? 'all_tests.js: ' + failed + ' FAILED' : 'all_tests.js OK: ' + checks + ' checks, ' + secs(T0)); process.exit(failed ? 1 : 0); });

@@ -9,10 +9,18 @@ const REPO = path.resolve(__dirname, '..', '..');
 const APPS = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+/* each test browser has its own temporary folder (20 to 50 MB). A test that is stopped leaves it behind: all_tests.js calls tidy() at the end, for the ones older than an hour */
+const TEMP = 'kv-test-';
+function tidy() {
+  for (const f of fs.readdirSync(os.tmpdir()).filter(f => /^kv-test-\w{6}$/.test(f)).map(f => path.join(os.tmpdir(), f)))
+    try { if (Date.now() - fs.statSync(f).mtimeMs > 36e5) fs.rmSync(f, { recursive: true, force: true }); } catch (e) { /* still in use */ }
+}
+
 async function browser(o = {}) {
   const exe = APPS.find(p => fs.existsSync(p)); if (!exe) throw new Error('no Edge or Chrome found');
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-test-'));
-  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), TEMP));
+  /* without the graphics chip: when another program uses it (Blender renders clips on this laptop), pages are drawn seconds late, and tests fail for no reason */
+  const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run', '--disable-extensions', ...(o.gpu ? [] : ['--disable-gpu']), 'about:blank'], { stdio: 'ignore' });
   /* a test that hangs must not leave its browser running: it would slow the computer and every later test */
   const stop = () => { try { proc.kill(); } catch (e) { /* gone already */ } };
   process.on('exit', stop); ['SIGINT', 'SIGTERM'].forEach(x => process.on(x, () => process.exit(1)));
@@ -49,7 +57,7 @@ async function browser(o = {}) {
     touch: (type, x, y) => b.cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }),
     tap: async p => { await b.touch('touchStart', p.x, p.y); await sleep(40); await b.touch('touchEnd'); },
     mid: sel => b.js(`const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`),
-    close: async () => { try { await Promise.race([b.cdp('Browser.close'), sleep(1500)]); } catch (e) { /* already closed */ } proc.kill(); await sleep(500); try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) { /* Windows still holds a file; it is only a temp folder */ } }
+    close: async () => { try { await Promise.race([b.cdp('Browser.close'), sleep(1500)]); } catch (e) { /* already closed */ } proc.kill(); await sleep(500); try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 15, retryDelay: 200 }); } catch (e) { /* Windows still holds a file: see tidy() */ } }
   };
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
@@ -98,4 +106,4 @@ function report(name) {
     done: () => { if (!n) { failed = 1; console.log('FAIL  nothing was checked: is the name of the part right?'); } console.log(failed ? name + ': ' + failed + ' check(s) FAILED' : name + ' OK'); process.exit(failed ? 1 : 0); } };
 }
 
-module.exports = { browser, site, report, sleep, REPO };
+module.exports = { browser, site, report, sleep, REPO, tidy };
